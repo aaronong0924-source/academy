@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/bss-nq-edge/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NQ Statistical Edge Dashboard</title>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="app.js?v=25" defer></script>
+<style>
+    /* ── Premium polish — dark-luxe + lift (appended last) ── */
+    .tab-panel, .panel, .card, .pillar, .stat, .module-card, .grid > article {
+      transition: transform .18s, border-color .18s, box-shadow .18s;
+    }
+    .panel:hover, .pillar:hover, .stat:hover, .module-card:hover, .grid > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .card:hover { box-shadow: 0 10px 26px -16px rgba(0,0,0,.65); }
+</style>
+</head>
+<body>
+  <div id="tt-popup" class="tt-popup" style="display:none;"></div>
+  <div id="range-loading-overlay" class="range-loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading range data...</div>
+  </div>
+
+  <div id="suiteFeedbackOverlay" class="suite-feedback-overlay hidden">
+    <div class="suite-feedback-card">
+      <div class="suite-feedback-head">
+        <div>
+          <div class="suite-feedback-kicker">NQ EDGE</div>
+          <div class="suite-feedback-title">Send feedback</div>
+        </div>
+        <button id="suiteFeedbackClose" class="btn-refresh" type="button">Close</button>
+      </div>
+      <form id="suiteFeedbackForm" class="suite-feedback-form">
+        <select id="suiteFeedbackKind" class="suite-feedback-input">
+          <option value="feedback">Feedback</option>
+          <option value="bug">Bug</option>
+          <option value="idea">Idea</option>
+        </select>
+        <input id="suiteFeedbackContact" class="suite-feedback-input" type="text" placeholder="Contact (optional)" />
+        <input id="suiteFeedbackWebsite" class="suite-feedback-input suite-feedback-honeypot" type="text" tabindex="-1" autocomplete="off" />
+        <textarea id="suiteFeedbackMessage" class="suite-feedback-textarea" rows="6" placeholder="What should be improved?"></textarea>
+        <div class="suite-feedback-actions">
+          <div id="suiteFeedbackStatus" class="suite-feedback-status"></div>
+          <button class="btn-refresh" type="submit">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-logo">
+      <div class="header-logo-mark">NQ</div>
+      <div>
+        <div class="header-title">STATISTICAL EDGE DASHBOARD</div>
+        <div class="header-subtitle">NQ Nasdaq-100 E-mini Futures</div>
+      </div>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-meta">
+      <span id="data-coverage"></span>
+      <span id="data-days"></span>
+      <div class="range-selector" id="range-selector">
+        <button class="range-btn" data-range="1y">1Y</button>
+        <button class="range-btn" data-range="3y">3Y</button>
+        <button class="range-btn active" data-range="5y">5Y</button>
+      </div>
+      <button class="btn-refresh" id="btn-fetch-today" onclick="fetchTodayData()" style="margin-left:12px;font-size:11px;padding:4px 10px;">📡 Fetch Today's Data</button>
+      <span id="fetch-today-status" class="text-xs text-muted"></span>
+      <span class="live-dot"></span>
+      <span id="last-updated">Loading...</span>
+    </div>
+  </header>
+
+  <div class="tab-nav-wrapper">
+    <button id="tab-scroll-left" class="tab-scroll-btn tab-scroll-left" type="button" aria-label="Scroll tabs left">◀</button>
+    <nav class="tab-nav" id="tab-nav" role="tablist">
+      <button class="tab-btn active" data-tab="0" role="tab"><span class="tab-num">01</span>Session Range</button>
+      <button class="tab-btn" data-tab="1" role="tab"><span class="tab-num">02</span>Sweep Prob</button>
+      <button class="tab-btn" data-tab="2" role="tab"><span class="tab-num">03</span>VWAP Dev</button>
+      <button class="tab-btn" data-tab="3" role="tab"><span class="tab-num">04</span>ORB Stats</button>
+      <button class="tab-btn" data-tab="4" role="tab"><span class="tab-num">05</span>Gap Analysis</button>
+      <button class="tab-btn" data-tab="5" role="tab"><span class="tab-num">06</span>PoC Reversion</button>
+      <button class="tab-btn" data-tab="6" role="tab"><span class="tab-num">07</span>Day of Week</button>
+      <button class="tab-btn" data-tab="7" role="tab"><span class="tab-num">08</span>Mean Reversion</button>
+      <button class="tab-btn" data-tab="8" role="tab"><span class="tab-num">09</span>Vol Regime</button>
+      <button class="tab-btn" data-tab="9" role="tab"><span class="tab-num">10</span>Current Day</button>
+      <button class="tab-btn" data-tab="10" role="tab"><span class="tab-num">11</span>ATR Matrix</button>
+      <button class="tab-btn" data-tab="11" role="tab"><span class="tab-num">12</span>Index Divergence</button>
+      <button class="tab-btn" data-tab="12" role="tab"><span class="tab-num">13</span>Range Breakout</button>
+      <button class="tab-btn" data-tab="13" role="tab"><span class="tab-num">14</span>Structure & Liquidity</button>
+      <button class="tab-btn" data-tab="14" role="tab"><span class="tab-num">15</span>Single Prints</button>
+      <button class="tab-btn" data-tab="15" role="tab"><span class="tab-num">16</span>Sydney OR</button>
+    </nav>
+    <button id="tab-scroll-right" class="tab-scroll-btn tab-scroll-right" type="button" aria-label="Scroll tabs right">▶</button>
+  </div>
+
+  <main class="main-content">
+    <section class="tab-panel active" id="panel-0" role="tabpanel">
+      <div class="section-header"><div class="section-title">Session Range vs ATR Consumption</div><div class="section-desc">How much ATR is consumed pre-NY and what remains for the NY session</div></div>
+      <div id="t1-edge-summary"></div>
+      <div id="t1-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading session_range_atr.json...</div></div></div>
+
+      <div class="section-header" style="margin-top:40px;"><div class="section-title">Intraday Range Extension</div><div class="section-desc">Percent of final daily range established through the RTH session</div></div>
+      <div id="t7-edge-summary"></div>
+      <div id="t7-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading range_extension.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-1" role="tabpanel">
+      <div class="section-header"><div class="section-title">Session High/Low Sweep Probabilities</div><div class="section-desc">How often NY takes out prior session highs and lows</div></div>
+      <div id="t2-edge-summary"></div>
+      <div id="t2-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading sweep_probabilities.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-2" role="tabpanel">
+      <div class="section-header"><div class="section-title">VWAP Deviation Analysis</div><div class="section-desc">Reversion probabilities and extension stats at 2σ deviation</div></div>
+      <div id="t3-edge-summary"></div>
+      <div id="t3-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading vwap_deviation.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-3" role="tabpanel">
+      <div class="section-header"><div class="section-title">Opening Range Breakout Statistics</div><div class="section-desc">5m, 15m, 30m ORB breakout rates, follow-through, and false breakouts</div></div>
+      <div id="t4-edge-summary"></div>
+      <div id="t4-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading orb_stats.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-4" role="tabpanel">
+      <div class="section-header"><div class="section-title">Gap Analysis</div><div class="section-desc">Gap fill rates by size bucket, direction bias, and time-to-fill</div></div>
+      <div id="t5-edge-summary"></div>
+      <div id="t5-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading gap_analysis.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-5" role="tabpanel">
+      <div class="section-header"><div class="section-title">Point of Control Reversion</div><div class="section-desc">Volume profile PoC reversion stats and deviation thresholds</div></div>
+      <div id="t6-edge-summary"></div>
+      <div id="t6-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading poc_reversion.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-6" role="tabpanel">
+      <div class="section-header"><div class="section-title">Day of Week Effects</div><div class="section-desc">Range and direction bias by weekday and special calendar windows</div></div>
+      <div id="t8-edge-summary"></div>
+      <div id="t8-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading day_of_week.json...</div></div></div>
+
+      <div class="section-header" style="margin-top:40px;"><div class="section-title">Consecutive Session Behavior</div><div class="section-desc">Streak analysis for up/down days and repeat behavior</div></div>
+      <div id="t10-edge-summary"></div>
+      <div id="t10-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading consecutive_behavior.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-7" role="tabpanel">
+      <div class="section-header"><div class="section-title">Mean Reversion Probability Table</div><div class="section-desc">Reversion probability by move size and time window from the open</div></div>
+      <div id="t9-edge-summary"></div>
+      <div id="t9-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading mean_reversion.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-8" role="tabpanel">
+      <div class="section-header"><div class="section-title">Volatility Regime Detection</div><div class="section-desc">Low, normal, high, and extreme regime stats and transition probabilities</div></div>
+      <div id="t11-edge-summary"></div>
+      <div id="t11-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading volatility_regime.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-9" role="tabpanel">
+      <div class="section-header"><div class="section-title">Current Day Context Panel</div><div class="section-desc">Enter today's values to get historical probability context</div></div>
+      <div id="t12-content"></div>
+      <div id="t12-confluence-section" style="margin-top:32px;"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-10" role="tabpanel">
+      <div class="section-header"><div class="section-title">Live ATR Matrix</div><div class="section-desc">Multi-instrument ATR calculator with daily range consumption tracking</div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <button class="btn-refresh" id="btn-refresh-atr" onclick="refreshATR()">↻ Refresh Data</button>
+        <span id="atr-refresh-status" class="text-xs text-muted"></span>
+      </div>
+      <div id="t13-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading live_atr.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-11" role="tabpanel">
+      <div class="section-header"><div class="section-title">Index Correlation & Divergence Matrix</div><div class="section-desc">Cross-index confirmation and divergence detection (NQ, ES, YM, RTY)</div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <button class="btn-refresh" id="btn-refresh-divergence" onclick="refreshDivergence()">↻ Refresh Data</button>
+        <span id="divergence-refresh-status" class="text-xs text-muted"></span>
+      </div>
+      <div id="t14-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading divergence data...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-12" role="tabpanel">
+      <div class="section-header"><div class="section-title">Range Breakout Probability</div><div class="section-desc">Breakout likelihood, hold rate, and extension stats after consolidation</div></div>
+      <div id="t15-edge-summary"></div>
+      <div id="t15-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading range_breakout.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-13" role="tabpanel">
+      <div class="section-header"><div class="section-title">Structure & Liquidity</div><div class="section-desc">PDH/PDL sweeps, overnight range behavior, FVGs, and opening drive structure</div></div>
+      <div id="t18-edge-summary"></div>
+      <div id="t18-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading structure_liquidity.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-14" role="tabpanel">
+      <div class="section-header"><div class="section-title">Single Print Bounce</div><div class="section-desc">How often single-print TPO gaps bounce versus fill through after first touch</div></div>
+      <div id="t20-edge-summary"></div>
+      <div id="t20-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading single_print_bounce.json...</div></div></div>
+    </section>
+
+    <section class="tab-panel" id="panel-15" role="tabpanel">
+      <div class="section-header"><div class="section-title">Sydney OR — Post-Break Opening Range</div><div class="section-desc">18:00–18:30 ET reopen range · bounce stats at OR &amp; ×1..×5 extensions · same/opposite-direction match with 9:30 ET RTH ORB</div></div>
+      <div id="t21-edge-summary"></div>
+      <div id="t21-content"><div class="loading-state"><div class="loading-spinner"></div><div class="loading-text">Loading sydney_or.json...</div></div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><span class="footer-brand">NQ EDGE</span> · Statistical analysis on NQ futures data</span>
+    <span>NQ tick size 0.25pts · dashboard rebuilt after accidental HTML wipe</span>
+  </footer>
+
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">↑</button>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"NQ Statistical Edge Dashboard":"NQ统计边缘仪表板","Loading range data...":"正在加载范围数据...","NQ EDGE":"网桥边缘","Send feedback":"发送反馈","Close":"关闭","Feedback":"反馈","Bug":"漏洞","Idea":"主意","Send":"发送","STATISTICAL EDGE DASHBOARD":"统计边缘仪表板","NQ Nasdaq-100 E-mini Futures":"NQ 纳斯达克 100 E-迷你期货","📡 Fetch Today's Data":"📡 获取今天的数据","Loading...":"加载中...","Session Range":"会话范围","Sweep Prob":"扫描概率","VWAP Dev":"VWAP开发","ORB Stats":"ORB 统计","Gap Analysis":"差距分析","PoC Reversion":"PoC 回归","Day of Week":"星期几","Mean Reversion":"均值回归","Vol Regime":"卷制度","Current Day":"当前日期","ATR Matrix":"ATR矩阵","Index Divergence":"指数背离","Range Breakout":"范围突破","Structure & Liquidity":"结构与流动性","Single Prints":"单张打印","Sydney OR":"悉尼或","Session Range vs ATR Consumption":"会话范围与 ATR 消耗","How much ATR is consumed pre-NY and what remains for the NY session":"NY 之前消耗了多少 ATR，以及 NY 时段还剩下多少 ATR","Loading session_range_atr.json...":"正在加载 session_range_atr.json...","Intraday Range Extension":"盘中区间扩展","Percent of final daily range established through the RTH session":"通过 RTH 时段确定的最终每日范围的百分比","Loading range_extension.json...":"正在加载 range_extension.json...","Session High/Low Sweep Probabilities":"会话高/低扫描概率","How often NY takes out prior session highs and lows":"纽约出现前一天高点和低点的频率","Loading sweep_probabilities.json...":"正在加载sweep_probabilities.json...","VWAP Deviation Analysis":"VWAP偏差分析","Reversion probabilities and extension stats at 2σ deviation":"2σ 偏差时的回归概率和延伸统计","Loading vwap_deviation.json...":"正在加载 vwap_deviation.json...","Opening Range Breakout Statistics":"开盘范围突破统计","5m, 15m, 30m ORB breakout rates, follow-through, and false breakouts":"5m、15m、30m ORB 突破率、后续突破和假突破","Loading orb_stats.json...":"正在加载 orb_stats.json...","Gap fill rates by size bucket, direction bias, and time-to-fill":"按大小桶、方向偏差和填充时间划分的间隙填充率","Loading gap_analysis.json...":"正在加载gap_analysis.json...","Point of Control Reversion":"控制点恢复","Volume profile PoC reversion stats and deviation thresholds":"卷配置文件 PoC 回归统计数据和偏差阈值","Loading poc_reversion.json...":"正在加载 poc_reversion.json...","Day of Week Effects":"星期几的影响","Range and direction bias by weekday and special calendar windows":"按工作日和特殊日历窗口划分的范围和方向偏差","Loading day_of_week.json...":"正在加载day_of_week.json...","Consecutive Session Behavior":"连续会话行为","Streak analysis for up/down days and repeat behavior":"上涨/下跌日和重复行为的连续分析","Loading consecutive_behavior.json...":"正在加载 Continuous_behavior.json...","Mean Reversion Probability Table":"均值回归概率表","Reversion probability by move size and time window from the open":"按移动大小和开盘时间窗口划分的反转概率","Loading mean_reversion.json...":"正在加载mean_reversion.json...","Volatility Regime Detection":"波动率检测","Low, normal, high, and extreme regime stats and transition probabilities":"低、正常、高和极端状态统计数据和转换概率","Loading volatility_regime.json...":"正在加载volatility_regime.json...","Current Day Context Panel":"当前上下文面板","Enter today's values to get historical probability context":"输入今天的值以获得历史概率背景","Live ATR Matrix":"实时 ATR 矩阵","Multi-instrument ATR calculator with daily range consumption tracking":"具有每日范围消耗跟踪功能的多仪器 ATR 计算器","↻ Refresh Data":"↻ 刷新数据","Loading live_atr.json...":"正在加载 live_atr.json...","Index Correlation & Divergence Matrix":"指数相关性和散度矩阵","Cross-index confirmation and divergence detection (NQ, ES, YM, RTY)":"交叉指数确认和背离检测（NQ、ES、YM、RTY）","Loading divergence data...":"正在加载差异数据...","Range Breakout Probability":"范围突破概率","Breakout likelihood, hold rate, and extension stats after consolidation":"整合后的突破可能性、持有率和延期统计","Loading range_breakout.json...":"正在加载 range_breakout.json...","PDH/PDL sweeps, overnight range behavior, FVGs, and opening drive structure":"PDH/PDL 扫描、夜间范围行为、FVG 和开放驱动结构","Loading structure_liquidity.json...":"正在加载结构_流动性.json...","Single Print Bounce":"单次打印弹跳","How often single-print TPO gaps bounce versus fill through after first touch":"首次接触后单次打印 TPO 间隙反弹与填充的频率","Loading single_print_bounce.json...":"正在加载 single_print_bounce.json...","Sydney OR — Post-Break Opening Range":"悉尼 OR — 开盘后范围","18:00–18:30 ET reopen range · bounce stats at OR &amp; ×1..×5 extensions · same/opposite-direction match with 9:30 ET RTH ORB":"18:00–18:30 ET 重新开放范围 · OR 和 ×1..×5 扩展处的弹跳统计 · 与 9:30 ET RTH ORB 的同向/反向比赛","Loading sydney_or.json...":"正在加载 sydney_or.json...","· Statistical analysis on NQ futures data":"· NQ期货数据统计分析","NQ tick size 0.25pts · dashboard rebuilt after accidental HTML wipe":"NQ 刻度大小 0.25pts · 意外 HTML 擦除后仪表板重建"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

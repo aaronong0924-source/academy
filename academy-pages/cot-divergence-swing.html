@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/cot-divergence-swing/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COT Divergence Swing | Trading.Stilfabrik</title>
+  <meta name="description" content="The COT Divergence Swing model. Trade institutional accumulation against retail positioning using the COT report, volume profile, range breaks, and anchored VWAP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: #2a2a2a;
+      --border-2: #383838;
+      --text: #e8e5de;
+      --text-2: #b8b8b8;
+      --muted: #6e6e6e;
+      --dim: #444444;
+      --accent: #a00000;
+      --accent-hover: #c00000;
+      --accent-dim: rgba(160, 0, 0, 0.14);
+      --accent-border: rgba(160, 0, 0, 0.45);
+      --green: #4ade80;
+      --green-dim: rgba(74, 222, 128, 0.12);
+      --gold: #d4b15a;
+      --gold-dim: rgba(212, 177, 90, 0.14);
+      --purple: #9b5de5;
+      --teal: #6fd7d7;
+      --red: #ff5f5f;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+
+    .suite-nav { position: sticky; top: 0; z-index: 1000; padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(6, 6, 6, 0.94); backdrop-filter: blur(14px); }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+    .suite-nav-links, .suite-nav-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .suite-nav-link, .suite-nav-btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 12px;
+      border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03);
+      color:var(--text); font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+
+    .hero {
+      position: relative; overflow: hidden; border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(155,93,229,0.18), transparent 42%),
+        radial-gradient(circle at 90% 40%, rgba(160,0,0,0.20), transparent 38%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(to top, rgba(6,6,6,1), transparent); pointer-events: none; }
+    .hero-inner { max-width: var(--max); margin:0 auto; padding:72px 24px 64px; display:grid; grid-template-columns:1.25fr .75fr; gap:28px; align-items:end; position: relative; z-index: 1; }
+    .kicker {
+      display:inline-flex; align-items:center; gap:8px; margin-bottom:18px; padding:5px 10px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text-2);
+      font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+    }
+    h1 { font-family:var(--font-serif); font-size:clamp(40px,7vw,80px); font-weight:600; line-height:.96; letter-spacing:-.03em; margin-bottom:14px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-sub { font-family:var(--font-serif); font-size:clamp(18px,2vw,26px); color:var(--text-2); margin-bottom:18px; font-style:italic; }
+    .hero-copy p { max-width:720px; color:var(--text-2); font-size:15px; }
+    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 16px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .btn:hover { background: rgba(160,0,0,.22); }
+    .btn.ghost { background:transparent; border-color:var(--border-2); color:var(--text-2); }
+
+    .hero-panel { background: rgba(17,17,17,.82); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    .hero-panel-label, .eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .hero-panel-label { margin-bottom:14px; }
+    .principle-quote { font-family:var(--font-serif); font-size:23px; line-height:1.35; color: var(--text); margin-bottom:16px; }
+    .principle-quote em { color: var(--accent); font-style: italic; }
+    .permission-note { font-size:13px; color:var(--text-2); padding-top:14px; border-top:1px solid var(--border); }
+
+    .shell { max-width: var(--max); margin:0 auto; padding:36px 24px 72px; }
+    .anchor-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:34px; }
+    .anchor-nav a { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:8px 10px; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .section { margin-bottom:52px; scroll-margin-top: 80px; }
+    .section-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:22px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .section-head h2 { font-family:var(--font-serif); font-size:30px; font-weight:600; letter-spacing:-.01em; }
+    .section-label { font-family:var(--font-mono); font-size:9px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); padding:3px 7px; border:1px solid var(--accent-border); border-radius:4px; background:var(--accent-dim); }
+    .section-desc { color:var(--muted); font-size:12px; margin-left:auto; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; }
+
+    .lede { font-family:var(--font-serif); font-size:20px; line-height:1.55; color:var(--text-2); margin-bottom:24px; font-style:italic; max-width: 880px; }
+    .lede strong { color: var(--text); font-style: normal; }
+
+    .grid-2, .grid-3 { display:grid; gap:16px; }
+    .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; position:relative; overflow:hidden; }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--accent), transparent 72%); opacity:.7; }
+    .card-number { font-family:var(--font-serif); font-size:30px; color:var(--dim); line-height:1; margin-bottom:14px; }
+    .card h3 { font-family:var(--font-serif); font-size:22px; font-weight:600; margin-bottom:12px; }
+    .card p { color:var(--text-2); font-size:14px; margin-bottom:10px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul { list-style:none; margin-top:10px; }
+    .card li { padding-left:18px; position:relative; margin-top:9px; color:var(--text-2); font-size:14px; }
+    .card li::before { content:'›'; position:absolute; left:0; color:var(--accent); font-weight:700; }
+
+    .eli5 {
+      background: linear-gradient(135deg, rgba(212,177,90,.08), rgba(17,17,17,.4));
+      border:1px solid rgba(212,177,90,.32); border-radius: var(--radius);
+      padding: 22px 24px; margin: 18px 0; position: relative;
+    }
+    .eli5-label {
+      display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px;
+      background: rgba(212,177,90,.16); border:1px solid rgba(212,177,90,.4); color: var(--gold);
+      font-family:var(--font-mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:12px;
+    }
+    .eli5 p { color:var(--text); font-size:15px; line-height:1.7; margin-bottom:10px; }
+    .eli5 p:last-child { margin-bottom: 0; }
+    .eli5 strong { color: var(--gold); }
+
+    .rule-box { padding:18px 20px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); margin-top:16px; }
+    .rule-label { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+    .rule-box.danger { background: linear-gradient(180deg, rgba(160,0,0,.10), var(--surface-2)); border-color: var(--accent-border); }
+    .rule-box.ok { background: linear-gradient(180deg, rgba(74,222,128,.05), var(--surface-2)); border-color: rgba(74,222,128,.32); }
+    .rule-box.ok .rule-label { color: var(--green); }
+
+    .step-list { display:grid; gap:14px; margin-top:8px; }
+    .step {
+      display:grid; grid-template-columns: 46px 1fr; gap:16px; align-items: start;
+      padding:18px; border:1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    }
+    .step-num {
+      font-family: var(--font-serif); font-size: 28px; color: var(--accent);
+      width: 46px; height: 46px; display:flex; align-items:center; justify-content:center;
+      border:1px solid var(--accent-border); border-radius: 50%; background: var(--accent-dim);
+    }
+    .step h4 { font-family: var(--font-serif); font-size: 19px; margin-bottom:6px; }
+    .step p { color: var(--text-2); font-size: 14px; margin-bottom: 8px; }
+    .step p:last-child { margin-bottom: 0; }
+    .step ul { list-style: none; margin-top: 6px; }
+    .step li { padding-left:18px; position:relative; margin-top: 6px; color: var(--text-2); font-size:13.5px; }
+    .step li::before { content:'•'; position:absolute; left:4px; color: var(--accent); }
+
+    .actor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+    .actor {
+      background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 18px 20px;
+      position: relative; overflow: hidden;
+    }
+    .actor::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .actor.commercial::before { background: var(--gold); }
+    .actor.noncommercial::before { background: var(--green); }
+    .actor.retail::before { background: var(--purple); }
+    .actor-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .actor h3 { font-family: var(--font-serif); font-size: 19px; margin-bottom: 8px; }
+    .actor p { color: var(--text-2); font-size: 13.5px; margin-bottom: 6px; }
+    .actor p:last-child { margin-bottom: 0; }
+    .actor.commercial h3 { color: var(--gold); }
+    .actor.noncommercial h3 { color: var(--green); }
+    .actor.retail h3 { color: var(--purple); }
+
+    .example-card {
+      background: linear-gradient(180deg, rgba(160,0,0,.06), var(--surface)); border:1px solid var(--accent-border); border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .example-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .example-card h3 { font-family: var(--font-serif); font-size: 24px; margin-bottom: 10px; }
+    .example-card p { color: var(--text-2); font-size: 14px; margin-bottom: 10px; }
+    .example-card p:last-child { margin-bottom: 0; }
+
+    .timeline { display:grid; gap:0; margin-top: 8px; position: relative; }
+    .timeline::before { content:''; position: absolute; top: 0; bottom: 0; left: 18px; width: 1px; background: var(--border); }
+    .tl-row { display:grid; grid-template-columns: 36px 140px 1fr; gap: 14px; padding: 16px 0; align-items: start; position: relative; }
+    .tl-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); margin: 6px 0 0 11px; position: relative; z-index: 1; box-shadow: 0 0 0 1px var(--accent-border); }
+    .tl-phase { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+    .tl-content h4 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 6px; }
+    .tl-content p { color: var(--text-2); font-size: 14px; margin-bottom: 6px; }
+    .tl-content p:last-child { margin-bottom: 0; }
+
+    .check-group { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; }
+    .check-group h3 { font-family:var(--font-serif); font-size:20px; margin-bottom:12px; }
+    .check-group ul { list-style:none; }
+    .check-group li { padding:10px 0 10px 24px; position:relative; color:var(--text-2); border-top:1px solid rgba(255,255,255,.04); font-size:14px; }
+    .check-group li:first-child { border-top:0; padding-top:0; }
+    .check-group li::before { content:'☐'; position:absolute; left:0; color:var(--accent); font-size: 14px; top: 10px; }
+    .check-group li:first-child::before { top: 0; }
+
+    .pill-row { display:flex; flex-wrap:wrap; gap: 8px; margin: 10px 0 0; }
+    .pill { font-family:var(--font-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); padding:5px 10px; border:1px solid var(--border); border-radius:999px; background: var(--surface-2); }
+    .pill.accent { color:var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .pill.gold { color: var(--gold); border-color: rgba(212,177,90,.32); background: rgba(212,177,90,.08); }
+    .pill.green { color: var(--green); border-color: rgba(74,222,128,.32); background: var(--green-dim); }
+    .pill.purple { color: var(--purple); border-color: rgba(155,93,229,.32); background: rgba(155,93,229,.08); }
+
+    .ascii-chart {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 16px 18px; margin: 12px 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
+      color: var(--text-2); white-space: pre; overflow-x: auto;
+    }
+    .ascii-chart .lbl { color: var(--accent); }
+    .ascii-chart .ok { color: var(--green); }
+    .ascii-chart .dim { color: var(--dim); }
+    .ascii-chart .gold { color: var(--gold); }
+    .ascii-chart .pur { color: var(--purple); }
+
+    .chart-figure {
+      margin: 20px 0 0; display: flex; flex-direction: column; gap: 0;
+    }
+    .chart-img {
+      width: 100%; border-radius: var(--radius); border: 1px solid var(--border-2);
+      display: block;
+    }
+    .chart-caption {
+      margin-top: 10px; font-size: 12.5px; color: var(--text-2); line-height: 1.55;
+    }
+    .chart-caption-label {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted); margin-right: 8px;
+    }
+    .step-with-thumb { display: flex; gap: 18px; align-items: flex-start; }
+    .step-with-thumb .step-text { flex: 1; min-width: 0; }
+    .step-thumb-wrap {
+      flex: 0 0 auto; width: 148px;
+    }
+    .step-thumb {
+      width: 148px; height: 148px; object-fit: cover; object-position: center;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-2);
+      display: block;
+    }
+    .step-thumb-cap {
+      margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.4; text-align: center;
+      font-family: var(--font-mono);
+    }
+    @media (max-width: 540px) {
+      .step-with-thumb { flex-direction: column-reverse; }
+      .step-thumb-wrap { width: 100%; }
+      .step-thumb { width: 100%; height: 140px; }
+    }
+
+    .indicator-card {
+      background: linear-gradient(180deg, rgba(155,93,229,.06), var(--surface)); border:1px solid rgba(155,93,229,.3); border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .indicator-card .eyebrow { color: var(--purple); margin-bottom: 8px; }
+    .indicator-card h3 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 10px; }
+    .indicator-card p { color: var(--text-2); font-size: 14px; margin-bottom: 10px; }
+    .indicator-card a { color: var(--purple); border-bottom: 1px dotted rgba(155,93,229,.5); }
+    .indicator-card a:hover { color: var(--text); }
+    .indicator-card ol { margin-top: 12px; padding-left: 22px; }
+    .indicator-card li { color: var(--text-2); font-size: 14px; margin: 8px 0; }
+
+    .glossary { display:grid; gap:0; margin-top:8px; }
+    .gl-row { display:grid; grid-template-columns: 220px 1fr; gap:18px; padding: 14px 0; border-top: 1px solid var(--border); }
+    .gl-row:first-child { border-top: 0; padding-top: 0; }
+    .gl-term { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--text); text-transform: uppercase; }
+    .gl-def { color: var(--text-2); font-size: 14px; }
+
+    .footer-note { margin-top:36px; padding:20px 22px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1)); color:var(--text-2); font-size:14px; }
+    strong { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .hero-inner, .grid-2, .grid-3, .actor-grid { grid-template-columns:1fr; }
+      .section-desc { margin-left:0; }
+      .gl-row { grid-template-columns: 1fr; gap: 4px; }
+      .tl-row { grid-template-columns: 36px 1fr; }
+      .tl-phase { grid-column: 2; padding-top: 0; margin-bottom: 4px; }
+      .tl-content { grid-column: 2; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding:54px 18px 48px; }
+      .shell { padding:28px 18px 56px; }
+      .suite-nav { padding:10px 12px; }
+      .step { grid-template-columns: 1fr; }
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+    .module-tabs { border-bottom:1px solid var(--border); background:rgba(6,6,6,.94); position:sticky; top:0; z-index:1100; backdrop-filter:blur(14px); }
+    .module-tabs-shell { max-width:var(--max); margin:0 auto; padding:12px 24px 0; display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap; }
+    .module-tabs-label { font-family:var(--font-mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding-bottom:12px; }
+    .module-tabs-label em { color:var(--accent); font-style:normal; }
+    .module-tabs-list { display:flex; gap:4px; flex-wrap:wrap; margin-left:auto; }
+    .module-tab { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 16px; border-radius:8px 8px 0 0; border:1px solid var(--border-2); border-bottom-color:transparent; background:rgba(255,255,255,.025); color:var(--text-2); font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; position:relative; top:1px; }
+    .module-tab.active { color:var(--text); border-color:var(--accent-border); border-bottom-color:var(--bg); background:linear-gradient(180deg,rgba(160,0,0,.22),rgba(160,0,0,.04)); }
+    .module-tab .tab-num { color:var(--accent-hover); font-size:8.5px; }
+    @media(max-width:700px){.module-tabs-shell{padding:10px 18px 0}.module-tabs-label{padding-bottom:6px}.module-tabs-list{margin-left:0;width:100%}.module-tab{flex:1;justify-content:center}}
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <nav class="module-tabs" aria-label="Swing Models">
+    <div class="module-tabs-shell">
+      <span class="module-tabs-label">Swing <em>Models</em></span>
+      <div class="module-tabs-list">
+        <a class="module-tab" href="/earnings-surprise/"><span class="tab-num">01</span><span>Earnings Surprise</span></a>
+        <a class="module-tab active" href="/earnings-surprise/cot-model/"><span class="tab-num">02</span><span>COT Model</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Swing Trading · Stock Picking Model · COT + Volume Profile + VWAP</div>
+        <h1>COT <em>Divergence</em> Swing</h1>
+        <div class="hero-sub">Buy what insiders are silently accumulating before the headline.</div>
+        <p>
+          Commercial hedgers, large speculators and retail almost never agree. When the large specs ("non-commercials") quietly accumulate a position while retail builds the opposite, an inflection is being staged. This model finds that divergence, anchors volume and VWAP to the accumulation, and rides the breakout until positioning unwinds.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#mechanic">Read the mechanic</a>
+          <a class="btn ghost" href="#playbook">Open the playbook</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Core idea</div>
+        <div class="principle-quote">
+          Accumulation happens <em>before</em> the event. Distribution happens <em>while</em> retail buys the headline. The COT report shows you both halves.
+        </div>
+        <div class="permission-note">
+          You are not predicting news. You are reading institutional inventory, anchoring volume at the origin, and entering where the algo would.
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#what">What it is</a>
+      <a href="#actors">The three actors</a>
+      <a href="#mechanic">The mechanic</a>
+      <a href="#indicator">Indicator setup</a>
+      <a href="#example">Copper example</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#exits">Exits</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+
+    <section class="section" id="what">
+      <div class="section-head">
+        <h2>What this model is</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Definition · Context · Why it works</span>
+      </div>
+
+      <p class="lede">
+        COT Divergence Swing is a <strong>positioning-driven swing model</strong>. It uses the weekly COT (Commitments of Traders) report to identify where <strong>institutional non-commercials are accumulating against retail</strong>, then frames the trade with volume profile, range structure, and anchored VWAP. The trade is open from weeks to several months.
+      </p>
+
+      <div class="eli5">
+        <div class="eli5-label">★ ELI5 — Explain it like I am five</div>
+        <p>
+          The COT report is a weekly snapshot of <strong>who is holding what</strong> in the futures market. It splits everyone into three groups: <em>hedgers</em> (commercials, like oil producers), <em>large speculators</em> (non-commercials, like hedge funds), and <em>small speculators</em> (essentially retail).
+        </p>
+        <p>
+          When hedge funds are quietly stacking longs while retail is loudly piling into shorts, that mismatch is a <strong>map</strong>. It usually marks the early part of a big move. The fund people are positioning <em>before</em> the story is in the news. Retail buys when the story is on CNBC — and by then the funds are already selling into them.
+        </p>
+        <p>
+          We use the COT to know <strong>which side</strong>, then we use volume and VWAP to know <strong>where</strong> and <strong>when</strong> to actually click buy.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-top: 18px;">
+        <article class="card">
+          <div class="card-number">A.</div>
+          <h3>Positioning gives the bias</h3>
+          <p>
+            The COT does not tell you the price. It tells you the <strong>direction of institutional conviction</strong>. Without the COT bias, every breakout looks the same. With it, you can filter out 80% of the noise before you draw a single line.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-number">B.</div>
+          <h3>Volume profile gives the price</h3>
+          <p>
+            Anchored to the start of the accumulation phase, volume profile shows the <strong>static value area</strong> — the prices where serious size traded. When dynamic value (current price action) converges with static value at a discount, that is where asset managers add.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-number">C.</div>
+          <h3>VWAP gives the trigger</h3>
+          <p>
+            Anchored at the origin of the breakout, VWAP is the institutional benchmark. Entries are at VWAP, with the cleanest fills at <strong>VWAP minus 1 standard deviation</strong> — exactly where the alpha-execution algo wants to buy.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="actors">
+      <div class="section-head">
+        <h2>The three actors in the COT</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">Commercials · Non-commercials · Retail</span>
+      </div>
+
+      <p class="lede" style="font-size:17px;">
+        The COT report classifies every position into one of three groups. Understanding what each group <em>wants</em> tells you what their positioning <em>means</em>.
+      </p>
+
+      <div class="actor-grid">
+        <div class="actor commercial">
+          <div class="actor-label">Class 1</div>
+          <h3>Commercials (hedgers)</h3>
+          <p><strong>Who:</strong> producers and end-users — oil majors, miners, farmers, food companies.</p>
+          <p><strong>What they want:</strong> price stability for the physical business. They <em>hedge</em> existing inventory, not speculate.</p>
+          <p><strong>How to read them:</strong> their positioning is generally <em>contrary to price</em>: they sell into strength, buy into weakness. Treat them as the natural counter-side.</p>
+        </div>
+        <div class="actor noncommercial">
+          <div class="actor-label">Class 2 — the signal</div>
+          <h3>Non-commercials (large specs)</h3>
+          <p><strong>Who:</strong> CTAs, macro funds, large speculators — the deep-pocketed directional players.</p>
+          <p><strong>What they want:</strong> trend, alpha, asymmetry. They are the <em>directional</em> capital.</p>
+          <p><strong>How to read them:</strong> when they accumulate as an outlier — far above their historical net positioning — they are building the next leg. <strong>This is the signal.</strong></p>
+        </div>
+        <div class="actor retail">
+          <div class="actor-label">Class 3</div>
+          <h3>Retail (small specs)</h3>
+          <p><strong>Who:</strong> non-reportable small traders.</p>
+          <p><strong>What they want:</strong> to feel right. Late to enter, early to exit.</p>
+          <p><strong>How to read them:</strong> they consistently get pinned at extremes. When retail is loudly positioned <em>against</em> non-commercials, the divergence is the alarm bell.</p>
+        </div>
+      </div>
+
+      <div class="eli5">
+        <div class="eli5-label">★ ELI5 — The fish, the whale, and the trawler</div>
+        <p>
+          Picture a harbour. The <strong>commercials</strong> are the fishing trawlers — they sell fish for a living, and they hedge their catch. The <strong>non-commercials</strong> are the whales — when they swim into the bay, the whole bay moves. The <strong>retail</strong> are the small fish — they go wherever the current pulls them.
+        </p>
+        <p>
+          When the whales are quietly piling into one corner of the bay while the small fish are darting in the opposite direction, the next big move is being set up. The water hasn't changed colour yet — but it will.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="mechanic">
+      <div class="section-head">
+        <h2>The mechanic, step by step</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">Bias → frame → entry → target</span>
+      </div>
+
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Institutional positioning through COT (the bias)</h4>
+            <p>
+              Read the weekly COT report for the asset. Compare <strong>net non-commercial</strong> positioning to its historical range. Look for an <em>outlier accumulation</em> — net longs (or shorts) at a level not seen in months or years.
+            </p>
+            <p>
+              The strongest setup adds a <strong>three-way divergence</strong>: non-commercials net long, commercials net short (because they are the natural counter-side), and retail net short. When all three disagree with non-commercials, you have a clean signal.
+            </p>
+            <div class="pill-row">
+              <span class="pill green">Non-commercials accumulating</span>
+              <span class="pill gold">Commercials counter</span>
+              <span class="pill purple">Retail wrong-footed</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Anchored volume profile (the value)</h4>
+            <p>
+              On the chart, identify the <strong>start of the accumulation phase</strong> — the week the non-commercial buildup begins. Anchor a volume profile from that point. The profile's high-volume nodes mark where institutional size actually traded.
+            </p>
+            <ul>
+              <li><strong>Static value:</strong> the volume profile (it does not change).</li>
+              <li><strong>Dynamic value:</strong> current price movement (it does change).</li>
+              <li>The trade location is the <strong>convergence of static + dynamic value at a discount</strong>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Range, breakout, retest (the structure)</h4>
+            <p>
+              Accumulation almost always prints as a <strong>range</strong>. Map the range high and low. The trade requires a clean <strong>breakout</strong> of that range — and ideally the <strong>retest</strong> of the broken level from the other side. The retest is your second chance and your best risk-defined entry.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-with-thumb">
+            <div class="step-text">
+              <h4>Anchored VWAP (the trigger)</h4>
+              <p>
+                Find the <strong>last accumulation before the breakout</strong>, or the <strong>origin of the breakout</strong> itself, and anchor a VWAP from that bar. Accumulate at VWAP, with the optimal fill at <strong>VWAP minus 1 standard deviation</strong>.
+              </p>
+              <p>
+                This is the same alpha-execution logic used in the Earnings Surprise model — institutional algos buy at VWAP. Anchoring at the breakout origin places you exactly where their fills are landing.
+              </p>
+              <div class="pill-row">
+                <span class="pill accent">Anchor: breakout origin</span>
+                <span class="pill">Entry zone: VWAP to VWAP −1σ</span>
+                <span class="pill">Skew with COT: same side</span>
+              </div>
+            </div>
+            <div class="step-thumb-wrap">
+              <img
+                src="/cot-divergence-swing/assets/vwap-trigger.png"
+                alt="Anchored VWAP trigger — entry zone at VWAP and VWAP −1σ"
+                class="step-thumb"
+                loading="lazy"
+              />
+              <p class="step-thumb-cap">VWAP&nbsp;trigger&nbsp;zone</p>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div>
+            <h4>Exit (the unwind)</h4>
+            <p>
+              Two exits. <strong>First target:</strong> the Value Area High (VAH) of the anchored profile. <strong>Second target / runner:</strong> when the COT non-commercials start to <em>unwind</em> their position and price prints distribution behaviour — that is the top.
+            </p>
+            <p>
+              You are out before retail finishes loading. By design.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="indicator">
+      <div class="section-head">
+        <h2>Indicator setup</h2>
+        <span class="section-label">04</span>
+        <span class="section-desc">TradingView · COT overlay · Anchored VWAP</span>
+      </div>
+
+      <div class="indicator-card">
+        <div class="eyebrow">Recommended indicator</div>
+        <h3>COT Net Non-Commercials vs Commercials (by Noldo)</h3>
+        <p>
+          A TradingView indicator that plots net non-commercial vs commercial positioning directly on your chart, multi-timeframe and non-repainting. It is the cleanest way to see the divergence between the two reporting classes against the asset.
+        </p>
+        <p>
+          Source: <a href="https://www.tradingview.com/script/KZJQxDgq-COT-Net-Non-Commercials-vs-Commercials-Updated-MTF-Non-Repaint/" rel="noopener noreferrer" target="_blank">TradingView — COT Net Non-Commercials vs Commercials (Updated MTF Non-Repaint) by Noldo</a>.
+        </p>
+        <ol>
+          <li><strong>Add the indicator</strong> to your TradingView chart.</li>
+          <li><strong>Remove the commercials line</strong> in settings — we only want the non-commercials series on the chart for clarity (we will read commercials from the raw COT dashboard separately).</li>
+          <li><strong>Level it</strong> using the indicator's level / scale settings so the non-commercials series is visible on top of price.</li>
+          <li><strong>Drag the panel up into the price chart</strong> so the non-commercials line overlays directly on the asset. The divergence between positioning and price is now visible at a glance.</li>
+          <li><strong>Cross-reference</strong> with the COT Dashboard in the Stilfabrik suite for the full three-class read.</li>
+        </ol>
+        <div class="rule-box ok"><div class="rule-label">Why overlay?</div>Overlaying makes the <em>price vs positioning divergence</em> a single visual question, not two charts to keep in your head.</div>
+      </div>
+
+      <div class="eli5" style="margin-top:18px;">
+        <div class="eli5-label">★ ELI5 — Why overlay matters</div>
+        <p>
+          If you have to flick between two screens, you will miss the divergence half the time. Overlay puts the institutional "x-ray" on top of the price chart so divergence is something your eyes catch in <strong>one second</strong> — not something you have to calculate.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="example">
+      <div class="section-head">
+        <h2>Worked example — Copper · January 2025</h2>
+        <span class="section-label">05</span>
+        <span class="section-desc">Non-commercial positioning vs. price divergence · Jan 2025</span>
+      </div>
+
+      <div class="example-card">
+        <div class="example-title">Copper · January 2025 · COT divergence</div>
+        <h3>Non-commercials held long while price eroded — the exact divergence the model hunts</h3>
+        <p>
+          Through January 2025, managed money (non-commercial) traders maintained <strong>elevated net long positioning in Copper futures</strong> — at +49,500 contracts, in the 83th percentile of their multi-year range — while spot price drifted from 4.25 to 3.95 and failed to make new highs. The two series moved in opposite directions: funds were accumulating, price was not confirming.
+        </p>
+        <p>
+          This is the textbook COT divergence signal. Institutional positioning built a floor beneath the market that the price chart alone did not reveal. Retail sentiment had turned cautious or outright bearish — precisely the wrong-footed crowd that the model uses as a contrarian anchor.
+        </p>
+        <p>
+          The resolution came when price eventually re-aligned upward with the accumulated institutional position, breaking out of the compression range and validating the non-commercial thesis. Entries anchored to the VWAP of the accumulation phase captured the bulk of the move before the divergence fully closed.
+        </p>
+      </div>
+
+      <figure class="chart-figure">
+        <img
+          src="/cot-divergence-swing/assets/copper_jan25.png"
+          alt="Copper January 2025 — divergence between non-commercial COT net positioning and price action"
+          class="chart-img"
+          loading="lazy"
+        />
+        <figcaption class="chart-caption">
+          <span class="chart-caption-label">Chart</span>
+          Copper · January 2025 — Non-commercial net long positioning (orange) diverging from price (white). Funds held their accumulated length while price compressed, signalling institutional conviction ahead of the breakout.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="playbook">
+      <div class="section-head">
+        <h2>The phase-by-phase playbook</h2>
+        <span class="section-label">06</span>
+        <span class="section-desc">From scan to position</span>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 0 · Scan</div>
+          <div class="tl-content">
+            <h4>Weekly COT scan across the asset universe</h4>
+            <p>Every Friday after CFTC release, scan net non-commercial positioning across commodities, FX, indices. Flag <strong>outliers</strong>: positions in the top or bottom decile of their multi-year range. Watchlist gets 3–6 names per week.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 1 · Bias</div>
+          <div class="tl-content">
+            <h4>Confirm the three-way divergence</h4>
+            <p>For each watchlist name: non-commercials clearly accumulating, commercials taking the other side, retail wrong-footed. Drop names where any of the three is ambiguous.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 2 · Frame</div>
+          <div class="tl-content">
+            <h4>Anchor volume profile to the accumulation start</h4>
+            <p>Identify the week non-commercial accumulation began. Drop an anchored volume profile from that bar. Mark the value area, VAH, VAL, and high-volume nodes. The range high becomes your breakout reference.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 3 · Wait</div>
+          <div class="tl-content">
+            <h4>Wait for breakout, then retest</h4>
+            <p>No trade inside the range — that is gambling. Wait for a real breakout of the range high (on volume), then for the retest of the broken level. The retest is the entry zone.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 4 · Trigger</div>
+          <div class="tl-content">
+            <h4>Anchored VWAP at the breakout origin</h4>
+            <p>Anchor a VWAP at the breakout bar. Accumulate at VWAP, with prime fills at VWAP −1σ. Stop below the broken level (or below the last swing of the retest). Risk-define before pressing the button.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 5 · Hold</div>
+          <div class="tl-content">
+            <h4>Hold while positioning holds</h4>
+            <p>Every week, recheck the COT. As long as non-commercials are not unwinding, the thesis is alive. Trim at VAH (first target). Keep a runner for the unwind exit.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">Phase 6 · Exit</div>
+          <div class="tl-content">
+            <h4>Exit on the unwind</h4>
+            <p>When the COT shows non-commercials cutting longs <em>and</em> price prints distribution at a market top (failed highs, range expansion that doesn't follow through), close the runner. The narrative is now loud — that is the exit cue, not an entry.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="exits">
+      <div class="section-head">
+        <h2>Exits in detail</h2>
+        <span class="section-label">07</span>
+        <span class="section-desc">First target · Runner · Hard kill</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <h3>First target — VAH</h3>
+          <p>
+            The <strong>Value Area High</strong> of the anchored volume profile is the cleanest mechanical first target. It is the upper edge of the accumulation distribution, and price almost always reacts there.
+          </p>
+          <ul>
+            <li>Trim ~30–50% of size at VAH.</li>
+            <li>Stop moves to entry or break-even.</li>
+            <li>The trade is now free — only upside left.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Runner — COT unwind</h3>
+          <p>
+            The real money in this model is in the runner. Hold while non-commercials remain long. Exit when their net position visibly contracts <em>and</em> price prints distribution (failed highs, weakening structure).
+          </p>
+          <ul>
+            <li>Recheck COT every Friday.</li>
+            <li>Watch for the first negative weekly delta in non-commercials.</li>
+            <li>Confirm with price topping behaviour.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Hard kill — invalidated thesis</h3>
+          <p>
+            If price re-enters the accumulation range <strong>and</strong> non-commercials cut positioning meaningfully, the thesis is dead. Don't argue with the print.
+          </p>
+          <ul>
+            <li>Two consecutive weekly closes back inside range.</li>
+            <li>Plus a meaningful non-commercial reduction.</li>
+            <li>Exit on next open. No averaging down.</li>
+          </ul>
+          <div class="rule-box danger"><div class="rule-label">Discipline</div>This is a swing model. Losses are taken on the weekly close, not on intraday wicks.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <h2>Trade checklist</h2>
+        <span class="section-label">Workflow</span>
+        <span class="section-desc">Know the sequence before you click</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="check-group">
+          <h3>Bias (COT)</h3>
+          <ul>
+            <li>Non-commercials at an outlier accumulation level (top / bottom decile vs multi-year range).</li>
+            <li>Commercials on the opposite side.</li>
+            <li>Retail wrong-footed (same side as commercials).</li>
+            <li>Trend in non-commercial positioning is still developing (not yet at a record).</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Frame (Volume Profile)</h3>
+          <ul>
+            <li>Accumulation range identified.</li>
+            <li>Anchored volume profile dropped at start of accumulation.</li>
+            <li>VAH, VAL, high-volume nodes marked.</li>
+            <li>Static + dynamic value convergence visible at a discount.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Structure</h3>
+          <ul>
+            <li>Range high and low clearly defined.</li>
+            <li>Breakout confirmed on volume.</li>
+            <li>Retest of the broken level visible.</li>
+            <li>No fake-out tells in the retest (no closes back inside range).</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Trigger (VWAP)</h3>
+          <ul>
+            <li>Anchored VWAP placed at breakout origin / last accumulation.</li>
+            <li>Entry zone: VWAP to VWAP −1σ.</li>
+            <li>Stop defined below broken level or last swing low.</li>
+            <li>Position sized so 1R = personal risk unit.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Management</h3>
+          <ul>
+            <li>Weekly COT recheck — non-commercials still building or flat.</li>
+            <li>First target trim at VAH executed.</li>
+            <li>Stop moved to break-even after first target.</li>
+            <li>Runner journal updated weekly.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Exit</h3>
+          <ul>
+            <li>VAH first-target trim executed.</li>
+            <li>Runner closed on COT non-commercial unwind + distribution print.</li>
+            <li>Or hard kill: range re-entry + COT cut → exit on next open.</li>
+            <li>Trade journaled with COT delta, VWAP fill, exit reason.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="glossary">
+      <div class="section-head">
+        <h2>Glossary</h2>
+        <span class="section-label">Ref</span>
+        <span class="section-desc">Key terms used in this model</span>
+      </div>
+
+      <div class="glossary">
+        <div class="gl-row">
+          <div class="gl-term">COT report</div>
+          <div class="gl-def">Commitments of Traders. A weekly CFTC publication that breaks down futures positioning into commercials (hedgers), non-commercials (large specs), and non-reportables (retail).</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Non-commercials</div>
+          <div class="gl-def">Large speculators — CTAs, macro funds, large speculative accounts. The directional, conviction-driven money. The signal class for this model.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Commercials</div>
+          <div class="gl-def">Hedgers — producers and end-users hedging their physical business. Their positioning is generally counter-trend to price.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Outlier accumulation</div>
+          <div class="gl-def">When non-commercial net positioning prints at the top or bottom decile of its multi-year range — a positioning extreme that usually precedes a major move.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Static value</div>
+          <div class="gl-def">The volume profile, anchored to the start of accumulation. It does not change — it shows where size historically traded.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Dynamic value</div>
+          <div class="gl-def">Current price action — the moving part. The trade is at the convergence of static + dynamic value at a discount.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">VAH / VAL</div>
+          <div class="gl-def">Value Area High / Value Area Low — the upper and lower bounds of the volume profile's high-acceptance zone, typically the central 70% of traded volume.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Anchored VWAP</div>
+          <div class="gl-def">A volume-weighted average price reset at a specific anchor bar — here, the breakout origin or last accumulation bar.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">VWAP −1σ</div>
+          <div class="gl-def">One standard deviation below the anchored VWAP. Statistically the optimal accumulation zone for institutional algos.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Unwind</div>
+          <div class="gl-def">A meaningful reduction in non-commercial net positioning. The exit cue for this model — funds are distributing.</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>One line:</strong> non-commercials position before the headline; retail joins after it; you trade the gap between them — bias from COT, frame from anchored volume profile, entry at VWAP −1σ, exit on the unwind. Pair with <a href="/earnings-surprise/">Earnings Surprise</a> for a complete swing book.
+      </div>
+    </section>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:16 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"COT Divergence Swing | Trading.Stilfabrik":"COT 背离波动 |贸易.Stilfabrik","Swing":"摇摆","Models":"型号","Earnings Surprise":"盈利惊喜","COT Model":"COT模型","Swing Trading · Stock Picking Model · COT + Volume Profile + VWAP":"波段交易·选股模型·COT+成交量概况+VWAP","Divergence":"分歧","Buy what insiders are silently accumulating before the headline.":"购买内部人士在头条新闻之前默默积累的东西。","Commercial hedgers, large speculators and retail almost never agree. When the large specs (\"non-commercials\") quietly accumulate a position while retail builds the opposite, an inflection is being staged. This model finds that divergence, anchors volume and VWAP to the accumulation, and rides the breakout until positioning unwinds.":"商业套期保值者、大型投机者和零售业几乎从不同意这一点。当大规格（“非商业”）悄悄积累头寸，而零售则相反时，一种拐点正在上演。该模型发现背离，将成交量和成交量加权平均价格锚定在吸筹上，并利用突破直至定位解除。","Read the mechanic":"阅读机械师","Open the playbook":"打开剧本","Core idea":"核心思路","Accumulation happens":"积累发生","before":"前","the event. Distribution happens":"事件。分配发生","while":"尽管","retail buys the headline. The COT report shows you both halves.":"零售业成为头条新闻。 COT 报告向您展示了两半。","You are not predicting news. You are reading institutional inventory, anchoring volume at the origin, and entering where the algo would.":"你不是在预测新闻。您正在阅读机构库存，将交易量锚定在原点，并输入算法所在的位置。","What it is":"它是什么","The three actors":"三位演员","The mechanic":"机械师","Indicator setup":"指标设置","Copper example":"铜的例子","Playbook":"剧本","Exits":"退出","Checklist":"清单","Glossary":"词汇表","What this model is":"这个型号是什么","Definition · Context · Why it works":"定义·背景·为什么有效","COT Divergence Swing is a":"COT 散度波动是","positioning-driven swing model":"定位驱动摆动模型",". It uses the weekly COT (Commitments of Traders) report to identify where":"。它使用每周 COT（交易者承诺）报告来确定","institutional non-commercials are accumulating against retail":"机构非商业正在针对零售进行积累",", then frames the trade with volume profile, range structure, and anchored VWAP. The trade is open from weeks to several months.":"，然后用成交量概况、范围结构和锚定成交量加权平均价格来构建交易。交易开放时间为几周到几个月。","★ ELI5 — Explain it like I am five":"★ ELI5 — 像我五岁一样解释它","The COT report is a weekly snapshot of":"COT 报告是每周的快照","who is holding what":"谁拿着什么","in the futures market. It splits everyone into three groups:":"在期货市场。它将每个人分为三组：","hedgers":"套期保值者","(commercials, like oil producers),":"（广告，如石油生产商），","large speculators":"大投机者","(non-commercials, like hedge funds), and":"（非商业，如对冲基金），以及","small speculators":"小投机者","(essentially retail).":"（本质上是零售）。","When hedge funds are quietly stacking longs while retail is loudly piling into shorts, that mismatch is a":"当对冲基金悄然囤积多头，而散户则大举买入空头时，这种不匹配就是一个问题。","map":"地图",". It usually marks the early part of a big move. The fund people are positioning":"。它通常标志着重大变动的早期部分。基金人正在定位","the story is in the news. Retail buys when the story is on CNBC — and by then the funds are already selling into them.":"这个故事上了新闻。当 CNBC 报道此事时，散户就会买入——而到那时，基金已经开始向散户出售股票。","We use the COT to know":"我们用COT来知道","which side":"哪一边",", then we use volume and VWAP to know":"，那么我们用成交量和VWAP就可以知道","where":"在哪里","and":"和","when":"什么时候","to actually click buy.":"实际点击购买。","Positioning gives the bias":"定位带来偏差","The COT does not tell you the price. It tells you the":"COT不会告诉你价格。它告诉你","direction of institutional conviction":"制度信念的方向",". Without the COT bias, every breakout looks the same. With it, you can filter out 80% of the noise before you draw a single line.":"。如果没有 COT 偏差，每次突破看起来都是一样的。有了它，您可以在绘制线条之前滤除 80% 的噪音。","Volume profile gives the price":"成交量概况给出了价格","Anchored to the start of the accumulation phase, volume profile shows the":"锚定于积累阶段的开始，成交量曲线显示","static value area":"静态值区","— the prices where serious size traded. When dynamic value (current price action) converges with static value at a discount, that is where asset managers add.":"— 规模较大的交易价格。当动态价值（当前价格行为）以折扣价与静态价值收敛时，资产管理公司就会增加价值。","VWAP gives the trigger":"VWAP 触发了","Anchored at the origin of the breakout, VWAP is the institutional benchmark. Entries are at VWAP, with the cleanest fills at":"立足于突破的起源，成交量加权平均价格（VWAP）是机构基准。参赛作品位于 VWAP，最干净的填充位于","VWAP minus 1 standard deviation":"VWAP 负 1 个标准差","— exactly where the alpha-execution algo wants to buy.":"— 正是 alpha 执行算法想要购买的地方。","The three actors in the COT":"COT中的三位演员","Commercials · Non-commercials · Retail":"商业广告 · 非商业广告 · 零售","The COT report classifies every position into one of three groups. Understanding what each group":"COT 报告将每个职位分为三组之一。了解每个组的内容","wants":"想要","tells you what their positioning":"告诉你他们的定位","means":"方法","Class 1":"1级","Commercials (hedgers)":"商业广告（套期保值者）","Who:":"WHO：","producers and end-users — oil majors, miners, farmers, food companies.":"生产商和最终用户——石油巨头、矿工、农民、食品公司。","What they want:":"他们想要什么：","price stability for the physical business. They":"实体业务价格稳定。他们","hedge":"对冲","existing inventory, not speculate.":"现有库存，不炒作。","How to read them:":"如何阅读它们：","their positioning is generally":"他们的定位一般是","contrary to price":"与价格相反",": they sell into strength, buy into weakness. Treat them as the natural counter-side.":"：他们在强势时卖出，在弱势时买入。将他们视为天然的对手。","Class 2 — the signal":"2 类 — 信号","Non-commercials (large specs)":"非商业（大规格）","CTAs, macro funds, large speculators — the deep-pocketed directional players.":"CTA、宏观基金、大型投机者——财力雄厚的方向性参与者。","trend, alpha, asymmetry. They are the":"趋势、阿尔法、不对称。他们是","directional":"定向的","capital.":"首都。","when they accumulate as an outlier — far above their historical net positioning — they are building the next leg.":"当它们作为异常值积累时——远远高于其历史净头寸——它们正在构建下一个阶段。","This is the signal.":"这就是信号。","Class 3":"3级","Retail (small specs)":"零售（小规格）","non-reportable small traders.":"不需报告的小贸易商。","to feel right. Late to enter, early to exit.":"感觉正确。进得晚，退得早。","they consistently get pinned at extremes. When retail is loudly positioned":"他们总是陷入极端。当零售业地位显着时","against":"反对","non-commercials, the divergence is the alarm bell.":"非商业广告，分歧是警钟。","★ ELI5 — The fish, the whale, and the trawler":"★ ELI5 — 鱼、鲸鱼和拖网渔船","Picture a harbour. The":"想象一个港口。这","commercials":"广告","are the fishing trawlers — they sell fish for a living, and they hedge their catch. The":"是拖网渔船——他们以卖鱼为生，并对捕获的鱼进行套期保值。这","non-commercials":"非商业广告","are the whales — when they swim into the bay, the whole bay moves. The":"是鲸鱼——当它们游进海湾时，整个海湾都会移动。这","retail":"零售","are the small fish — they go wherever the current pulls them.":"是小鱼——水流把它们带到哪里，它们就去哪里。","When the whales are quietly piling into one corner of the bay while the small fish are darting in the opposite direction, the next big move is being set up. The water hasn't changed colour yet — but it will.":"当鲸鱼静静地涌入海湾的一角，而小鱼则向相反的方向游去时，下一个大动作就已经准备好了。水还没有变色——但它会的。","The mechanic, step by step":"机械师，一步一步","Bias → frame → entry → target":"偏差→框架→入口→目标","Institutional positioning through COT (the bias)":"通过 COT 进行机构定位（偏差）","Read the weekly COT report for the asset. Compare":"阅读该资产的每周 COT 报告。比较","net non-commercial":"纯非商业性","positioning to its historical range. Look for an":"定位到其历史范围。寻找一个","outlier accumulation":"异常值累积","— net longs (or shorts) at a level not seen in months or years.":"— 净多头（或空头）达到数月或数年未见的水平。","The strongest setup adds a":"最强的设置增加了","three-way divergence":"三路发散",": non-commercials net long, commercials net short (because they are the natural counter-side), and retail net short. When all three disagree with non-commercials, you have a clean signal.":"：非商业净多头、商业净空头（因为它们是天然的对手方）和零售净空头。当这三个人都不同意非商业广告时，你就得到了一个明确的信号。","Non-commercials accumulating":"非广告积累","Commercials counter":"广告柜台","Retail wrong-footed":"零售业措手不及","Anchored volume profile (the value)":"锚定体积剖面（值）","On the chart, identify the":"在图表上，识别","start of the accumulation phase":"积累阶段的开始","— the week the non-commercial buildup begins. Anchor a volume profile from that point. The profile's high-volume nodes mark where institutional size actually traded.":"——非商业积累开始的那一周。从该点锚定音量配置文件。该资料的大交易量节点标志着机构规模的实际交易。","Static value:":"静态值：","the volume profile (it does not change).":"音量配置文件（不会改变）。","Dynamic value:":"动态值：","current price movement (it does change).":"当前的价格变动（确实发生了变化）。","The trade location is the":"交易地点是","convergence of static + dynamic value at a discount":"静态+动态价值折扣融合","Range, breakout, retest (the structure)":"范围、突破、重新测试（结构）","Accumulation almost always prints as a":"累积几乎总是打印为","range":"范围",". Map the range high and low. The trade requires a clean":"。绘制高低范围。交易需要干净","breakout":"突破","of that range — and ideally the":"该范围 - 理想情况下","retest":"重新测试","of the broken level from the other side. The retest is your second chance and your best risk-defined entry.":"从另一侧看破碎的水平面。重新测试是您的第二次机会，也是您最好的风险定义入场机会。","Anchored VWAP (the trigger)":"锚定 VWAP（触发器）","Find the":"找到","last accumulation before the breakout":"突破前最后一次吸筹",", or the":"，或","origin of the breakout":"突破的起源","itself, and anchor a VWAP from that bar. Accumulate at VWAP, with the optimal fill at":"本身，并从该栏锚定 VWAP。以 VWAP 累积，最佳填充价为","This is the same alpha-execution logic used in the Earnings Surprise model — institutional algos buy at VWAP. Anchoring at the breakout origin places you exactly where their fills are landing.":"这与盈利惊喜模型中使用的阿尔法执行逻辑相同——机构算法在 VWAP 上购买。锚定在突破原点，您将准确地定位在其填充物着陆的位置。","Anchor: breakout origin":"锚点：突破起源","Entry zone: VWAP to VWAP −1σ":"进入区域：VWAP 至 VWAP −1σ","Skew with COT: same side":"与 COT 倾斜：同侧","VWAP&nbsp;trigger&nbsp;zone":"VWAP 触发区","Exit (the unwind)":"退出（放松）","Two exits.":"两个出口。","First target:":"第一个目标：","the Value Area High (VAH) of the anchored profile.":"锚定轮廓的值区高值 (VAH)。","Second target / runner:":"第二个目标/跑步者：","when the COT non-commercials start to":"当 COT 非商业广告开始时","unwind":"放松","their position and price prints distribution behaviour — that is the top.":"他们的位置和价格打印了分布行为——那就是顶部。","You are out before retail finishes loading. By design.":"在零售完成装载之前，您就已经出局了。通过设计。","TradingView · COT overlay · Anchored VWAP":"TradingView · COT 叠加 · 锚定 VWAP","Recommended indicator":"推荐指标","COT Net Non-Commercials vs Commercials (by Noldo)":"COT Net 非商业广告与商业广告（作者：Noldo）","A TradingView indicator that plots net non-commercial vs commercial positioning directly on your chart, multi-timeframe and non-repainting. It is the cleanest way to see the divergence between the two reporting classes against the asset.":"一种 TradingView 指标，可直接在图表上绘制净非商业头寸与商业头寸、多时间框架且无需重新绘制。这是查看资产的两个报告类别之间差异的最清晰方法。","Source:":"来源：","TradingView — COT Net Non-Commercials vs Commercials (Updated MTF Non-Repaint) by Noldo":"TradingView — COT Net 非商业广告与商业广告（更新的 MTF 非重绘），作者：Noldo","Add the indicator":"添加指标","to your TradingView chart.":"到您的 TradingView 图表。","Remove the commercials line":"删除广告行","in settings — we only want the non-commercials series on the chart for clarity (we will read commercials from the raw COT dashboard separately).":"在设置中 - 为了清晰起见，我们只希望图表上显示非商业系列（我们将单独从原始 COT 仪表板中读取商业广告）。","Level it":"调平它","using the indicator's level / scale settings so the non-commercials series is visible on top of price.":"使用指标的水平/比例设置，以便非商业系列在价格之上可见。","Drag the panel up into the price chart":"将面板向上拖动到价格图表中","so the non-commercials line overlays directly on the asset. The divergence between positioning and price is now visible at a glance.":"因此非商业线直接覆盖在资产上。定位和价格之间的差异现在一目了然。","Cross-reference":"交叉引用","with the COT Dashboard in the Stilfabrik suite for the full three-class read.":"使用 Stilfabrik 套件中的 COT 仪表板进行完整的三级阅读。","Why overlay?":"为什么要叠加？","Overlaying makes the":"叠加使得","price vs positioning divergence":"价格与定位差异","a single visual question, not two charts to keep in your head.":"一个单一的视觉问题，而不是两个需要记住的图表。","★ ELI5 — Why overlay matters":"★ ELI5 — 为什么叠加很重要","If you have to flick between two screens, you will miss the divergence half the time. Overlay puts the institutional \"x-ray\" on top of the price chart so divergence is something your eyes catch in":"如果你必须在两个屏幕之间滑动，你一半的时间都会错过分歧点。叠加将机构“X 射线”置于价格图表之上，因此您可以看到背离","one second":"一秒钟","— not something you have to calculate.":"— 不是你必须计算的东西。","Worked example — Copper · January 2025":"工作示例 — 铜 · 2025 年 1 月","Non-commercial positioning vs. price divergence · Jan 2025":"非商业定位与价格分歧 · 2025 年 1 月","Copper · January 2025 · COT divergence":"铜 · 2025 年 1 月 · COT 背离","Non-commercials held long while price eroded — the exact divergence the model hunts":"非商业股票在价格下跌时持有多头——模型寻找的确切差异","Through January 2025, managed money (non-commercial) traders maintained":"截至 2025 年 1 月，管理资金（非商业）交易者维持","elevated net long positioning in Copper futures":"铜期货净多头头寸增加","— at +49,500 contracts, in the 83th percentile of their multi-year range — while spot price drifted from 4.25 to 3.95 and failed to make new highs. The two series moved in opposite directions: funds were accumulating, price was not confirming.":"— +49,500 份合约，处于多年区间的 83% — 而现货价格从 4.25 漂移至 3.95，未能创出新高。这两个系列的走势相反：资金在积累，价格却没有确认。","This is the textbook COT divergence signal. Institutional positioning built a floor beneath the market that the price chart alone did not reveal. Retail sentiment had turned cautious or outright bearish — precisely the wrong-footed crowd that the model uses as a contrarian anchor.":"这是教科书上的 COT 背离信号。机构定位在市场下方建立了一个仅靠价格图表无法揭示的底部。零售情绪已经变得谨慎或彻底看跌——这正是该模型用作逆势锚点的措手不及的人群。","The resolution came when price eventually re-aligned upward with the accumulated institutional position, breaking out of the compression range and validating the non-commercial thesis. Entries anchored to the VWAP of the accumulation phase captured the bulk of the move before the divergence fully closed.":"当价格最终与累积的机构头寸重新向上调整、突破压缩范围并验证非商业论点时，解决方案就出现了。锚定于吸筹阶段 VWAP 的入场点在背离完全关闭之前捕捉到了大部分走势。","Chart":"图表","Copper · January 2025 — Non-commercial net long positioning (orange) diverging from price (white). Funds held their accumulated length while price compressed, signalling institutional conviction ahead of the breakout.":"铜·2025 年 1 月 — 非商业净多头头寸（橙色）与价格（白色）背离。基金在价格压缩的同时保持了累积的多头头寸，这表明机构在突破之前信心十足。","The phase-by-phase playbook":"分阶段的剧本","From scan to position":"从扫描到定位","Phase 0 · Scan":"阶段 0 · 扫描","Weekly COT scan across the asset universe":"每周进行资产范围内的 COT 扫描","Every Friday after CFTC release, scan net non-commercial positioning across commodities, FX, indices. Flag":"每周五 CFTC 发布后，扫描商品、外汇、指数的净非商业头寸。旗帜","outliers":"异常值",": positions in the top or bottom decile of their multi-year range. Watchlist gets 3–6 names per week.":"：位于其多年区间顶部或底部十分之一的头寸。关注列表每周会出现 3-6 个名字。","Phase 1 · Bias":"第一阶段 · 偏见","Confirm the three-way divergence":"确认三向分歧","For each watchlist name: non-commercials clearly accumulating, commercials taking the other side, retail wrong-footed. Drop names where any of the three is ambiguous.":"对于每个观察列表名称：非广告明显在积累，广告占据另一边，零售措手不及。删除三个中任何一个不明确的名称。","Phase 2 · Frame":"第二阶段·框架","Anchor volume profile to the accumulation start":"将成交量曲线锚定到累积开始","Identify the week non-commercial accumulation began. Drop an anchored volume profile from that bar. Mark the value area, VAH, VAL, and high-volume nodes. The range high becomes your breakout reference.":"确定非商业积累开始的周。从该栏中删除锚定的音量配置文件。标记值区、VAH、VAL、高流量节点。区间高点将成为你的突破参考。","Phase 3 · Wait":"第三阶段·等待","Wait for breakout, then retest":"等待突破，然后重新测试","No trade inside the range — that is gambling. Wait for a real breakout of the range high (on volume), then for the retest of the broken level. The retest is the entry zone.":"在该范围内不进行交易——那就是赌博。等待区间高点（成交量）的真正突破，然后重新测试突破的水平。复试是进入区。","Phase 4 · Trigger":"第 4 阶段 · 触发","Anchored VWAP at the breakout origin":"将 VWAP 锚定在突破原点","Anchor a VWAP at the breakout bar. Accumulate at VWAP, with prime fills at VWAP −1σ. Stop below the broken level (or below the last swing of the retest). Risk-define before pressing the button.":"将 VWAP 锚定在突破栏上。在 VWAP 处积累，并在 VWAP −1σ 处进行主要填充。止损于突破水平下方（或低于重新测试的最后波动幅度）。在按下按钮之前定义风险。","Phase 5 · Hold":"第五阶段·保持","Hold while positioning holds":"定位保持时保持","Every week, recheck the COT. As long as non-commercials are not unwinding, the thesis is alive. Trim at VAH (first target). Keep a runner for the unwind exit.":"每周重新检查 COT。只要非商业广告不被放松，论文就存在。在 VAH（第一个目标）处进行修剪。为放松出口留出一条跑道。","Phase 6 · Exit":"第六阶段·退出","Exit on the unwind":"退出放松","When the COT shows non-commercials cutting longs":"当 COT 显示非商业性切多头时","price prints distribution at a market top (failed highs, range expansion that doesn't follow through), close the runner. The narrative is now loud — that is the exit cue, not an entry.":"价格在市场顶部打印分布（未能达到高点，范围扩展无法跟进），关闭运行通道。现在叙述很响亮——那是退出提示，而不是进入提示。","Exits in detail":"详细退出","First target · Runner · Hard kill":"第一个目标 · 奔跑者 · 硬杀","First target — VAH":"第一个目标——VAH","The":"这","Value Area High":"价值区高","of the anchored volume profile is the cleanest mechanical first target. It is the upper edge of the accumulation distribution, and price almost always reacts there.":"锚定体积分布的轮廓是最干净的机械第一目标。它是积累分布的上边缘，价格几乎总是在那里反应。","Trim ~30–50% of size at VAH.":"在 VAH 下修剪约 30–50% 的尺寸。","Stop moves to entry or break-even.":"止损进入入场或盈亏平衡。","The trade is now free — only upside left.":"现在交易是自由的——只剩下上涨空间了。","Runner — COT unwind":"跑步者 — COT 放松","The real money in this model is in the runner. Hold while non-commercials remain long. Exit when their net position visibly contracts":"这个模型中真正的钱在于跑步者。在非商业广告保持较长时间的同时持有。当净头寸明显收缩时退出","price prints distribution (failed highs, weakening structure).":"价格分布（未能触及高点，结构疲软）。","Recheck COT every Friday.":"每周五复查 COT。","Watch for the first negative weekly delta in non-commercials.":"留意非商业广告中的第一个每周负增量。","Confirm with price topping behaviour.":"确认价格顶峰行为。","Hard kill — invalidated thesis":"硬杀——无效论文","If price re-enters the accumulation range":"如果价格重新进入吸筹范围","non-commercials cut positioning meaningfully, the thesis is dead. Don't argue with the print.":"非商业广告有意义地削减定位，论文就死了。不要与打印争论。","Two consecutive weekly closes back inside range.":"连续两周收盘回到区间内。","Plus a meaningful non-commercial reduction.":"加上有意义的非商业性削减。","Exit on next open. No averaging down.":"下次打开时退出。没有平均下降。","Discipline":"纪律","This is a swing model. Losses are taken on the weekly close, not on intraday wicks.":"这是一个秋千模型。损失是在每周收盘时发生的，而不是在日内烛线处发生的。","Trade checklist":"交易检查表","Workflow":"工作流程","Know the sequence before you click":"点击之前先了解顺序","Bias (COT)":"偏差 (COT)","Non-commercials at an outlier accumulation level (top / bottom decile vs multi-year range).":"非商业广告处于异常累积水平（顶部/底部十分位数与多年范围）。","Commercials on the opposite side.":"对面有广告。","Retail wrong-footed (same side as commercials).":"零售措手不及（与广告同一面）。","Trend in non-commercial positioning is still developing (not yet at a record).":"非商业定位的趋势仍在发展（尚未创纪录）。","Frame (Volume Profile)":"框架（体积轮廓）","Accumulation range identified.":"已确定累积范围。","Anchored volume profile dropped at start of accumulation.":"锚定成交量分布在吸筹开始时下降。","VAH, VAL, high-volume nodes marked.":"VAH、VAL、高容量节点标记。","Static + dynamic value convergence visible at a discount.":"静态+动态价值融合明显打折。","Structure":"结构","Range high and low clearly defined.":"范围高低明确。","Breakout confirmed on volume.":"成交量确认突破。","Retest of the broken level visible.":"重新测试可见的破损水平。","No fake-out tells in the retest (no closes back inside range).":"重新测试中没有出现假突破（没有收盘回到范围内）。","Trigger (VWAP)":"触发（VWAP）","Anchored VWAP placed at breakout origin / last accumulation.":"锚定 VWAP 位于突破原点/最后吸筹。","Entry zone: VWAP to VWAP −1σ.":"进入区域：VWAP 至 VWAP −1σ。","Stop defined below broken level or last swing low.":"止损定义为低于突破水平或最后波动低点。","Position sized so 1R = personal risk unit.":"头寸大小为 1R = 个人风险单位。","Management":"管理","Weekly COT recheck — non-commercials still building or flat.":"每周 COT 重新检查——非商业建筑仍在建设或公寓中。","First target trim at VAH executed.":"在 VAH 执行第一个目标配平。","Stop moved to break-even after first target.":"在第一个目标后止损移动至盈亏平衡点。","Runner journal updated weekly.":"跑步者日记每周更新。","Exit":"出口","VAH first-target trim executed.":"执行 VAH 第一目标修剪。","Runner closed on COT non-commercial unwind + distribution print.":"跑步者以 COT 非商业展开+发行印刷结束。","Or hard kill: range re-entry + COT cut → exit on next open.":"或者硬杀：范围重入+COT切入→下次开局退出。","Trade journaled with COT delta, VWAP fill, exit reason.":"交易记录有 COT 增量、VWAP 填充、退出原因。","Ref":"参考号","Key terms used in this model":"该模型中使用的关键术语","COT report":"COT报告","Commitments of Traders. A weekly CFTC publication that breaks down futures positioning into commercials (hedgers), non-commercials (large specs), and non-reportables (retail).":"交易者的承诺。 CFTC 每周出版物，将期货仓位细分为商业（套期保值）、非商业（大规格）和非报告（零售）。","Non-commercials":"非广告","Large speculators — CTAs, macro funds, large speculative accounts. The directional, conviction-driven money. The signal class for this model.":"大型投机者——商品交易顾问、宏观基金、大型投机账户。有方向性、信念驱动的资金。该模型的信号类别。","Commercials":"广告","Hedgers — producers and end-users hedging their physical business. Their positioning is generally counter-trend to price.":"对冲者——生产者和最终用户对其实体业务进行对冲。他们的定位通常与价格趋势相反。","Outlier accumulation":"离群值积累","When non-commercial net positioning prints at the top or bottom decile of its multi-year range — a positioning extreme that usually precedes a major move.":"当非商业净头寸达到其多年范围的顶部或底部十分之一时——通常在重大变动之前出现的极端头寸。","Static value":"静态值","The volume profile, anchored to the start of accumulation. It does not change — it shows where size historically traded.":"成交量分布图，锚定于积累的开始。它不会改变——它显示了历史上交易的规模。","Dynamic value":"动态值","Current price action — the moving part. The trade is at the convergence of static + dynamic value at a discount.":"当前的价格走势——移动部分。该交易处于静态+动态价值折价的融合状态。","Value Area High / Value Area Low — the upper and lower bounds of the volume profile's high-acceptance zone, typically the central 70% of traded volume.":"高值区域/低值区域 — 交易量分布高接受区域的上限和下限，通常是交易量的中心 70%。","Anchored VWAP":"锚定 VWAP","A volume-weighted average price reset at a specific anchor bar — here, the breakout origin or last accumulation bar.":"成交量加权平均价格在特定的锚柱上重置——此处为突破原点或最后的累积柱。","VWAP −1σ":"VWAP -1σ","One standard deviation below the anchored VWAP. Statistically the optimal accumulation zone for institutional algos.":"低于固定成交量加权平均价格 (VWAP) 一个标准差。统计上机构算法的最佳积累区域。","Unwind":"放松","A meaningful reduction in non-commercial net positioning. The exit cue for this model — funds are distributing.":"非商业净持仓量显着减少。该模式的退出提示——资金正在分配。","One line:":"一行：","non-commercials position before the headline; retail joins after it; you trade the gap between them — bias from COT, frame from anchored volume profile, entry at VWAP −1σ, exit on the unwind. Pair with":"标题前的非商业性位置；零售业紧随其后；你可以利用它们之间的差距进行交易——来自 COT 的偏差，来自锚定成交量曲线的框架，在 VWAP -1σ 处入场，在平仓时退出。配对","for a complete swing book.":"一本完整的秋千书籍。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

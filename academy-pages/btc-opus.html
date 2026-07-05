@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/btc-opus/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin Model · Cycle Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+<style>
+    /* ── Premium polish — dark-luxe + lift (appended last) ── */
+    .tab-panel, .panel, .card, .pillar, .stat, .module-card, .grid > article {
+      transition: transform .18s, border-color .18s, box-shadow .18s;
+    }
+    .panel:hover, .pillar:hover, .stat:hover, .module-card:hover, .grid > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .card:hover { box-shadow: 0 10px 26px -16px rgba(0,0,0,.65); }
+</style>
+</head>
+<body>
+  <!-- Ambient background glow -->
+  <div class="ambient-glow"></div>
+
+  <div class="app">
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header">
+      <div class="header-brand">
+        <h1 class="wordmark">Bitcoin <span>Model</span></h1>
+        <p class="tagline">Cycle Observatory</p>
+      </div>
+      <div class="header-kpis">
+        <div class="kpi">
+          <span class="kpi-label">BTC / USD</span>
+          <span class="kpi-value kpi-price" id="kpi-price">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Data Source</span>
+          <span class="kpi-value" id="kpi-source">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Last Update</span>
+          <span class="kpi-value" id="kpi-date">—</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ A: HERO REGIME ═══ -->
+    <section class="regime-hero">
+      <div class="regime-left">
+        <div class="regime-eyebrow">Current Cycle Regime</div>
+        <div class="regime-name" id="regime-name">—</div>
+        <div class="regime-explanations" id="regime-explanations"></div>
+      </div>
+      <div class="regime-right">
+        <div class="regime-score-ring">
+          <svg viewBox="0 0 120 120" class="score-ring">
+            <defs>
+              <filter id="ring-glow">
+                <feGaussianBlur stdDeviation="3" result="glow"/>
+                <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle cx="60" cy="60" r="54" class="ring-bg"/>
+            <circle cx="60" cy="60" r="54" class="ring-fill" id="ring-fill"
+                    stroke-dasharray="339.29" stroke-dashoffset="339.29"
+                    filter="url(#ring-glow)"/>
+          </svg>
+          <div class="score-inner">
+            <span class="score-num" id="regime-score">—</span>
+            <span class="score-max">/100</span>
+          </div>
+        </div>
+        <div class="regime-kpis">
+          <div class="regime-kpi">
+            <span class="regime-kpi-label">Confidence</span>
+            <span class="regime-kpi-value" id="regime-confidence">—</span>
+          </div>
+          <div class="regime-kpi">
+            <span class="regime-kpi-label">Days in Regime</span>
+            <span class="regime-kpi-value" id="regime-days">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Regime Track -->
+    <div class="regime-track-wrap">
+      <div class="regime-track" id="regime-track">
+        <div class="zone" data-zone="Distribution"><span>Distribution</span><em>0–25 · risky to buy</em></div>
+        <div class="zone" data-zone="Neutral"><span>Neutral</span><em>25–40 · wait & see</em></div>
+        <div class="zone" data-zone="Early Value"><span>Early Value</span><em>40–60 · getting interesting</em></div>
+        <div class="zone" data-zone="Deep Value"><span>Deep Value</span><em>60–80 · historically good entry</em></div>
+        <div class="zone" data-zone="Capitulation Recovery"><span>Capitulation Recovery</span><em>80–100 · best buy zones ever</em></div>
+      </div>
+      <div class="track-needle" id="track-needle">
+        <span class="track-arrow" id="track-arrow">▸</span>
+      </div>
+    </div>
+
+    <!-- ═══ VERDICT BANNER ═══ -->
+    <div class="verdict-banner" id="verdict-banner"></div>
+
+    <!-- ═══ B: PILLAR CARDS ═══ -->
+    <section class="pillars">
+      <article class="pillar" id="pillar-valuation" data-pillar="valuation">
+        <div class="pillar-top">
+          <div class="pillar-badge">I</div>
+          <div class="pillar-meta">
+            <h3>Valuation</h3>
+            <span class="pillar-weight">Is Bitcoin cheap or expensive right now?</span>
+          </div>
+          <div class="pillar-score-block">
+            <span class="pillar-score" data-score>—</span>
+          </div>
+        </div>
+        <p class="pillar-desc">Compares today's price to what holders actually paid. High score = undervalued (good buy opportunity). Low score = overheated (risky to buy). <strong>This is the most important input</strong> — it drives most of the composite, especially near tops.</p>
+        <p class="pillar-interp" data-interpretation>—</p>
+        <div class="pillar-metrics" data-metrics></div>
+      </article>
+
+      <article class="pillar" id="pillar-capitulation" data-pillar="capitulation">
+        <div class="pillar-top">
+          <div class="pillar-badge">II</div>
+          <div class="pillar-meta">
+            <h3>Capitulation</h3>
+            <span class="pillar-weight">Are people panic-selling?</span>
+          </div>
+          <div class="pillar-score-block">
+            <span class="pillar-score" data-score>—</span>
+          </div>
+        </div>
+        <p class="pillar-desc">Measures fear and forced selling — miners shutting down, long-term holders selling at a loss, spending at a loss across the network. High score = heavy capitulation (historically the best time to buy). Low score = market is comfortable.</p>
+        <p class="pillar-interp" data-interpretation>—</p>
+        <div class="pillar-metrics" data-metrics></div>
+      </article>
+
+      <article class="pillar" id="pillar-accumulation" data-pillar="accumulation">
+        <div class="pillar-top">
+          <div class="pillar-badge">III</div>
+          <div class="pillar-meta">
+            <h3>Accumulation</h3>
+            <span class="pillar-weight">Are smart-money wallets buying?</span>
+          </div>
+          <div class="pillar-score-block">
+            <span class="pillar-score" data-score>—</span>
+          </div>
+        </div>
+        <p class="pillar-desc">Tracks what whales (1k+ BTC), sharks (100-1k BTC), and smaller fish are doing. High score = big wallets are stacking. This is a supporting signal — it confirms value but can stay high even at tops.</p>
+        <p class="pillar-interp" data-interpretation>—</p>
+        <div class="pillar-metrics" data-metrics></div>
+      </article>
+
+      <article class="pillar pillar--context" id="pillar-context" data-pillar="context">
+        <div class="pillar-top">
+          <div class="pillar-badge badge--muted">IV</div>
+          <div class="pillar-meta">
+            <h3>Cycle Context</h3>
+            <span class="pillar-weight">Where are we in the 4-year cycle?</span>
+          </div>
+          <div class="pillar-score-block">
+            <span class="pillar-score" data-score>—</span>
+          </div>
+        </div>
+        <p class="pillar-desc">Uses cycle timing, profit distribution ratios, and long-term holder behavior to estimate whether we're closer to a bottom or a top. Helps catch late-cycle overheating that other pillars might miss.</p>
+        <p class="pillar-interp" data-interpretation>—</p>
+        <div class="pillar-metrics" data-metrics></div>
+      </article>
+    </section>
+
+    <!-- ═══ C + D: CHART + SIGNAL RAIL ═══ -->
+    <section class="lower-grid">
+      <div class="chart-section">
+        <div class="chart-header">
+          <div>
+            <div class="chart-eyebrow">Macro Structure</div>
+            <h2>BTC Price · Composite Score · Cycle Signals</h2>
+          </div>
+          <div class="chart-controls">
+            <button class="range-btn" data-range="365">1Y</button>
+            <button class="range-btn" data-range="730">2Y</button>
+            <button class="range-btn" data-range="1460">4Y</button>
+            <button class="range-btn active" data-range="0">All</button>
+            <span style="width:1px;background:rgba(255,255,255,0.08);margin:0 4px"></span>
+            <button class="range-btn" data-scale="log">Log</button>
+            <button class="range-btn active" data-scale="linear">Lin</button>
+          </div>
+        </div>
+        <div id="hero-chart" class="hero-chart"></div>
+        <div class="chart-alert" id="rail-alert"></div>
+      </div>
+
+      <aside class="signal-rail">
+        <div class="rail-header">
+          <div class="chart-eyebrow">Signal Rail</div>
+          <p class="rail-sub">Key metrics at a glance — green means historically favorable for buying, red means caution</p>
+        </div>
+        <div class="rail-list" id="rail-list"></div>
+      </aside>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="footer">
+      <span>Data sourced from <a href="https://charts.checkonchain.com" target="_blank" rel="noopener">Checkonchain</a></span>
+      <span class="foot-sep">·</span>
+      <span>This is a compass, not a crystal ball — it shows where we are in the cycle, not what happens tomorrow</span>
+      <span class="foot-sep">·</span>
+      <span>22 indicators (21 on-chain + futures OI) · calibrated against 4 major bottoms + 6 major tops</span>
+    </footer>
+  </div>
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    (() => {
+      const SUITE_ANALYTICS_VISIT_URL = '/journal/api/visit';
+      const pathName = (window.location.pathname || '/').replace(/^\/|\/$/g, '') || 'home';
+
+      function trackSuiteVisit() {
+        const payload = {
+          path: pathName,
+          page: window.location.pathname || `/${pathName}/`,
+          referrer: document.referrer || '',
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+          language: navigator.language || '',
+          screen: window.screen?.width && window.screen?.height ? `${window.screen.width}x${window.screen.height}` : '',
+        };
+
+        try {
+          if (navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            navigator.sendBeacon(SUITE_ANALYTICS_VISIT_URL, blob);
+            return;
+          }
+        } catch {}
+
+        fetch(SUITE_ANALYTICS_VISIT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(() => {});
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', trackSuiteVisit, { once: true });
+      } else {
+        trackSuiteVisit();
+      }
+    })();
+  </script>
+  <script src="app.js"></script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Bitcoin Model · Cycle Observatory":"比特币模型·周期观测站","Bitcoin":"比特币","Cycle Observatory":"自行车天文台","BTC / USD":"比特币/美元","Data Source":"数据来源","Last Update":"最后更新","Current Cycle Regime":"当前周期制度","Confidence":"信心","Days in Regime":"政权中的日子","Distribution":"分配","0–25 · risky to buy":"0–25 · 购买有风险","Neutral":"中性的","25–40 · wait & see":"25–40 · 观望","Early Value":"早期价值","40–60 · getting interesting":"40–60 · 变得有趣","Deep Value":"深层价值","60–80 · historically good entry":"60–80 · 历史上的好入门","Capitulation Recovery":"投降恢复","80–100 · best buy zones ever":"80–100 · 有史以来最值得购买的区域","Valuation":"估值","Is Bitcoin cheap or expensive right now?":"比特币现在便宜还是贵？","Compares today's price to what holders actually paid. High score = undervalued (good buy opportunity). Low score = overheated (risky to buy).":"将今天的价格与持有者实际支付的价格进行比较。高分=被低估（良好的买入机会）。低分=过热（购买有风险）。","This is the most important input":"这是最重要的输入","— it drives most of the composite, especially near tops.":"- 它驱动大部分复合材料，尤其是顶部附近。","Capitulation":"投降","Are people panic-selling?":"人们恐慌性抛售吗？","Measures fear and forced selling — miners shutting down, long-term holders selling at a loss, spending at a loss across the network. High score = heavy capitulation (historically the best time to buy). Low score = market is comfortable.":"衡量恐惧和强制抛售——矿工关闭、长期持有者亏本出售、整个网络亏本消费。高分=重投（历史上最好的买入时机）。低分=市场舒适。","Accumulation":"积累","Are smart-money wallets buying?":"聪明的钱包正在购买吗？","Tracks what whales (1k+ BTC), sharks (100-1k BTC), and smaller fish are doing. High score = big wallets are stacking. This is a supporting signal — it confirms value but can stay high even at tops.":"跟踪鲸鱼 (1k+ BTC)、鲨鱼 (100-1k BTC) 和较小的鱼类在做什么。高分=大钱包堆积起来。这是一个支撑信号——它确认了价值，但即使在顶部也可以保持高位。","Cycle Context":"循环上下文","Where are we in the 4-year cycle?":"我们处于四年周期的哪个阶段？","Uses cycle timing, profit distribution ratios, and long-term holder behavior to estimate whether we're closer to a bottom or a top. Helps catch late-cycle overheating that other pillars might miss.":"使用周期时间、利润分配比率和长期持有者行为来估计我们是否更接近底部或顶部。有助于发现其他支柱可能错过的周期后期过热现象。","Macro Structure":"宏观结构","BTC Price · Composite Score · Cycle Signals":"BTC 价格 · 综合得分 · 周期信号","All":"全部","Log":"日志","Lin":"林","Signal Rail":"信号轨","Key metrics at a glance — green means historically favorable for buying, red means caution":"关键指标一览——绿色表示历史上有利于购买，红色表示谨慎","Data sourced from":"数据来源于","Checkonchain":"支票链","This is a compass, not a crystal ball — it shows where we are in the cycle, not what happens tomorrow":"这是一个指南针，而不是一个水晶球——它显示了我们在周期中的位置，而不是明天会发生什么","22 indicators (21 on-chain + futures OI) · calibrated against 4 major bottoms + 6 major tops":"22 个指标（21 个链上 + 期货 OI） · 针对 4 个主要底部 + 6 个主要顶部进行校准"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

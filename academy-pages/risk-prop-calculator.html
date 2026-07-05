@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/risk-prop-calculator/">
+  <meta charset="UTF-8" />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Risk Prop Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #060606; color: #F5F3EE; }
+    .suite-nav {
+      position: sticky; top: 0; z-index: 1200; padding: 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(12,12,14,.96); backdrop-filter: blur(14px);
+    }
+    .suite-nav-shell { width: 100%; position: relative; }
+    .suite-nav-toggle {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; min-height: 40px; padding: 0 14px; list-style: none; cursor: pointer;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03);
+      color: #F5F3EE; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .suite-nav-toggle::-webkit-details-marker { display: none; }
+    .suite-nav-toggle::after { content: '▾'; font-size: 10px; transition: transform .2s; }
+    .suite-nav-shell[open] .suite-nav-toggle::after { transform: rotate(180deg); }
+    .suite-nav-panel { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }
+    .suite-nav-links, .suite-nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .suite-nav-link, .suite-nav-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03);
+      color: #b8b8b8; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; transition: all .2s;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: rgba(160,0,0,.45); color: #F5F3EE; background: rgba(160,0,0,.14); }
+    .suite-nav-link.active { color: #F5F3EE; border-color: rgba(208,0,0,.55); background: rgba(160,0,0,.22); }
+    .app-host { min-height: calc(100vh - 56px); }
+    @media (max-width: 700px) {
+      .suite-nav { padding: 10px 12px; }
+      .suite-nav-toggle { display: inline-flex; }
+      .suite-nav-panel {
+        display: none; position: absolute; top: calc(100% + 10px); left: 0; right: 0; padding: 10px;
+        border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(12,12,14,.98); box-shadow: 0 18px 48px rgba(0,0,0,.45);
+      }
+      .suite-nav-shell[open] .suite-nav-panel { display: grid; }
+      .suite-nav-panel .suite-nav-links, .suite-nav-panel .suite-nav-actions { display: grid; }
+      .suite-nav-panel .suite-nav-link, .suite-nav-panel .suite-nav-btn { width: 100%; justify-content: flex-start; }
+    }
+    @media (min-width: 701px) {
+      .suite-nav-toggle { display: none; }
+      .suite-nav-panel { display: flex !important; position: static; padding: 0; border: 0; background: transparent; box-shadow: none; }
+    }
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="light"] body { background: #F7F4EF; color: #1C1A18; }
+    html[data-theme="light"] .suite-nav { background: rgba(247,244,239,.96); border-bottom-color: rgba(0,0,0,.08); }
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn { border-color: rgba(0,0,0,.10); background: rgba(0,0,0,.03); color: #46433F; }
+    html[data-theme="light"] .suite-nav-panel { background: rgba(247,244,239,.98); border-color: rgba(0,0,0,.10); }
+  </style>
+</head>
+<body>
+  <div id="root" class="app-host"></div>
+  <script type="text/babel">
+const { useState, useCallback, useRef, useEffect, useMemo } = React;
+
+const C = {
+  black: "#060606", graphite: "#111111", charcoal: "#1A1A1A",
+  panel: "#151515", gun: "#2A2A2A", border: "#333",
+  steel: "#6E6E6E", ash: "#B8B8B8", bone: "#E8E5DE", white: "#F5F3EE",
+  red: "#A00000", dBlood: "#660000", sig: "#D00000",
+  rDim: "rgba(160,0,0,0.06)", rBdr: "rgba(160,0,0,0.2)",
+  profitDim: "rgba(200,200,200,0.06)", profitBdr: "rgba(200,200,200,0.15)",
+};
+const mono = "'JetBrains Mono','SF Mono','Fira Code',monospace";
+const sr = "'Playfair Display','Georgia',serif";
+const sn = "'Inter',-apple-system,sans-serif";
+
+const TITLES = [
+  "Don't Blow Your Account (A Guide)",
+  "How to Lose Money Professionally",
+  "The SL Is Not Your Enemy, You Are",
+  "You vs. The Market (Spoiler: The Market Wins)",
+  "A Love Letter to Drawdown",
+  "Stop Moving Your Stop, Please",
+  "Your P&L Doesn't Care About Your Feelings",
+  "Certified NQ Degenerate Toolkit",
+  "The Math Works If You Let It Work",
+  "Revenge Trading Is Not a Strategy",
+  "Have You Tried Not Overtrading?",
+  "Funded Trader Speedrun (Any%)",
+  "Your Edge Called, You Didn't Pick Up",
+  "Sir, This Is a Scalping Desk",
+  "Prop Firm Survival Simulator",
+  "How I Learned to Stop Worrying and Love the SL",
+  "The Tape Never Lies, But You Do",
+  "Instructions Unclear, Blew Account",
+  "One More Trade (Said Every Blown Trader Ever)",
+  "Position Sizing: The Chapter You Skipped",
+];
+
+const SITE_TITLE = TITLES[Math.floor(Math.random() * TITLES.length)];
+
+const QUOTES = [
+  ["Losses are rent. Pay it. Every month. The profitable months more than cover it.", "Survival Manual"],
+  ["If you move your stop, your stats don't matter. You're trading a different system.", "Discipline"],
+  ["The math wins. Always. Not every day. Over a sufficient sample.", "The System"],
+  ["Most giveback occurs after the day was already won.", "Hard Guardrails"],
+  ["Amplify the positive side. Keep the negative side constant.", "Snowball Effect"],
+  ["You don't need to protect yourself from the market. Protect the account from yourself.", "Fabio Valentini"],
+];
+
+const ACCTS = {
+  live: { l: "Live Cash", sz: 0, dd: 0, pass: 0, isLive: true },
+  p25: { l: "$25K", sz: 25000, dd: 1000, pass: 1250 },
+  p50: { l: "$50K", sz: 50000, dd: 2000, pass: 3000 },
+  p100: { l: "$100K", sz: 100000, dd: 3000, pass: 6000 },
+};
+
+// Components
+const Lb = ({ children, color = C.red, style = {} }) =>
+  <div style={{ fontFamily: mono, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color, ...style }}>{children}</div>;
+
+const Q = ({ i = 0 }) => {
+  const q = QUOTES[i % QUOTES.length];
+  return (
+    <div style={{ borderLeft: `1px solid ${C.red}`, padding: "14px 18px", margin: "24px 0", background: `linear-gradient(90deg, ${C.rDim}, transparent)` }}>
+      <p style={{ fontFamily: sr, fontStyle: "italic", color: C.bone, fontSize: 14, lineHeight: 1.7, margin: 0 }}>"{q[0]}"</p>
+      <p style={{ color: C.steel, fontSize: 10, marginTop: 6, fontFamily: mono, letterSpacing: 2, textTransform: "uppercase" }}>  {q[1]}</p>
+    </div>
+  );
+};
+
+const Stat = ({ value, label, color = C.bone, sub, large }) => (
+  <div style={{ background: C.graphite, borderRight: `1px solid ${C.gun}`, padding: large ? "20px 16px" : "14px 12px", textAlign: "center", flex: 1, minWidth: 0 }}>
+    <div style={{ fontFamily: sr, fontSize: large ? 32 : 24, fontWeight: 300, color, letterSpacing: -0.5 }}>{value}</div>
+    <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: 2.5, textTransform: "uppercase", color: C.steel, marginTop: 4 }}>{label}</div>
+    {sub && <div style={{ fontFamily: mono, fontSize: 10, color: C.steel, marginTop: 3 }}>{sub}</div>}
+  </div>
+);
+
+const Btn = ({ children, active, onClick, full, style = {} }) => (
+  <button onClick={onClick} style={{
+    background: active ? C.red : "transparent", color: active ? C.white : C.ash,
+    border: `1px solid ${active ? C.red : C.gun}`, padding: "9px 18px",
+    fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase",
+    cursor: "pointer", transition: "all 0.25s", width: full ? "100%" : undefined, ...style,
+  }}>{children}</button>
+);
+
+const Inp = ({ label, value, onChange, style: st = {}, ...props }) => (
+  <div style={{ flex: 1, minWidth: 0, ...st }}>
+    <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: 2, color: C.steel, textTransform: "uppercase", marginBottom: 4 }}>{label}</div>
+    <input type="number" value={value} onChange={e => onChange(parseFloat(e.target.value) || 0)} {...props}
+      style={{ width: "100%", background: C.graphite, border: `1px solid ${C.gun}`, color: C.bone, padding: "8px 12px", fontFamily: mono, fontSize: 13, boxSizing: "border-box", outline: "none" }} />
+  </div>
+);
+
+const Card = ({ children, variant, style = {} }) => {
+  const bg = variant === "red" ? C.rDim : variant === "profit" ? C.profitDim : C.panel;
+  const bd = variant === "red" ? C.rBdr : variant === "profit" ? C.profitBdr : C.gun;
+  return <div style={{ background: bg, border: `1px solid ${bd}`, padding: "18px 20px", ...style }}>{children}</div>;
+};
+
+const Div = () => <div style={{ height: 1, background: `linear-gradient(90deg, ${C.red} 0%, ${C.gun} 40%, transparent)`, margin: "32px 0" }} />;
+
+const Toggle = ({ on, onToggle, label }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    <button onClick={onToggle} style={{
+      width: 38, height: 20, borderRadius: 10, border: "none", cursor: "pointer",
+      background: on ? C.red : C.gun, position: "relative", transition: "all 0.2s",
+    }}>
+      <div style={{ width: 16, height: 16, borderRadius: 8, background: C.bone, position: "absolute", top: 2, left: on ? 20 : 2, transition: "all 0.2s" }} />
+    </button>
+    <span style={{ fontFamily: mono, fontSize: 11, color: on ? C.bone : C.steel, textTransform: "uppercase", letterSpacing: 1 }}>{label}</span>
+  </div>
+);
+
+function useIsMobile() {
+  const getIsMobile = () => typeof window !== "undefined" && window.innerWidth <= 700;
+  const [isMobile, setIsMobile] = useState(getIsMobile);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(getIsMobile());
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return isMobile;
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 1: RISK CALCULATOR (FIRST TAB)
+// ═══════════════════════════════════════════════════
+function RiskCalc() {
+  const isMobile = useIsMobile();
+  const [acct, setAcct] = useState("p50");
+  const [editEval, setEditEval] = useState(false);
+  const [customDD, setCustomDD] = useState(2000);
+  const [customPass, setCustomPass] = useState(3000);
+  const [customSz, setCustomSz] = useState(50000);
+  const [inst, setInst] = useState("MNQ");
+  const [slUnit, setSlUnit] = useState("ticks");
+  const [slVal, setSlVal] = useState(20);
+  const [tpVal, setTpVal] = useState(60);
+  const [qty, setQty] = useState(1);
+  const [bal, setBal] = useState(50000);
+  const [rPct, setRPct] = useState(1);
+  const [wr, setWr] = useState(45);
+  const [snowball, setSnowball] = useState(false);
+  const [withFees, setWithFees] = useState(true);
+  const [oneMonthCap, setOneMonthCap] = useState(false);
+  const [ddMode, setDdMode] = useState("intraday"); // "intraday" | "eod"
+  const [mcRes, setMcRes] = useState(null);
+  const cvs = useRef(null);
+
+  const a = ACCTS[acct];
+  const isLive = a.isLive;
+  const tv = inst === "MNQ" ? 0.5 : 5;
+  const pv = inst === "MNQ" ? 2 : 20;
+
+  let riskDol, rewDol, slDisplay, tpDisplay;
+  if (slUnit === "ticks") {
+    riskDol = qty * slVal * tv; rewDol = qty * tpVal * tv;
+    slDisplay = `${slVal} ticks`; tpDisplay = `${tpVal} ticks`;
+  } else if (slUnit === "pts") {
+    riskDol = qty * slVal * pv; rewDol = qty * tpVal * pv;
+    slDisplay = `${slVal} pts`; tpDisplay = `${tpVal} pts`;
+  } else {
+    riskDol = slVal; rewDol = tpVal;
+    slDisplay = `$${slVal}`; tpDisplay = `$${tpVal}`;
+  }
+
+  const rr = riskDol > 0 ? rewDol / riskDol : 0;
+  const accSz = editEval && !isLive ? customSz : (isLive ? bal : a.sz);
+  const accDD = editEval && !isLive ? customDD : (isLive ? (bal * rPct / 100) * 10 : a.dd);
+  const accPass = editEval && !isLive ? customPass : (isLive ? bal * 0.06 : a.pass);
+  const maxL = riskDol > 0 ? Math.floor(accDD / riskDol) : 0;
+  const wTP = rewDol > 0 ? Math.ceil(accPass / rewDol) : 0;
+  // Daily SL budget: 1/8 of bust-distance, capped at 3R, floored at 1R.
+  // The MC simulation enforces THIS value, not a hard-coded 3 — so tight
+  // accounts see realistic restraint instead of the cap.
+  const dailySL = Math.max(1, Math.min(3, Math.floor(maxL / 8)));
+  const expectancy = ((wr / 100) * rr) - ((1 - wr / 100) * 1);
+
+  const runMC = useCallback(() => {
+    if (riskDol <= 0 || rewDol <= 0) return;
+    const w = wr / 100, nSims = 1000;
+    const estTradesToPass = Math.ceil(accPass / (w * rewDol - (1 - w) * riskDol || 1));
+    let maxDays = Math.max(60, Math.ceil(estTradesToPass / 2) + 20);
+    if (oneMonthCap) maxDays = Math.min(maxDays, 21);
+    const tradesPerDay = 4;
+
+    // Round-trip cost per contract: commissions + ~0.5 tick slippage.
+    // MNQ ≈ $1.04 commission + $0.25 slip; NQ ≈ $4.04 + $1.25 slip.
+    const feePerContract = inst === "MNQ" ? 1.50 : 5.00;
+    const qFactor = slUnit === "money" ? 1 : qty;
+    const feePerTrade = withFees ? feePerContract * qFactor : 0;
+
+    const runScenario = (winProb, captureCurves) => {
+      const N = captureCurves ? nSims : 300;
+      const sims = [], outcomes = [];
+      let passC = 0, bustC = 0;
+
+      for (let s = 0; s < N; s++) {
+        let eq = 0, pk = 0, mdd = 0, passed = false, busted = false;
+        const curve = captureCurves ? [0] : null;
+
+        for (let day = 0; day < maxDays; day++) {
+          if (passed || busted) { if (curve) curve.push(eq); continue; }
+          let dayPnL = 0, dayLossR = 0;
+
+          for (let t = 0; t < tradesPerDay; t++) {
+            if (dayLossR >= dailySL) break;
+            if (passed || busted) break;
+
+            const isWin = Math.random() < winProb;
+            let pnl;
+            if (snowball && dayPnL > 0 && t > 0 && isWin) {
+              const bonus = dayPnL * 0.3 * rr;
+              pnl = rewDol + bonus;
+            } else if (isWin) {
+              pnl = rewDol;
+            } else {
+              pnl = -riskDol;
+              dayLossR += 1;
+            }
+            pnl -= feePerTrade;
+            eq += pnl;
+            dayPnL += pnl;
+
+            // Intraday trailing: peak moves with every new equity high (line follows you up tick-by-tick).
+            // EOD trailing: peak only updates at session close — intraday spikes don't ratchet the threshold.
+            if (ddMode === "intraday" && eq > pk) pk = eq;
+            const drawdown = pk - eq;
+            if (drawdown > mdd) mdd = drawdown;
+            if (eq >= accPass) passed = true;
+            if (drawdown >= accDD) { busted = true; eq = Math.max(eq, -accDD); }
+          }
+          // End-of-day peak update for EOD trailing mode.
+          if (ddMode === "eod" && eq > pk) pk = eq;
+          if (curve) curve.push(eq);
+        }
+
+        if (captureCurves) { sims.push(curve); outcomes.push({ final: eq, mdd }); }
+        if (passed && !busted) passC++;
+        if (busted) bustC++;
+      }
+      return { passC, bustC, sims, outcomes, N };
+    };
+
+    const main = runScenario(w, true);
+    const sensitivity = [-5, -10, -15].map(delta => {
+      const adjW = Math.max(0.05, w + delta / 100);
+      const r = runScenario(adjW, false);
+      return { wr: Math.round(adjW * 100), passPct: r.passC / r.N * 100, bustPct: r.bustC / r.N * 100 };
+    });
+
+    const finals = main.outcomes.map(o => o.final).sort((a, b) => a - b);
+    const avgDD = main.outcomes.reduce((a, o) => a + o.mdd, 0) / nSims;
+    const totalTrades = maxDays * tradesPerDay;
+    // E[longest losing streak in N trials] ≈ log(N·p_win) / log(1/p_loss)
+    const pLoss = 1 - w;
+    const expStreak = pLoss > 0 && pLoss < 1
+      ? Math.log(totalTrades * w) / Math.log(1 / pLoss)
+      : 0;
+
+    setMcRes({
+      sims: main.sims.slice(0, 80), passC: main.passC, bustC: main.bustC, nSims,
+      passPct: main.passC / nSims * 100, bustPct: main.bustC / nSims * 100,
+      median: finals[Math.floor(nSims / 2)], p5: finals[Math.floor(nSims * 0.05)], p95: finals[Math.floor(nSims * 0.95)], avgDD,
+      neutral: nSims - main.passC - main.bustC,
+      maxDays, totalTrades, expStreak, sensitivity, feePerTrade, ddMode,
+    });
+  }, [riskDol, rewDol, rr, wr, accDD, accPass, snowball, dailySL, oneMonthCap, withFees, inst, qty, slUnit, ddMode]);
+
+  useEffect(() => {
+    if (!mcRes || !cvs.current) return;
+    const c = cvs.current, ctx = c.getContext("2d");
+    const W = c.width = c.offsetWidth * 2, H = c.height = 500;
+    ctx.clearRect(0, 0, W, H);
+    const passL = accPass, bustL = -accDD;
+    const all = mcRes.sims.flat();
+    const mn = Math.min(...all, bustL * 1.1), mx = Math.max(...all, passL * 1.2), rng = mx - mn || 1;
+    const toY = v => H - ((v - mn) / rng) * H * 0.92 - H * 0.04;
+
+    ctx.strokeStyle = C.gun; ctx.lineWidth = 0.5;
+    for (let i = 0; i < 6; i++) { const y = H * 0.08 + (H * 0.84 / 5) * i; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "rgba(200,200,200,0.35)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, toY(passL)); ctx.lineTo(W, toY(passL)); ctx.stroke();
+    ctx.strokeStyle = "rgba(208,0,0,0.4)";
+    ctx.beginPath(); ctx.moveTo(0, toY(bustL)); ctx.lineTo(W, toY(bustL)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = C.border; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke();
+
+    ctx.font = `18px ${mono}`; ctx.fillStyle = "rgba(200,200,200,0.45)";
+    ctx.fillText(`PASS  $${passL.toLocaleString()}`, 12, toY(passL) - 8);
+    ctx.fillStyle = "rgba(208,0,0,0.5)";
+    ctx.fillText(`BUST  -$${accDD.toLocaleString()}`, 12, toY(bustL) + 22);
+
+    mcRes.sims.forEach(curve => {
+      const fin = curve[curve.length - 1];
+      const p = fin >= passL, b = fin <= bustL;
+      ctx.strokeStyle = p ? "rgba(200,200,200,0.2)" : b ? "rgba(208,0,0,0.12)" : "rgba(110,110,110,0.06)";
+      ctx.lineWidth = p ? 1.5 : 1; ctx.beginPath();
+      curve.forEach((v, i) => { const x = (i / (curve.length - 1)) * W; i === 0 ? ctx.moveTo(x, toY(v)) : ctx.lineTo(x, toY(v)); });
+      ctx.stroke();
+    });
+  }, [mcRes, accPass, accDD]);
+
+  return (
+    <div>
+      <Lb>Risk Management, Monte Carlo, Snowball</Lb>
+      <h2 style={{ fontFamily: sr, fontSize: isMobile ? 28 : 32, fontWeight: 300, color: C.bone, margin: "6px 0 20px", letterSpacing: -0.5, lineHeight: 1.1 }}>
+        Risk <span style={{ color: C.red }}>Calculator</span>
+      </h2>
+
+      <div style={{ display: "flex", gap: 6, marginBottom: 12, alignItems: "center", flexWrap: "wrap" }}>
+        {Object.entries(ACCTS).map(([k, v]) => <Btn key={k} active={acct === k} onClick={() => { setAcct(k); setEditEval(false); }}>{v.l}</Btn>)}
+        {!isLive && (
+          <button onClick={() => setEditEval(!editEval)} style={{
+            background: "transparent", border: `1px solid ${editEval ? C.red : C.gun}`,
+            color: editEval ? C.bone : C.steel, fontFamily: mono, fontSize: 9,
+            letterSpacing: 1.5, padding: "7px 12px", cursor: "pointer", textTransform: "uppercase", marginLeft: 4,
+          }}>{editEval ? "Custom Active" : "Edit Eval"}</button>
+        )}
+      </div>
+
+      {!isLive ? (
+        editEval ? (
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, minmax(0, 1fr))", gap: 12, marginBottom: 16 }}>
+            <Inp label="Account Size ($)" value={customSz} onChange={setCustomSz} />
+            <Inp label="Max Drawdown ($)" value={customDD} onChange={setCustomDD} />
+            <Inp label="Pass Target ($)" value={customPass} onChange={setCustomPass} />
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, minmax(0, 1fr))", gap: 0, marginBottom: 16, border: `1px solid ${C.gun}` }}>
+            <Stat value={`$${(a.sz / 1000).toFixed(0)}K`} label="Account Size" large />
+            <Stat value={`$${a.dd.toLocaleString()}`} label="Max Drawdown" color={C.sig} large />
+            <Stat value={`$${a.pass.toLocaleString()}`} label="Pass Target" large />
+          </div>
+        )
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, minmax(0, 1fr))", gap: 12, marginBottom: 16 }}>
+          <Inp label="Account Balance ($)" value={bal} onChange={setBal} />
+          <Inp label="Risk per Trade (%)" value={rPct} onChange={setRPct} step={0.1} min={0.1} max={5} />
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(6, minmax(0, 1fr))", gap: 10, alignItems: "flex-end", marginBottom: 16 }}>
+        <div>
+          <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: 2, color: C.steel, textTransform: "uppercase", marginBottom: 4 }}>Instrument</div>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}><Btn active={inst === "MNQ"} onClick={() => setInst("MNQ")} full={isMobile}>MNQ</Btn><Btn active={inst === "NQ"} onClick={() => setInst("NQ")} full={isMobile}>NQ</Btn></div>
+        </div>
+        <div>
+          <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: 2, color: C.steel, textTransform: "uppercase", marginBottom: 4 }}>SL / TP Unit</div>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+            {[["ticks", "Ticks"], ["pts", "Points"], ["money", "$"]].map(([k, v]) =>
+              <Btn key={k} active={slUnit === k} onClick={() => setSlUnit(k)} full={isMobile} style={{ padding: "9px 14px" }}>{v}</Btn>
+            )}
+          </div>
+        </div>
+        {!isMobile && <div style={{ flex: 1 }} />}
+        <Inp label={`SL (${slUnit})`} value={slVal} onChange={setSlVal} min={slUnit === "money" ? 10 : 1} />
+        <Inp label={`TP (${slUnit})`} value={tpVal} onChange={setTpVal} min={slUnit === "money" ? 10 : 1} />
+        {slUnit !== "money" && <Inp label="Contracts" value={qty} onChange={setQty} min={1} max={50} />}
+        <Inp label="Win Rate (%)" value={wr} onChange={setWr} min={10} max={90} />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))", gap: 0, marginBottom: 12, border: `1px solid ${C.gun}` }}>
+        <Stat value={`$${riskDol.toFixed(0)}`} label="Risk / Trade" color={C.sig} large />
+        <Stat value={`$${rewDol.toFixed(0)}`} label="Reward / Trade" large />
+        <Stat value={`1 : ${rr.toFixed(1)}`} label="R : R" large />
+        <Stat value={`${expectancy >= 0 ? "+" : ""}${expectancy.toFixed(2)}R`} label="Expectancy" color={expectancy >= 0 ? C.bone : C.sig} large />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, minmax(0, 1fr))", gap: 0, marginBottom: 16, border: `1px solid ${C.gun}` }}>
+        <Stat value={maxL} label="Losses Before Bust" color={maxL < 4 ? C.sig : C.bone} sub={`at $${riskDol.toFixed(0)} each`} large />
+        <Stat value={wTP} label={isLive ? "Wins for +6%" : "Wins to Pass"} sub={`at $${rewDol.toFixed(0)} each`} large />
+        <Stat value={`${dailySL}R`} label="Daily R Budget" color={C.red} sub="max loss per day" large />
+      </div>
+
+      <Card style={{ marginBottom: 16 }}>
+        <Lb color={C.sig} style={{ marginBottom: 8 }}>Drawdown Consumption</Lb>
+        <div style={{ display: "flex", gap: 2, marginBottom: 6 }}>
+          {Array.from({ length: Math.min(maxL, 40) }, (_, i) => {
+            const p = ((i + 1) / maxL) * 100;
+            return <div key={i} style={{ flex: 1, height: 18, background: p > 85 ? C.sig : p > 60 ? C.red : p > 30 ? C.steel : C.gun, opacity: 0.4 + (p / 100) * 0.6 }} title={`Loss ${i + 1}: ${p.toFixed(0)}% DD`} />;
+          })}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ fontFamily: mono, fontSize: 10, color: C.steel }}>Loss 1</span>
+          <span style={{ fontFamily: mono, fontSize: 10, color: C.sig }}>Loss {maxL} = Bust</span>
+        </div>
+      </Card>
+
+      <Lb style={{ marginBottom: 8 }}>Mindset. Your Parameters.</Lb>
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, marginBottom: 16 }}>
+        <div style={{ background: "rgba(208,0,0,0.04)", border: `1px solid ${C.rBdr}`, padding: 20, textAlign: "center" }}>
+          <Lb color={C.sig} style={{ marginBottom: 6 }}>Expected Outcome</Lb>
+          <div style={{ fontFamily: sr, fontSize: 44, color: C.sig, fontWeight: 300, letterSpacing: -1 }}>-${riskDol.toFixed(0)}</div>
+          <div style={{ fontFamily: mono, fontSize: 11, color: C.steel, margin: "8px 0 10px" }}>{slDisplay} {slUnit !== "money" ? `x ${qty} ${inst}` : ""}</div>
+          <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.7, margin: 0 }}>At {wr}% win rate you lose {100 - wr}% of the time. This is rent. Pay it without drama.</p>
+        </div>
+        <div style={{ background: C.profitDim, border: `1px solid ${C.profitBdr}`, padding: 20, textAlign: "center" }}>
+          <Lb color={C.bone} style={{ marginBottom: 6 }}>Good Outcome</Lb>
+          <div style={{ fontFamily: sr, fontSize: 44, color: C.bone, fontWeight: 300, letterSpacing: -1 }}>+${rewDol.toFixed(0)}</div>
+          <div style={{ fontFamily: mono, fontSize: 11, color: C.steel, margin: "8px 0 10px" }}>{tpDisplay} {slUnit !== "money" ? `x ${qty} ${inst}` : ""}</div>
+          <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.7, margin: 0 }}>Each win covers {rr.toFixed(1)} losses. {wTP} wins to {isLive ? "hit target" : "pass"}.</p>
+        </div>
+      </div>
+
+      <Div />
+
+      {/* MC */}
+      <Lb style={{ marginBottom: 4 }}>Monte Carlo. Pass Probability.</Lb>
+      <h3 style={{ fontFamily: sr, fontSize: 24, fontWeight: 300, color: C.bone, margin: "4px 0 8px" }}>
+        Will you <span style={{ color: C.bone }}>pass</span> or <span style={{ color: C.sig }}>bust</span> at this risk?
+      </h3>
+      <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.7, marginBottom: 16 }}>
+        1,000 simulated accounts. Your exact parameters. Max 3R daily loss enforced in every simulation.
+      </p>
+
+      <div style={{ display: "flex", gap: 0, marginBottom: 16, border: `1px solid ${C.gun}` }}>
+        <button onClick={() => setSnowball(false)} style={{ flex: 1, background: !snowball ? C.charcoal : "transparent", border: "none", borderBottom: !snowball ? `2px solid ${C.red}` : "2px solid transparent", color: !snowball ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: isMobile ? "14px 10px" : "14px", cursor: "pointer" }}>Standard</button>
+        <button onClick={() => setSnowball(true)} style={{ flex: 1, background: snowball ? C.charcoal : "transparent", border: "none", borderLeft: `1px solid ${C.gun}`, borderBottom: snowball ? `2px solid ${C.bone}` : "2px solid transparent", color: snowball ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: isMobile ? "14px 10px" : "14px", cursor: "pointer" }}>Snowball</button>
+      </div>
+
+      <div style={{ display: "flex", gap: 20, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <Toggle on={withFees} onToggle={() => setWithFees(!withFees)} label={`Fees + Slippage ($${(inst === "MNQ" ? 1.50 : 5.00).toFixed(2)}/trade)`} />
+        <Toggle on={oneMonthCap} onToggle={() => setOneMonthCap(!oneMonthCap)} label="Cap Runway at 1 Month (21 sessions)" />
+      </div>
+
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: 2, color: C.steel, textTransform: "uppercase", marginBottom: 6 }}>
+          Drawdown Mode (how the bust line moves with your wins)
+        </div>
+        <div style={{ display: "flex", gap: 0, border: `1px solid ${C.gun}` }}>
+          <button onClick={() => setDdMode("intraday")} style={{ flex: 1, background: ddMode === "intraday" ? C.charcoal : "transparent", border: "none", borderBottom: ddMode === "intraday" ? `2px solid ${C.red}` : "2px solid transparent", color: ddMode === "intraday" ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: "12px", cursor: "pointer", textAlign: "left" }}>
+            Intraday Trailing<br />
+            <span style={{ fontSize: 9, color: C.ash, letterSpacing: 1, textTransform: "none" }}>Line moves up with every new equity high (harsher · TopstepX eval default)</span>
+          </button>
+          <button onClick={() => setDdMode("eod")} style={{ flex: 1, background: ddMode === "eod" ? C.charcoal : "transparent", border: "none", borderLeft: `1px solid ${C.gun}`, borderBottom: ddMode === "eod" ? `2px solid ${C.bone}` : "2px solid transparent", color: ddMode === "eod" ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: "12px", cursor: "pointer", textAlign: "left" }}>
+            EOD Trailing<br />
+            <span style={{ fontSize: 9, color: C.ash, letterSpacing: 1, textTransform: "none" }}>Line only moves at session close (more lenient · Topstep funded)</span>
+          </button>
+        </div>
+      </div>
+
+      {snowball && (
+        <Card variant="profit" style={{ marginBottom: 16 }}>
+          <Lb color={C.bone} style={{ marginBottom: 6 }}>Snowball Active</Lb>
+          <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.7, margin: 0 }}>
+            On consecutive wins within a session, 30% of accrued profit is re-deployed as extra risk. Downside stays at original R. You only scale with house money. Negative days stay flat. Positive days accelerate.
+          </p>
+        </Card>
+      )}
+
+      <Btn active onClick={runMC} full style={{ marginBottom: 20, padding: "14px" }}>
+        Run 1,000 Simulations. {snowball ? "Snowball." : "Standard."}
+      </Btn>
+
+      {mcRes && (<>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))", gap: 0, marginBottom: 12, border: `1px solid ${C.gun}` }}>
+          <Stat value={`${mcRes.passPct.toFixed(0)}%`} label="Pass Rate" color={mcRes.passPct >= 50 ? C.bone : C.sig} large />
+          <Stat value={`${mcRes.bustPct.toFixed(0)}%`} label="Bust Rate" color={mcRes.bustPct > 50 ? C.sig : C.ash} large />
+          <Stat value={mcRes.neutral} label="Still Trading" color={C.ash} large />
+          <Stat value={`$${mcRes.avgDD.toFixed(0)}`} label="Avg Max DD" color={C.sig} large />
+        </div>
+
+        <Card variant={mcRes.passPct >= 50 ? "profit" : "red"} style={{ marginBottom: 12, textAlign: "center", padding: 24 }}>
+          <div style={{ fontFamily: sr, fontSize: 52, fontWeight: 300, color: mcRes.passPct >= 50 ? C.bone : C.sig, letterSpacing: -1 }}>{mcRes.passPct.toFixed(0)}%</div>
+          <div style={{ fontFamily: mono, fontSize: 11, letterSpacing: 2, color: C.ash, textTransform: "uppercase", margin: "4px 0 10px" }}>
+            Probability of {isLive ? "hitting target" : "passing eval"}. {snowball ? "Snowball." : "Standard."}{oneMonthCap ? " 1-Month." : ""} {mcRes.ddMode === "eod" ? "EOD DD." : "Intraday DD."}
+          </div>
+          <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.6, maxWidth: 500, margin: "0 auto" }}>
+            {mcRes.passPct >= 60 && "Strong edge at this risk. Execute without deviation."}
+            {mcRes.passPct >= 40 && mcRes.passPct < 60 && "Marginal. Consider reducing size or improving R:R."}
+            {mcRes.passPct < 40 && "Bust probability exceeds pass. Reduce position size or widen R:R."}
+          </p>
+        </Card>
+
+        <div style={{ marginBottom: 16, padding: "10px 14px", border: `1px solid ${C.gun}`, background: C.graphite, fontFamily: mono, fontSize: 10, color: C.steel, letterSpacing: 1, lineHeight: 1.8 }}>
+          <div>SIM ASSUMES <span style={{ color: C.bone }}>{mcRes.totalTrades.toLocaleString()} TRADES</span> OVER <span style={{ color: C.bone }}>{mcRes.maxDays} SESSIONS</span> (4 TRADES/DAY)</div>
+          <div>EXPECTED WORST LOSING STREAK ≈ <span style={{ color: C.bone }}>{mcRes.expStreak.toFixed(1)} TRADES</span> (= ${(mcRes.expStreak * riskDol).toFixed(0)} IF CONSECUTIVE, {((mcRes.expStreak * riskDol) / accDD * 100).toFixed(0)}% OF DD)</div>
+          {mcRes.feePerTrade > 0 && <div>FEES + SLIPPAGE: <span style={{ color: C.sig }}>-${mcRes.feePerTrade.toFixed(2)}/TRADE</span> = -${(mcRes.feePerTrade * mcRes.totalTrades).toFixed(0)} OVER FULL RUNWAY</div>}
+        </div>
+
+        <Card style={{ marginBottom: 16 }}>
+          <Lb color={C.steel} style={{ marginBottom: 6 }}>Win-Rate Sensitivity</Lb>
+          <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, marginBottom: 10, margin: "0 0 10px" }}>
+            Your {wr}% WR is an estimate from a finite sample. Here's how pass% holds up if your true edge is weaker:
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)", border: `1px solid ${C.gun}`, gap: 0 }}>
+            <Stat value={`${mcRes.passPct.toFixed(0)}%`} label={`${wr}% WR · YOURS`} color={C.bone} />
+            {mcRes.sensitivity.map((s, i) => (
+              <Stat key={i} value={`${s.passPct.toFixed(0)}%`} label={`${s.wr}% WR`} color={s.passPct >= 60 ? C.bone : s.passPct >= 30 ? C.ash : C.sig} />
+            ))}
+          </div>
+        </Card>
+
+        <Card style={{ marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+            <Lb color={C.steel}>{mcRes.sims.length} Equity Curves. {snowball ? "Snowball." : "Standard."}</Lb>
+            <span style={{ fontFamily: mono, fontSize: 10, color: C.steel }}><span style={{ color: C.bone }}>White = passed</span>. <span style={{ color: C.sig }}>Red = busted</span></span>
+          </div>
+          <canvas ref={cvs} style={{ width: "100%", height: 250, display: "block" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+            <span style={{ fontFamily: mono, fontSize: 10, color: C.sig }}>5th: ${mcRes.p5?.toFixed(0)}</span>
+            <span style={{ fontFamily: mono, fontSize: 10, color: C.bone }}>Median: ${mcRes.median?.toFixed(0)}</span>
+            <span style={{ fontFamily: mono, fontSize: 10, color: C.bone }}>95th: ${mcRes.p95?.toFixed(0)}</span>
+          </div>
+        </Card>
+      </>)}
+
+      <Div />
+
+      {/* Snowball Education */}
+      <Lb style={{ marginBottom: 6 }}>The Snowball Effect. How to Compound Winners.</Lb>
+      <h3 style={{ fontFamily: sr, fontSize: 24, fontWeight: 300, color: C.bone, margin: "4px 0 12px" }}>
+        Losses are <span style={{ color: C.sig }}>capped</span>. Wins are <span style={{ color: C.bone }}>not</span>.
+      </h3>
+
+      <p style={{ color: C.ash, fontSize: 14, lineHeight: 1.8, marginBottom: 16 }}>
+        You only scale risk when the model is performing. You amplify the positive side and keep the negative side always the same. Be overprotective in defense. And eat hard when you eat.
+      </p>
+
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 0, border: `1px solid ${C.gun}`, marginBottom: 16 }}>
+        {[["Underperforming", "REDUCE exposure. Capital preservation.", C.sig],
+          ["Performing", "STABLE exposure. Execute as designed.", C.ash],
+          ["Overperforming", "SCALE into profit. House money only.", C.bone],
+        ].map(([t, d, c], i) => (
+          <div key={i} style={{ flex: 1, background: C.graphite, borderRight: !isMobile && i < 2 ? `1px solid ${C.gun}` : "none", borderBottom: isMobile && i < 2 ? `1px solid ${C.gun}` : "none", padding: "14px 16px" }}>
+            <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: 2, color: c, textTransform: "uppercase", marginBottom: 6 }}>{t}</div>
+            <div style={{ color: C.ash, fontSize: 12 }}>{d}</div>
+          </div>
+        ))}
+      </div>
+
+      <Card style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 10 }}>The Math. Your Parameters.</Lb>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div>
+            <div style={{ fontFamily: mono, fontSize: 10, letterSpacing: 2, color: C.sig, textTransform: "uppercase", marginBottom: 8 }}>Losing Day. Defense.</div>
+            <div style={{ background: C.charcoal, padding: 14, fontFamily: mono, fontSize: 13 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: C.ash }}>
+                <span>3R budget exhausted</span><span style={{ color: C.sig }}>-${(riskDol * 3).toFixed(0)}</span>
+              </div>
+              <div style={{ borderTop: `1px solid ${C.gun}`, marginTop: 8, paddingTop: 8, color: C.sig, fontWeight: 600, fontSize: 13 }}>
+                Walk away. This is always the floor.
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily: mono, fontSize: 10, letterSpacing: 2, color: C.bone, textTransform: "uppercase", marginBottom: 8 }}>Winning Day. Offense.</div>
+            <div style={{ background: C.charcoal, padding: 14, fontFamily: mono, fontSize: 13 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: C.ash }}>
+                <span>Win 1 at {rr.toFixed(1)}R</span><span style={{ color: C.bone }}>+${rewDol.toFixed(0)}</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: C.ash }}>
+                <span>Win 2 at {rr.toFixed(1)}R</span><span style={{ color: C.bone }}>+${rewDol.toFixed(0)}</span>
+              </div>
+              <div style={{ borderTop: `1px solid ${C.gun}`, marginTop: 8, paddingTop: 8 }}>
+                <span style={{ color: C.bone, fontSize: 13 }}>Session: +${(rewDol * 2).toFixed(0)}. Reload begins.</span>
+                <div style={{ color: C.ash, fontSize: 12, marginTop: 6, lineHeight: 1.7 }}>
+                  Bank 50% = ${rewDol.toFixed(0)} locked.<br />
+                  Remaining ${rewDol.toFixed(0)} = new risk capital.<br />
+                  New R = ${(rewDol / 2).toFixed(0)} per trade, 2 shots.<br />
+                  <span style={{ color: C.bone }}>You are now trading with house money only.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Snowball best case math */}
+        <div style={{ background: C.charcoal, border: `1px solid ${C.gun}`, padding: 14, marginTop: 16, fontFamily: mono, fontSize: 13 }}>
+          <div style={{ color: C.steel, marginBottom: 8 }}>Best snowball day: Win + Win + Reload Win</div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: C.ash }}>
+            <span>2 base wins</span><span style={{ color: C.bone }}>+${(rewDol * 2).toFixed(0)}</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: C.ash }}>
+            <span>Reload win at ${(rewDol / 2).toFixed(0)} R x {rr.toFixed(1)}</span><span style={{ color: C.bone }}>+${(rewDol / 2 * rr).toFixed(0)}</span>
+          </div>
+          <div style={{ borderTop: `1px solid ${C.gun}`, marginTop: 8, paddingTop: 8, display: "flex", justifyContent: "space-between" }}>
+            <span style={{ color: C.bone, fontWeight: 600 }}>Total day P&L</span>
+            <span style={{ color: C.bone, fontWeight: 600 }}>+${(rewDol * 2 + rewDol / 2 * rr).toFixed(0)} ({((rewDol * 2 + rewDol / 2 * rr) / riskDol).toFixed(1)}R)</span>
+          </div>
+          <div style={{ borderTop: `1px solid ${C.gun}`, marginTop: 8, paddingTop: 8, color: C.ash, fontSize: 12 }}>
+            Worst day: -${(riskDol * 3).toFixed(0)} (3R). Best snowball day: +${(rewDol * 2 + rewDol / 2 * rr).toFixed(0)} ({((rewDol * 2 + rewDol / 2 * rr) / riskDol).toFixed(1)}R). The asymmetry is {((rewDol * 2 + rewDol / 2 * rr) / (riskDol * 3)).toFixed(1)}x in your favor.
+          </div>
+        </div>
+      </Card>
+
+      <Card variant="red" style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 8 }}>The Asymmetry. Why It Works.</Lb>
+        <p style={{ color: C.bone, fontSize: 14, lineHeight: 1.8, margin: "0 0 10px" }}>
+          Drawdown stays constant. Capped at original R and your hard guardrails. But positive days become larger because you compound within the session using profits, not base capital.
+        </p>
+        <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.7, margin: 0 }}>
+          Negative days: flat. Positive days: accelerating. Over time, the skew between these two is what builds a career. You are not predicting. You are reacting to confirmed conditions and scaling accordingly.
+        </p>
+      </Card>
+
+      <Div />
+
+      <Card variant="red">
+        <Lb style={{ marginBottom: 8 }}>Why Moving Your SL Destroys Everything</Lb>
+        <div style={{ background: C.charcoal, padding: 14, fontFamily: mono, fontSize: 12 }}>
+          <div style={{ color: C.steel, marginBottom: 6 }}>Tested: {wr}% WR, {rr.toFixed(1)}R winner, 1R loser</div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
+            <span style={{ color: C.ash }}>Expectancy</span>
+            <span style={{ color: C.bone, fontWeight: 600 }}>+{expectancy.toFixed(3)}R</span>
+          </div>
+          <div style={{ borderTop: `1px solid ${C.gun}`, marginTop: 10, paddingTop: 10, color: C.steel }}>After widening SL and cutting TP:</div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
+            <span style={{ color: C.ash }}>Edge collapses</span>
+            <span style={{ color: C.sig, fontWeight: 600 }}>-74% expectancy</span>
+          </div>
+        </div>
+      </Card>
+
+      <Q i={0} />
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 2: BUILD YOUR SYSTEM
+// ═══════════════════════════════════════════════════
+function BuildSystem() {
+  const isMobile = useIsMobile();
+  const [dayType, setDayType] = useState(null);
+  const [ivbSet, setIvbSet] = useState(false);
+  const [atrWarn, setAtrWarn] = useState(false);
+  // Day type helper questions
+  const [q1, setQ1] = useState(null); // prior day ATR
+  const [q2, setQ2] = useState(null); // gap
+  const [q3, setQ3] = useState(null); // session so far
+  const [q4, setQ4] = useState(null); // structure
+
+  const suggestedType = useMemo(() => {
+    let rangeScore = 0, trendScore = 0;
+    if (q1 === "high") rangeScore += 2; else if (q1 === "low") trendScore += 1; else trendScore += 0.5;
+    if (q2 === "big") rangeScore += 2; else if (q2 === "small") trendScore += 1; else trendScore += 0.5;
+    if (q3 === "choppy") rangeScore += 2; else if (q3 === "directional") trendScore += 2; else trendScore += 0.5;
+    if (q4 === "clear") trendScore += 2; else if (q4 === "messy") rangeScore += 2; else rangeScore += 0.5;
+    if (rangeScore === trendScore) return null;
+    return trendScore > rangeScore ? "trend" : "range";
+  }, [q1, q2, q3, q4]);
+
+  const RadioRow = ({ label, options, value, onChange }) => (
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ fontFamily: mono, fontSize: 11, color: C.bone, marginBottom: 6 }}>{label}</div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {options.map(([k, v]) => (
+          <button key={k} onClick={() => onChange(k)} style={{
+            background: value === k ? C.red : C.charcoal, color: value === k ? C.white : C.ash,
+            border: `1px solid ${value === k ? C.red : C.gun}`, padding: "7px 14px",
+            fontFamily: mono, fontSize: 10, cursor: "pointer", letterSpacing: 1, textTransform: "uppercase",
+          }}>{v}</button>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <Lb>Interactive System Builder</Lb>
+      <h2 style={{ fontFamily: sr, fontSize: isMobile ? 28 : 32, fontWeight: 300, color: C.bone, margin: "6px 0 4px", letterSpacing: -0.5, lineHeight: 1.1 }}>
+        Build Your Own <span style={{ color: C.red }}>System</span>
+      </h2>
+      <p style={{ color: C.ash, fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+        Walk through the decision tree. Each choice narrows your playbook for today's session.
+      </p>
+
+      {/* WARNING BANNER */}
+      <Card variant="red" style={{ marginBottom: 20 }}>
+        <Lb color={C.sig} style={{ marginBottom: 8 }}>Warning. Read This Every Day.</Lb>
+        <p style={{ color: C.bone, fontSize: 14, lineHeight: 1.8, margin: 0 }}>
+          Do not trade the chop. Do not trade the middle of the range. Wait for key levels. Wait for confirmations. Don't front run. Don't anticipate. Don't expect. <span style={{ color: C.sig }}>React.</span> Let the market come to you. Listen to the market. Listen to the data.
+        </p>
+      </Card>
+
+      {/* STEP 1: DAY TYPE */}
+      <Card style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 8 }}>Step 1. What Type of Day Is This?</Lb>
+        <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.6, marginBottom: 14 }}>
+          Answer a few questions to help solidify your analysis. Then make the call.
+        </p>
+
+        <Toggle on={atrWarn} onToggle={() => setAtrWarn(!atrWarn)} label="High ATR / Gap Open / Hot Yesterday" />
+        {atrWarn && (
+          <div style={{ borderLeft: `2px solid ${C.sig}`, padding: "8px 14px", marginTop: 10, marginBottom: 10, background: "rgba(208,0,0,0.04)" }}>
+            <span style={{ color: C.sig, fontSize: 13, fontWeight: 600 }}>WARNING: </span>
+            <span style={{ color: C.ash, fontSize: 13 }}>
+              Market gapped, shot up/down at open, or ran hot yesterday. It may consolidate. Ranging setups preferred. Reduce size. Wait for structure.
+            </span>
+          </div>
+        )}
+
+        <div style={{ background: C.charcoal, border: `1px solid ${C.gun}`, padding: 16, marginTop: 12 }}>
+          <RadioRow label="How was yesterday's range relative to the 20-day average?" options={[["high", "Hot. Much wider than average."], ["normal", "Normal."], ["low", "Tight. Below average."]]} value={q1} onChange={setQ1} />
+          <RadioRow label="Is there a significant gap at the open?" options={[["big", "Yes, large gap."], ["small", "Small or no gap."], ["none", "Flat open."]]} value={q2} onChange={setQ2} />
+          <RadioRow label="What does the session look like so far?" options={[["choppy", "Choppy, no direction."], ["directional", "Clear direction."], ["unsure", "Too early to tell."]]} value={q3} onChange={setQ3} />
+          <RadioRow label="Is the M1 structure readable?" options={[["clear", "Yes, clear legs."], ["messy", "No, messy."], ["forming", "Still forming."]]} value={q4} onChange={setQ4} />
+
+          {suggestedType && (
+            <div style={{ borderTop: `1px solid ${C.gun}`, paddingTop: 12, marginTop: 8 }}>
+              <div style={{ fontFamily: mono, fontSize: 11, color: C.ash }}>
+                Based on your answers: <span style={{ color: C.bone, fontWeight: 600, fontSize: 13 }}>{suggestedType === "trend" ? "Trending" : "Ranging"} day likely.</span>
+                {atrWarn && <span style={{ color: C.sig }}> Tempered by ATR warning.</span>}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 8, marginTop: 14 }}>
+          <Btn active={dayType === "trend"} onClick={() => setDayType("trend")}>I'm Trading a Trending Day</Btn>
+          <Btn active={dayType === "range"} onClick={() => setDayType("range")}>I'm Trading a Ranging Day</Btn>
+        </div>
+      </Card>
+
+      {/* STEP 2: IVB PHASE */}
+      <Card style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 8 }}>Step 2. Session Phase</Lb>
+        <p style={{ color: C.ash, fontSize: 13, lineHeight: 1.6, marginBottom: 12 }}>
+          The IVB sets 30 minutes after the NY open (10:00 ET / 16:00 CET). Before it sets, your bias tools are different. After it sets, IVB is law.
+        </p>
+        <div style={{ display: "flex", gap: 0, border: `1px solid ${C.gun}` }}>
+          <button onClick={() => setIvbSet(false)} style={{ flex: 1, background: !ivbSet ? C.charcoal : "transparent", border: "none", borderBottom: !ivbSet ? `2px solid ${C.red}` : "2px solid transparent", color: !ivbSet ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: "14px", cursor: "pointer" }}>Before IVB. Pre 10:00 ET</button>
+          <button onClick={() => setIvbSet(true)} style={{ flex: 1, background: ivbSet ? C.charcoal : "transparent", border: "none", borderLeft: `1px solid ${C.gun}`, borderBottom: ivbSet ? `2px solid ${C.red}` : "2px solid transparent", color: ivbSet ? C.bone : C.steel, fontFamily: mono, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", padding: "14px", cursor: "pointer" }}>After IVB. Post 10:00 ET</button>
+        </div>
+      </Card>
+
+      {/* STEP 3: STRUCTURE */}
+      {!ivbSet ? (
+        <>
+          <Card variant="red" style={{ marginBottom: 16 }}>
+            <Lb style={{ marginBottom: 8 }}>Pre-IVB Bias Structure</Lb>
+            <h3 style={{ fontFamily: sr, fontSize: 22, fontWeight: 300, color: C.bone, margin: "0 0 12px" }}>
+              COT is the wind. Profile is the anchor. M1 is the micro.
+            </h3>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 10 }}>
+              {[
+                ["COT Report", "The wind direction. Which side institutional money favors. Not when or where, just which way."],
+                ["Daily Profile Framing", "The anchor. Multi-day composite profile defines value area, POC, key levels. Where confluence stacks, conviction increases."],
+                ["M1 Structure", "Transfer of money on the 1-minute chart defines the operational leg. Draw the volume profile on this leg."],
+              ].map(([t, d], i) => (
+                <div key={i} style={{ background: C.charcoal, padding: 14, borderLeft: `2px solid ${C.red}` }}>
+                  <Lb style={{ marginBottom: 6 }}>{t}</Lb>
+                  <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: 0 }}>{d}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card style={{ marginBottom: 16 }}>
+            <Lb style={{ marginBottom: 8 }}>Volume Profile Sequence. Pre-IVB.</Lb>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 0, border: `1px solid ${C.gun}` }}>
+              {[
+                ["Before 9:30 ET", "Globex Session Profile", "Globex High/Low = hard levels. Globex VAH/VAL = soft levels. Prior day VAH/VAL/POC and prior day High/Low = reference grid."],
+                ["9:30 to 10:00 ET", "RTH Open. First 30 Minutes.", "Watch price react to prior day and globex value areas. These reactions are your pre-IVB setups. Let the market show you what it wants to do."],
+                ["10:00 ET", "IVB Sets", "The first 30 minutes of RTH print the IVB range. IVB High/Low now become the primary bias reference. Everything before was preparation."],
+              ].map(([t, sub, d], i) => (
+                <div key={i} style={{ padding: 16, borderRight: i < 2 ? `1px solid ${C.gun}` : "none" }}>
+                  <div style={{ fontFamily: mono, fontSize: 10, letterSpacing: 1.5, color: C.red, textTransform: "uppercase", marginBottom: 4 }}>{t}</div>
+                  <div style={{ color: C.bone, fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{sub}</div>
+                  <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: 0 }}>{d}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Lb style={{ marginBottom: 8 }}>Pre-IVB Setups</Lb>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 10, marginBottom: 16 }}>
+            <Card>
+              <Lb style={{ marginBottom: 6 }}>Failed Auction at VAH. Short.</Lb>
+              <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: "0 0 10px" }}>
+                Price pushes into VAH. Aggressive buyers get absorbed. No follow-through. Next print is aggressive selling back into value.
+              </p>
+              <div style={{ fontFamily: mono, fontSize: 11, color: C.bone, lineHeight: 1.9, borderTop: `1px solid ${C.gun}`, paddingTop: 8 }}>
+                TRIGGER: Big trades absorbed + delta outlier<br />
+                CONFIRM: Candle closes bearish or next candle initiative<br />
+                STOP: Beyond the absorbed wick<br />
+                TARGET: POC, then VAL
+              </div>
+            </Card>
+            <Card>
+              <Lb style={{ marginBottom: 6 }}>Failed Auction at VAL. Long.</Lb>
+              <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: "0 0 10px" }}>
+                Price probes VAL. Sellers absorbed. Low holds. Next print is aggressive buying lifting price back toward value.
+              </p>
+              <div style={{ fontFamily: mono, fontSize: 11, color: C.bone, lineHeight: 1.9, borderTop: `1px solid ${C.gun}`, paddingTop: 8 }}>
+                TRIGGER: Big trades absorbed + delta outlier<br />
+                CONFIRM: Candle closes bullish or next candle initiative<br />
+                STOP: Beyond the absorbed wick<br />
+                TARGET: POC, then VAH
+              </div>
+            </Card>
+          </div>
+        </>
+      ) : (
+        <>
+          <Card variant="red" style={{ marginBottom: 16 }}>
+            <Lb style={{ marginBottom: 8 }}>Post-IVB Bias. IVB Is Law.</Lb>
+            <h3 style={{ fontFamily: sr, fontSize: 22, fontWeight: 300, color: C.bone, margin: "0 0 12px" }}>
+              Trade in the direction of the IVB. <span style={{ color: C.red }}>Only.</span>
+            </h3>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "1fr 1fr 1fr 1fr", gap: 0, border: `1px solid ${C.gun}` }}>
+              {[
+                ["Above IVB High", "Longs only for trend", C.bone],
+                ["Below IVB Low", "Shorts only for trend", C.bone],
+                ["Inside Range", "MR at edges or stand aside", C.steel],
+                ["COT + Profile", "Secondary quality filters", C.steel],
+              ].map(([t, d, c], i) => (
+                <div key={i} style={{ padding: 14, borderRight: i < 3 ? `1px solid ${C.gun}` : "none", background: i < 2 ? C.rDim : "transparent" }}>
+                  <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: 1.5, color: C.red, textTransform: "uppercase", marginBottom: 4 }}>{t}</div>
+                  <div style={{ color: c, fontSize: 12 }}>{d}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Lb style={{ marginBottom: 8 }}>Post-IVB Setups. Trend Following.</Lb>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
+            {[
+              ["IVB Break + Retest", "Price breaks IVB, retests it as support (longs) or resistance (shorts). Absorption holds. Initiative confirms.", "IVB direction only"],
+              ["NQ Effort Zone", "Deep pullback to effort zone within IVB area (midpoint to projections). Internal structures valid here. 40-range for confirmation.", "IVB mid to projections"],
+              ["Momentum Continuation", "Strong one-sided aggression in IVB direction. Initiative alone can trigger. Must be clear, readable, coherent.", "IVB aligned, strong size"],
+            ].map(([t, d, sub], i) => (
+              <Card key={i}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <Lb>{t}</Lb>
+                  <span style={{ fontFamily: mono, fontSize: 8, color: C.bone, border: `1px solid ${C.gun}`, padding: "2px 8px", letterSpacing: 1, textTransform: "uppercase" }}>Trend</span>
+                </div>
+                <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: "0 0 8px" }}>{d}</p>
+                <div style={{ fontFamily: mono, fontSize: 10, color: C.steel, borderTop: `1px solid ${C.gun}`, paddingTop: 6 }}>{sub}</div>
+              </Card>
+            ))}
+          </div>
+
+          <Lb style={{ marginBottom: 8 }}>Post-IVB Setups. Mean Reversion.</Lb>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+            {[
+              ["MR at VAH. Short.", "Fade at Value Area High. Absorption holds, price rejects back into value. Against-IVB MR has a 2 SL daily cap.", "STOP: Beyond absorbed wick. TARGET: POC, then VAL"],
+              ["MR at VAL. Long.", "Fade at Value Area Low. Sellers absorbed, price lifts back toward value. Against IVB = lower conviction, reduce size.", "STOP: Beyond absorbed wick. TARGET: POC, then VAH"],
+            ].map(([t, d, sub], i) => (
+              <Card key={i}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <Lb>{t}</Lb>
+                  <span style={{ fontFamily: mono, fontSize: 8, color: C.steel, border: `1px solid ${C.gun}`, padding: "2px 8px", letterSpacing: 1, textTransform: "uppercase" }}>MR</span>
+                </div>
+                <p style={{ color: C.ash, fontSize: 12, lineHeight: 1.6, margin: "0 0 8px" }}>{d}</p>
+                <div style={{ fontFamily: mono, fontSize: 10, color: C.steel, borderTop: `1px solid ${C.gun}`, paddingTop: 6 }}>{sub}</div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* TRIGGERS & LEVELS */}
+      <Card style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 10 }}>Triggers and Key Levels</Lb>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16 }}>
+          <div>
+            <div style={{ fontFamily: mono, fontSize: 10, color: C.red, letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 }}>Entry Triggers</div>
+            {["Big trades (absorption or initiative at key zone)",
+              "Delta outliers on the footprint",
+              "Low Volume Nodes: price accelerates through these",
+            ].map((t, i) => <div key={i} style={{ borderLeft: `1px solid ${C.red}`, padding: "6px 14px", marginBottom: 5, fontSize: 12, color: C.ash }}>{t}</div>)}
+          </div>
+          <div>
+            <div style={{ fontFamily: mono, fontSize: 10, color: C.red, letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 }}>Level Hierarchy</div>
+            <div style={{ background: C.charcoal, padding: 14, fontFamily: mono, fontSize: 11, lineHeight: 2.2 }}>
+              <div style={{ color: C.bone }}>HARD LEVELS</div>
+              <div style={{ color: C.ash, paddingLeft: 14 }}>Prior Day High / Low</div>
+              <div style={{ color: C.ash, paddingLeft: 14 }}>Globex High / Low</div>
+              <div style={{ color: C.bone, marginTop: 6 }}>SOFT LEVELS</div>
+              <div style={{ color: C.ash, paddingLeft: 14 }}>Globex VAH / VAL / POC</div>
+              <div style={{ color: C.ash, paddingLeft: 14 }}>Prior Day VAH / VAL / POC</div>
+              <div style={{ color: C.red, marginTop: 6, fontWeight: 600 }}>CONFLUENCE</div>
+              <div style={{ color: C.ash, paddingLeft: 14 }}>When soft levels coincide with multi-day profile, they gain strength.</div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* HARD GUARDRAILS */}
+      <Card variant="red" style={{ marginBottom: 16 }}>
+        <Lb style={{ marginBottom: 8 }}>Hard Guardrails</Lb>
+        {[
+          "Max 3R loss per day. NOT max 3 trades. Size accordingly.",
+          "More aggressive entry = smaller size. Scale in when price confirms you're right (advanced technique).",
+          "Mean reversion against IVB: 2 SL daily cap. Two stops against bias = session over for MR.",
+          "Profit cap: protect the gain. Most giveback happens after the day was already won.",
+          "Next-day rule: never lose more than yesterday's win.",
+          "Gap opens, hot prior days, high relative ATR: reduce size, prefer ranging setups, wait for structure.",
+        ].map((t, i) => <div key={i} style={{ borderLeft: `1px solid ${C.red}`, padding: "7px 14px", marginBottom: 6, fontSize: 12, color: C.ash, lineHeight: 1.6 }}>{t}</div>)}
+      </Card>
+
+      <Card>
+        <Lb style={{ marginBottom: 8 }}>Trailing Stop. The Only Valid SL Move.</Lb>
+        {[["Wait for +1R", "Let the trade breathe. Do not trail immediately."],
+          ["Breakeven at 1R", "Stop to entry. Free trade. Worst case is zero."],
+          ["Trail behind structure", "Behind absorption candles, delta clusters, LVN breaks."],
+          ["Never backwards", "Only toward profit. If hit, take the protected gain."],
+          ["Never widen SL", "Moving SL away from entry destroys approximately 74% of your edge."],
+        ].map(([t, d], i) => (
+          <div key={i} style={{ borderLeft: `1px solid ${C.bone}`, padding: "6px 14px", marginBottom: 5 }}>
+            <span style={{ color: C.bone, fontSize: 12, fontWeight: 600 }}>{t}: </span>
+            <span style={{ color: C.ash, fontSize: 12 }}>{d}</span>
+          </div>
+        ))}
+      </Card>
+
+      <Q i={5} />
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 3: THE SYSTEM
+// ═══════════════════════════════════════════════════
+function TheSystem() {
+  const isMobile = useIsMobile();
+  return (
+    <div>
+      <Lb>The Complete Framework</Lb>
+      <h2 style={{ fontFamily: sr, fontSize: isMobile ? 28 : 32, fontWeight: 300, color: C.bone, margin: "6px 0 6px", letterSpacing: -0.5, lineHeight: 1.1 }}>
+        The Math <span style={{ color: C.red }}>Wins. Always.</span>
+      </h2>
+      <p style={{ color: C.ash, fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>Follow without deviation. Positive expectancy compounds into profit over a sufficient sample.</p>
+
+      <Card variant="red" style={{ marginBottom: 24, padding: 20 }}>
+        <p style={{ color: C.bone, fontSize: 15, lineHeight: 1.8, margin: 0, textAlign: "center" }}>
+          Do not trade the chop. Do not trade the middle of the range. Wait for key levels. Wait for confirmations. Don't front run. Don't anticipate. Don't expect. <span style={{ color: C.sig, fontWeight: 600 }}>React.</span> Let the market come to you.
+        </p>
+      </Card>
+
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 1, background: C.gun, border: `1px solid ${C.gun}`, marginBottom: 24 }}>
+        {[
+          ["01", "IVB Is Law", "After 10:00 ET, IVB = main bias. Before that: COT is wind, Profile is anchor, M1 is micro. No trend setups against IVB."],
+          ["02", "Valid Zones Only", "VAH, VAL, POC, volume peaks. Prior Day + Globex H/L = hard levels. Their VAs = soft levels. Confluence with multi-day profile = strength."],
+          ["03", "Confirm Every Entry", "Big trades absorbed or aggressive. Delta outliers. Low volume nodes. No confirmation = no trade."],
+          ["04", "SL Is Rent", "Expected outcome. Never move it. Never widen. Trail only toward profit, behind structure."],
+          ["05", "Max 3R Loss Per Day", "Not max 3 trades. Size accordingly. Aggressive entry = smaller size. Scale in when confirmed right."],
+          ["06", "Pre-IVB = Prepare", "Failed auctions at VAH/VAL. Watch reactions to prior day and globex levels. Don't force it."],
+          ["07", "Post-IVB = Full Playbook", "Trend following and mean reversion. IVB direction for trend. MR at edges with reduced size if against bias."],
+          ["08", "Snowball Winners", "Scale with confirmed conditions. Bank at reload. Amplify upside with house money. Downside stays flat."],
+          ["09", "ATR Awareness", "Gap opens, hot prior days, high ATR: reduce size, prefer ranging, wait for structure."],
+          ["10", "React. Don't Predict.", "Don't front run. Don't anticipate. Let the market come to you. Listen to the data."],
+        ].map(([n, t, d], i) => (
+          <div key={i} style={{ background: C.graphite, padding: "20px 22px" }}>
+            <div style={{ fontFamily: sr, fontSize: 38, fontWeight: 300, color: C.gun, letterSpacing: -1, marginBottom: 4 }}>{n}</div>
+            <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: 2.5, textTransform: "uppercase", color: C.red, marginBottom: 8 }}>{t}</div>
+            <p style={{ fontSize: 13, color: C.ash, lineHeight: 1.7, margin: 0 }}>{d}</p>
+          </div>
+        ))}
+      </div>
+
+      <Div />
+
+      <div style={{ textAlign: "center", padding: "24px 0" }}>
+        <div style={{ fontFamily: sr, fontSize: 24, color: C.bone, marginBottom: 14, fontWeight: 300 }}>The Promise</div>
+        <p style={{ color: C.ash, fontSize: 15, lineHeight: 1.8, maxWidth: 560, margin: "0 auto 16px" }}>
+          Respect every guardrail. Honor every stop. Execute only confirmed setups. Compound with the Snowball. The math produces profits over time.
+        </p>
+        <div style={{ fontFamily: mono, fontSize: 11, letterSpacing: 4, color: C.red, textTransform: "uppercase" }}>
+          Because the math wins. Always.
+        </div>
+      </div>
+
+      <Q i={5} />
+      <div style={{ textAlign: "center", marginTop: 20, fontFamily: mono, fontSize: 9, letterSpacing: 3, color: C.steel, textTransform: "uppercase" }}>
+        Built on the Triple AAA Framework. Fabio 'Fabervaale' Valentini. Blood Sweat & Scalps.
+      </div>
+    </div>
+  );
+}
+
+// MAIN
+const TABS = [
+  { key: "risk", label: "Risk Calculator", comp: RiskCalc },
+  { key: "build", label: "Build Your System", comp: BuildSystem },
+  { key: "sys", label: "The System", comp: TheSystem },
+];
+
+function App() {
+  const isMobile = useIsMobile();
+  const [tab, setTab] = useState("risk");
+  const Comp = TABS.find(t => t.key === tab)?.comp || RiskCalc;
+
+  return (
+    <div style={{ background: C.black, minHeight: "100vh", color: C.bone, fontFamily: sn }}>
+      <div style={{ borderBottom: `1px solid ${C.gun}`, padding: isMobile ? "14px 16px" : "16px 32px", display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "center", gap: isMobile ? 10 : 16, background: `linear-gradient(180deg, ${C.charcoal}, ${C.black})` }}>
+        <div>
+          <Lb color={C.red} style={{ fontSize: 9, letterSpacing: isMobile ? 3 : 4, marginBottom: 4 }}>NQ Scalper. Interactive Systems Builder.</Lb>
+          <div style={{ fontFamily: sr, fontSize: isMobile ? 21 : 24, fontWeight: 300, letterSpacing: -0.5, lineHeight: 1.15 }}>{SITE_TITLE}</div>
+        </div>
+        <div style={{ textAlign: isMobile ? "left" : "right" }}>
+          <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: isMobile ? 2 : 3, color: C.steel, textTransform: "uppercase" }}>Auction. Absorption. Aggression.</div>
+          <div style={{ fontFamily: mono, fontSize: 9, letterSpacing: isMobile ? 1.5 : 2, color: C.steel, marginTop: 3 }}>Blood Sweat & Scalps</div>
+        </div>
+      </div>
+
+      <div style={{ borderBottom: `1px solid ${C.gun}`, padding: isMobile ? "0 10px" : "0 32px", display: "flex", gap: isMobile ? 8 : 0, overflowX: isMobile ? "auto" : "visible", WebkitOverflowScrolling: "touch", background: `linear-gradient(180deg, ${C.graphite}, ${C.black})` }}>
+        {TABS.map(t => (
+          <button key={t.key} onClick={() => setTab(t.key)} style={{
+            background: "transparent", border: "none", flex: isMobile ? "0 0 auto" : 1,
+            borderBottom: tab === t.key ? `2px solid ${C.red}` : "2px solid transparent",
+            color: tab === t.key ? C.bone : C.steel,
+            fontFamily: mono, fontSize: isMobile ? 10 : 11, letterSpacing: isMobile ? 1.2 : 2, textTransform: "uppercase",
+            padding: isMobile ? "14px 12px" : "14px 24px", cursor: "pointer", transition: "all 0.25s", whiteSpace: "nowrap",
+          }}>{isMobile ? (t.key === "build" ? "Build System" : t.label) : t.label}</button>
+        ))}
+      </div>
+
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: isMobile ? "20px 16px 48px" : "28px 32px 60px", minWidth: 0 }}>
+        <Comp />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Risk Prop Calculator":"风险道具计算器"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

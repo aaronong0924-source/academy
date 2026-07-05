@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/trader-dna/">
+<meta charset="UTF-8">
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trader DNA | Blood, Sweat & Scalps</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#09090b;--bg1:#0f0f13;--bg2:#141419;--bg3:#1a1a21;
+  --border:#232330;--border-l:#2e2e3d;
+  --text:#ddd9ce;--text-dim:#908d82;--text-muted:#5c5a52;
+  --gold:#a00000;--gold-dim:rgba(160,0,0,0.15);--gold-glow:rgba(160,0,0,0.06);
+  --cyan:#00E5A0;--cyan-dim:rgba(0,229,160,0.12);--cyan-glow:rgba(0,229,160,0.06);
+  --purple:#C850C0;--purple-dim:rgba(200,80,192,0.12);--purple-glow:rgba(200,80,192,0.06);
+  --red:#ff4455;--amber:#ffaa00;--green:#00dd77;--blue:#4488ff;
+  --cream:#f0ece0;--white:#ffffff;
+  --fm:'JetBrains Mono',monospace;--fs:'Inter',-apple-system,sans-serif;--fd:'Playfair Display',Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fs);font-size:17px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--gold);color:var(--bg)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-l);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+.suite-nav{position:sticky;top:0;z-index:1200;padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(9,9,11,.96);backdrop-filter:blur(14px)}
+.suite-nav-shell{width:100%;position:relative}
+.suite-nav-toggle{display:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;padding:0 14px;list-style:none;cursor:pointer;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--text);font-family:var(--fm);font-size:11px;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.suite-nav-toggle::-webkit-details-marker{display:none}.suite-nav-toggle::after{content:'▾';font-size:10px;transition:transform .2s}.suite-nav-shell[open] .suite-nav-toggle::after{transform:rotate(180deg)}
+.suite-nav-panel{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
+.suite-nav-links,.suite-nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.suite-nav-link,.suite-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--text);text-decoration:none;font-family:var(--fm);font-size:11px;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.suite-nav-link:hover,.suite-nav-btn:hover{border-color:rgba(160,0,0,.35);color:var(--cream);background:rgba(160,0,0,.06)}
+.suite-nav-link.active{color:var(--gold);border-color:rgba(160,0,0,.35);background:rgba(160,0,0,.08)}
+.topbar{top:57px}
+.hero{padding-top:136px}
+.quiz-s{padding-top:92px}
+.res-s{padding-top:92px}
+.qh{top:91px}
+@media(max-width:640px){.suite-nav{padding:10px 12px}.suite-nav-toggle{display:inline-flex}.suite-nav-panel{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;padding:10px;border:1px solid var(--border);border-radius:16px;background:rgba(9,9,11,.98);box-shadow:0 18px 48px rgba(0,0,0,.45)}.suite-nav-shell[open] .suite-nav-panel{display:grid}.suite-nav-panel .suite-nav-links,.suite-nav-panel .suite-nav-actions{display:grid}.suite-nav-panel .suite-nav-link,.suite-nav-panel .suite-nav-btn{width:100%;justify-content:flex-start}.topbar{top:101px}.hero{padding-top:170px}.quiz-s,.res-s{padding-top:136px}.qh{top:135px}}
+@media(min-width:641px){.suite-nav-toggle{display:none}.suite-nav-panel{display:flex!important;position:static;padding:0;border:0;background:transparent;box-shadow:none}}
+
+.topbar{position:fixed;top:0;left:0;right:0;height:34px;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;z-index:1000;font-family:var(--fm);font-size:10px}
+.tb-l{display:flex;align-items:center;gap:14px}
+.tb-logo{color:var(--gold);font-weight:700;letter-spacing:2px}
+.tb-sep{width:1px;height:12px;background:var(--border)}
+.tb-item{color:var(--text-muted);letter-spacing:.5px}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tb-live{display:flex;align-items:center;gap:5px;color:var(--cyan)}
+.live-dot{width:5px;height:5px;background:var(--cyan);border-radius:50%;animation:lpulse 2s infinite}
+@keyframes lpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,229,160,.4)}50%{opacity:.6;box-shadow:0 0 0 5px rgba(0,229,160,0)}}
+.tb-time{color:var(--text-muted)}
+
+.botbar{position:fixed;bottom:0;left:0;right:0;height:26px;background:linear-gradient(90deg,var(--gold),#e0a800);display:flex;align-items:center;overflow:hidden;z-index:1000}
+.tick-scroll{display:flex;animation:tscroll 45s linear infinite;white-space:nowrap}
+.tick-scroll span{font-family:var(--fm);font-size:10px;font-weight:600;color:var(--bg);padding:0 36px;letter-spacing:1.5px;text-transform:uppercase}
+@keyframes tscroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 70px;position:relative;text-align:center}
+.hero-grid{position:absolute;inset:0;background:linear-gradient(rgba(160,0,0,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(160,0,0,.015) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 60% 50% at 50% 50%,black,transparent)}
+.hero-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 20%,var(--bg) 100%)}
+.hero-orb{position:absolute;width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-55%);background:radial-gradient(circle,rgba(160,0,0,.04) 0%,rgba(200,80,192,.02) 40%,transparent 70%);animation:orb 6s ease-in-out infinite;pointer-events:none}
+@keyframes orb{0%,100%{opacity:.7;transform:translate(-50%,-55%) scale(1)}50%{opacity:1;transform:translate(-50%,-55%) scale(1.08)}}
+
+.c-badge{position:relative;z-index:2;font-family:var(--fm);font-size:9px;font-weight:500;letter-spacing:5px;text-transform:uppercase;color:var(--gold);padding:10px 28px;border:1px solid rgba(160,0,0,.25);background:rgba(160,0,0,.03);margin-bottom:52px;animation:fi .8s ease-out}
+.h-title{position:relative;z-index:2;margin-bottom:20px;animation:fu .8s ease-out .1s both}
+.h-title-sub{font-family:var(--fm);font-size:11px;font-weight:400;letter-spacing:10px;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:14px}
+.h-title-main{font-family:var(--fd);font-size:clamp(52px,9vw,100px);font-weight:800;line-height:.92;color:var(--cream);display:block;letter-spacing:-2px}
+.h-title-main em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.h-rule{position:relative;z-index:2;width:48px;height:2px;margin:36px auto;animation:fi .8s ease-out .3s both;overflow:visible}
+.h-rule::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--purple));border-radius:1px}
+.h-rule::after{content:'';position:absolute;inset:-4px -8px;background:linear-gradient(90deg,rgba(0,229,160,.2),rgba(160,0,0,.2),rgba(200,80,192,.2));filter:blur(6px);border-radius:4px}
+.h-desc{position:relative;z-index:2;font-size:16.5px;font-weight:300;line-height:1.9;color:var(--text-dim);max-width:560px;margin-bottom:18px;animation:fu .8s ease-out .4s both}
+.h-desc strong{color:var(--cream);font-weight:500}
+.hero-disclaimer{position:relative;z-index:2;max-width:620px;margin:0 auto 34px;padding:14px 16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.8;color:var(--text-dim);animation:fu .8s ease-out .5s both}
+.hero-disclaimer strong{color:var(--cream);font-weight:600}
+.start-btn{position:relative;z-index:2;background:var(--gold);color:var(--bg);border:none;padding:16px 60px;font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:5px;text-transform:uppercase;cursor:pointer;transition:all .3s;animation:fu .8s ease-out .6s both}
+.start-btn:hover{background:var(--cream);transform:translateY(-2px);box-shadow:0 12px 48px rgba(160,0,0,.25)}
+.start-btn.secondary{background:transparent;color:var(--gold);border:1px solid rgba(160,0,0,.35);padding:12px 34px;letter-spacing:3px;font-size:10px;margin-top:12px}
+.start-btn.secondary:hover{background:rgba(160,0,0,.08);color:var(--cream);border-color:rgba(160,0,0,.5);transform:translateY(-1px);box-shadow:none}
+.h-meta{position:relative;z-index:2;display:flex;gap:56px;margin-top:72px;animation:fu .8s ease-out .8s both}
+.h-meta-item{text-align:center}
+.h-meta-val{font-family:var(--fd);font-size:36px;font-weight:700;background:linear-gradient(180deg,var(--cream),var(--text-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.h-meta-lbl{font-family:var(--fm);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-top:6px}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.quiz-s{display:none;padding-top:34px;padding-bottom:60px;min-height:100vh}
+.quiz-c{max-width:620px;margin:0 auto;padding:0 24px}
+.qh{position:sticky;top:34px;z-index:100;background:var(--bg);padding:20px 0 14px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.qh-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.qh-label{font-family:var(--fm);font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--text-muted)}
+.qh-count{font-family:var(--fm);font-size:12px;color:var(--gold);font-weight:600}
+.qh-track{height:2px;background:var(--bg3)}
+.qh-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--purple));transition:width .6s cubic-bezier(.22,1,.36,1);box-shadow:0 0 12px rgba(160,0,0,.3)}
+
+.qcard{padding:44px 0;animation:fu .4s ease-out}
+.q-cat{font-family:var(--fm);font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.q-cat::after{content:'';flex:1;height:1px;background:var(--border)}
+.q-text{font-size:21px;font-weight:400;line-height:1.68;color:var(--cream);margin-bottom:38px;letter-spacing:-.15px}
+.q-opts{display:flex;flex-direction:column;gap:6px}
+.q-opt{display:flex;align-items:flex-start;gap:14px;padding:17px 19px;background:var(--bg1);border:1px solid var(--border);cursor:pointer;transition:all .2s;font-size:14.5px;line-height:1.72;color:var(--text-dim)}
+.q-opt:hover{border-color:var(--gold);background:var(--bg2);color:var(--text)}
+.q-opt-k{flex-shrink:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;font-weight:600;color:var(--text-muted);border:1px solid var(--border);transition:all .2s;margin-top:2px}
+.q-opt:hover .q-opt-k{border-color:var(--gold);color:var(--gold)}
+.q-opt.sel{border-color:var(--gold);background:var(--gold-dim);color:var(--cream)}
+.q-opt.sel .q-opt-k{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+
+.res-s{display:none;padding-top:34px;padding-bottom:60px}
+.res-w{max-width:820px;margin:0 auto;padding:0 24px}
+.res-hdr{text-align:center;padding:72px 0 52px;border-bottom:1px solid var(--border);margin-bottom:52px;position:relative}
+.res-hdr::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(160,0,0,.03),rgba(200,80,192,.02) 40%,transparent 70%);top:0;left:50%;transform:translateX(-50%);pointer-events:none}
+.res-code{font-family:var(--fm);font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;position:relative}
+.res-name{font-family:var(--fd);font-size:clamp(38px,6vw,68px);font-weight:800;color:var(--cream);line-height:1;margin-bottom:22px;letter-spacing:-1px;position:relative}
+.res-tag{font-size:16px;font-weight:300;line-height:1.8;color:var(--text-dim);max-width:600px;margin:0 auto;position:relative}
+
+.radar-shell{margin:-12px 0 46px}
+.radar-card{position:relative;padding:28px 28px 24px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(20,20,25,.96),rgba(12,12,16,.98));overflow:hidden}
+.radar-card::before{content:'';position:absolute;inset:auto -20% -40% -20%;height:240px;background:radial-gradient(circle,rgba(160,0,0,.09),rgba(200,80,192,.06) 38%,rgba(0,229,160,.03) 58%,transparent 78%);pointer-events:none}
+.radar-kicker{font-family:var(--fm);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.radar-copy{font-size:14.5px;line-height:1.8;color:var(--text-dim);max-width:620px}
+.radar-wrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:360px;padding:10px 0 2px}
+.radar-glow{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(160,0,0,.10),rgba(200,80,192,.08) 42%,rgba(0,229,160,.04) 62%,transparent 76%);filter:blur(20px);opacity:.9;pointer-events:none}
+.radar-canvas{position:relative;z-index:1;display:block;width:min(100%,520px);height:360px}
+.radar-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.radar-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.radar-card{padding:22px 18px 20px}.radar-wrap{min-height:320px}.radar-canvas{height:320px}.radar-legend{grid-template-columns:1fr}}
+.radar-pill{padding:12px 14px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.radar-pill-lbl{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.radar-pill-val{font-size:14px;line-height:1.45;color:var(--cream)}
+
+.trait-sec{padding:52px 0;border-bottom:1px solid var(--border);margin-bottom:48px}
+.trait-lbl{font-family:var(--fm);font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:24px}
+.trait-grid{display:grid;gap:14px}
+.trait-row{padding:18px;background:var(--bg1);border:1px solid var(--border)}
+.trait-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px}
+@media(max-width:640px){.trait-meta{flex-direction:column}}
+.trait-focus{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px}
+.trait-lean{font-size:17px;line-height:1.4;color:var(--cream)}
+.trait-side{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted)}
+.trait-scale{display:flex;justify-content:space-between;gap:12px;font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.trait-side-label{display:inline-flex;align-items:center;gap:6px}
+.trait-track{position:relative;height:14px;border:1px solid var(--border);background:linear-gradient(90deg,rgba(160,0,0,.08),rgba(255,255,255,.02) 50%,rgba(200,80,192,.08));overflow:visible}
+.trait-track::before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.08)}
+.trait-pointer{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);transform:translate(-50%,-50%)}
+.trait-note{margin-top:10px;font-size:12.5px;line-height:1.82;color:var(--text-muted)}
+
+.panel{border:1px solid var(--border);margin-bottom:20px;background:var(--bg1);overflow:hidden}
+.panel-hdr{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.p-tag{font-family:var(--fm);font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px}
+.p-tag.tg{background:var(--gold);color:var(--bg)}
+.p-tag.tc{background:var(--cyan);color:var(--bg)}
+.p-tag.tp{background:var(--purple);color:var(--white)}
+.p-tag.ta{background:var(--amber);color:var(--bg)}
+.p-tag.tb{background:var(--blue);color:var(--white)}
+.panel-ttl{font-family:var(--fm);font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
+.panel-body{padding:24px}
+.pp{font-size:14.75px;line-height:1.95;color:var(--text-dim)}
+.pp strong{color:var(--cream);font-weight:600}
+
+.abc-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--border)}
+@media(max-width:640px){.abc-g{grid-template-columns:1fr}}
+.abc-col{padding:20px;border-right:1px solid var(--border)}
+.abc-col:last-child{border-right:none}
+@media(max-width:640px){.abc-col{border-right:none;border-bottom:1px solid var(--border)}.abc-col:last-child{border-bottom:none}}
+.abc-hd{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding-bottom:12px;margin-bottom:12px;border-bottom:2px solid}
+.abc-hd.ah{color:var(--cyan);border-color:var(--cyan)}
+.abc-hd.bh{color:var(--gold);border-color:var(--gold)}
+.abc-hd.ch{color:var(--purple);border-color:var(--purple)}
+.abc-ul{list-style:none;font-size:13px;line-height:1.82;color:var(--text-dim)}
+.abc-ul li{padding:5px 0 5px 14px;position:relative}
+.abc-ul li::before{content:'';position:absolute;left:0;top:12px;width:4px;height:4px;border-radius:1px}
+.abc-col:nth-child(1) .abc-ul li::before{background:var(--cyan)}
+.abc-col:nth-child(2) .abc-ul li::before{background:var(--gold)}
+.abc-col:nth-child(3) .abc-ul li::before{background:var(--purple)}
+
+.iw-box{padding:28px;background:var(--bg);border:1px solid var(--border);margin:20px 0}
+.iw-chart{display:flex;align-items:flex-end;justify-content:center;height:100px;gap:2px;margin:12px 0}
+.iw-bar{width:5px;border-radius:2px 2px 0 0;transition:height .7s ease-out}
+.iw-axis{display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.iw-axis span{font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase}
+
+.act-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.act-g{grid-template-columns:1fr}}
+.act-card{background:var(--bg);border:1px solid var(--border);padding:20px;transition:all .25s;position:relative;overflow:hidden}
+.act-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--purple));opacity:0;transition:opacity .25s}
+.act-card:hover{border-color:var(--border-l)}
+.act-card:hover::before{opacity:1}
+.act-num{font-family:var(--fd);font-size:32px;font-weight:700;background:linear-gradient(180deg,var(--border-l),var(--border));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px}
+.act-card:hover .act-num{background:linear-gradient(180deg,var(--gold),var(--purple));-webkit-background-clip:text;background-clip:text}
+.act-ttl{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--cream);margin-bottom:8px}
+.act-desc{font-size:12.5px;line-height:1.8;color:var(--text-muted)}
+
+.stats-shell{border:1px solid var(--border);margin-bottom:20px;background:var(--bg1);overflow:hidden}
+.stats-intro{padding:20px 24px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.85;color:var(--text-dim)}
+.stats-grid{display:grid;grid-template-columns:220px 1fr;gap:0}
+@media(max-width:720px){.stats-grid{grid-template-columns:1fr}}
+.stats-side{padding:22px 24px;border-right:1px solid var(--border);background:var(--bg2)}
+@media(max-width:720px){.stats-side{border-right:none;border-bottom:1px solid var(--border)}}
+.stats-num{font-family:var(--fd);font-size:54px;line-height:1;color:var(--cream);margin-bottom:10px}
+.stats-sub{font-family:var(--fm);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+.stats-note{font-size:12.75px;line-height:1.8;color:var(--text-muted)}
+.stats-main{padding:18px 24px}
+.stats-list{display:flex;flex-direction:column;gap:10px}
+.stats-row{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center}
+@media(max-width:640px){.stats-row{grid-template-columns:1fr}.stats-row-val{text-align:left}}
+.stats-row-code{font-family:var(--fm);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.stats-row-track{position:relative;height:10px;border:1px solid var(--border);background:var(--bg)}
+.stats-row-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold),var(--cyan));width:0}
+.stats-row-val{font-family:var(--fm);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);text-align:right}
+.stats-foot{padding-top:16px;margin-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.stats-foot span{font-size:11px;color:var(--text-muted)}
+.stats-refresh{font-family:var(--fm);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:10px 14px;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;transition:all .2s}
+.stats-refresh:hover{border-color:var(--gold);color:var(--gold)}
+.stats-empty{font-size:12.75px;line-height:1.8;color:var(--text-muted)}
+
+.explorer{border:1px solid var(--border);margin-bottom:20px;background:var(--bg1);overflow:hidden}
+.exp-intro{padding:20px 24px;font-size:14px;line-height:1.85;color:var(--text-dim);border-bottom:1px solid var(--border)}
+.exp-dims{display:flex;gap:6px;padding:14px 24px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.exp-dim-btn{font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;background:var(--bg);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:all .2s}
+.exp-dim-btn.active,.exp-dim-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;max-height:520px;overflow-y:auto}
+@media(max-width:640px){.exp-grid{grid-template-columns:1fr}}
+.exp-card{padding:18px 24px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative}
+.exp-card:nth-child(2n){border-right:none}
+.exp-card:hover{background:var(--bg2)}
+.exp-card.current{background:var(--gold-dim);border-color:rgba(160,0,0,.15)}
+.exp-card-code{font-family:var(--fm);font-size:9px;letter-spacing:3px;color:var(--gold);margin-bottom:3px}
+.exp-card-name{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--cream);margin-bottom:5px}
+.exp-card-tag{font-size:12px;line-height:1.65;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exp-card.current .exp-card-code{color:var(--cyan)}
+.exp-card.current .exp-card-name::after{content:' ← YOU';font-family:var(--fm);font-size:8px;font-weight:600;color:var(--cyan);letter-spacing:2px;vertical-align:middle;margin-left:8px}
+
+.modal-ov{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg1);border:1px solid var(--border);max-width:540px;width:100%;max-height:80vh;overflow-y:auto;position:relative}
+.modal-x{position:sticky;top:0;text-align:right;padding:12px 16px 0;background:var(--bg1);z-index:1}
+.modal-x button{background:none;border:1px solid var(--border);color:var(--text-muted);font-family:var(--fm);font-size:10px;padding:4px 10px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.modal-x button:hover{border-color:var(--gold);color:var(--gold)}
+.modal-hdr{padding:8px 28px 20px;border-bottom:1px solid var(--border)}
+.modal-code{font-family:var(--fm);font-size:9px;letter-spacing:5px;color:var(--gold);margin-bottom:6px}
+.modal-name{font-family:var(--fd);font-size:30px;font-weight:800;color:var(--cream);margin-bottom:10px}
+.modal-tag{font-size:13.5px;line-height:1.8;color:var(--text-dim)}
+.modal-body{padding:24px 28px 32px}
+.m-sec{margin-top:20px}
+.m-sec-t{font-family:var(--fm);font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.m-sec-t.ms-g{color:var(--cyan)}
+.m-sec-t.ms-v{color:var(--purple)}
+.m-sec-t.ms-e{color:var(--gold)}
+.m-sec p{font-size:13px;line-height:1.82;color:var(--text-dim)}
+.m-sec p strong{color:var(--cream);font-weight:600}
+
+.res-ft{text-align:center;padding:52px 0 28px;margin-top:52px;border-top:1px solid var(--border)}
+.res-ft-badge{font-family:var(--fm);font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.res-ft p{font-size:14px;color:var(--text-muted);max-width:440px;margin:0 auto 28px;line-height:1.82}
+.retake-btn{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;padding:14px 44px;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;transition:all .2s}
+.retake-btn:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 20px rgba(160,0,0,.08)}
+
+@media(max-width:640px){.suite-nav{padding:10px 12px}.topbar{top:101px !important}.hero{padding-top:170px !important}.quiz-s,.res-s{padding-top:136px !important}.qh{top:135px !important}}
+.topbar{top:57px !important}
+.hero{padding-top:136px !important}
+.quiz-s{padding-top:92px !important}
+.res-s{padding-top:92px !important}
+.qh{top:91px !important}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"]{
+  --bg:#F7F4EF;--bg1:#FFFFFF;--bg2:#F0EDE8;--bg3:#E6E3DE;
+  --border:#D6D2CA;--border-l:#C2BEB6;
+  --text:#1C1A18;--text-dim:#46433F;--text-muted:#6F6B62;
+  --gold:#a00000;--gold-dim:rgba(160,0,0,.08);--gold-glow:rgba(160,0,0,.04);
+}
+html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .suite-nav-toggle,
+html[data-theme="light"] .suite-nav-link,
+html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+html[data-theme="light"] .hero-disclaimer{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.09)}
+html[data-theme="light"] .radar-pill{background:rgba(0,0,0,.03)}
+html[data-theme="light"] .trait-track{background:linear-gradient(90deg,rgba(160,0,0,.06),rgba(0,0,0,.03) 50%,rgba(200,80,192,.05))}
+html[data-theme="light"] .trait-track::before{background:rgba(0,0,0,.10)}
+
+    /* ── Premium polish (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .gl-row, .signal-row,
+    .rule-box, .callout, .principle-box, .pillar, .pillar-v, .map-step,
+    .summary-cell, .matrix-cell, .risk-gauge, .ritual-card, .source-card,
+    .brief-stat, .hday-cell, .stats-row, .exp-card {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover, .pillar:hover, .pillar-v:hover,
+    .summary-cell:hover, .ritual-card:hover, .source-card:hover,
+    .exp-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .footer-note a, .footer-note a:visited,
+    .source-link, .source-link:visited { color: inherit; }
+    .source-card, .card, .image-card, .playbook, .check-group,
+    .pattern-card, .actor, .img-card, .example-card, .ritual-card,
+    .matrix-cell, .summary-cell, .pillar-v {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+
+  </style>
+</head>
+<body>
+
+
+<div class="modal-ov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal"><div class="modal-x"><button onclick="closeModal()">ESC ✕</button></div>
+    <div class="modal-hdr"><div class="modal-code" id="mC"></div><div class="modal-name" id="mN"></div><div class="modal-tag" id="mT"></div></div>
+    <div class="modal-body" id="mB"></div>
+  </div>
+</div>
+
+<section class="hero" id="heroS">
+  <div class="hero-grid"></div><div class="hero-vig"></div><div class="hero-orb"></div>
+  <div class="c-badge">Exclusively for the Blood, Sweat & Scalps Community</div>
+  <div class="h-title"><span class="h-title-sub">NQ Futures Assessment</span><span class="h-title-main">Trader <em>DNA</em></span></div>
+  <div class="h-rule"></div>
+  <p class="h-desc">Map your <strong>general psyche and trading psychology</strong> across four dimensions. First we read the baseline human, then we test what changes once real risk and order flow enter the picture.</p>
+  <div class="hero-disclaimer"><strong>Privacy note:</strong> results are stored on the server only as anonymous aggregate profile counts for the community stats section. No usernames, no personal identifiers, and no answer-by-answer history are saved.</div>
+  <button class="start-btn" onclick="startQuiz()">Begin Assessment</button>
+  <button class="start-btn secondary" id="resumeBtn" onclick="resumeResults()" style="display:none">Skip to Previous Results</button>
+  <div class="h-meta"><div class="h-meta-item"><div class="h-meta-val">16</div><div class="h-meta-lbl">Archetypes</div></div><div class="h-meta-item"><div class="h-meta-val">64</div><div class="h-meta-lbl">Prompts</div></div><div class="h-meta-item"><div class="h-meta-val">2</div><div class="h-meta-lbl">Sections</div></div><div class="h-meta-item"><div class="h-meta-val">4</div><div class="h-meta-lbl">Dimensions</div></div></div>
+</section>
+
+<section class="quiz-s" id="quizS">
+  <div class="quiz-c"><div class="qh"><div class="qh-row"><span class="qh-label">General Baseline</span><span class="qh-count" id="qC">01 / 64</span></div><div class="qh-track"><div class="qh-fill" id="qF" style="width:1.5%"></div></div></div><div id="qA"></div></div>
+</section>
+
+<section class="res-s" id="resS"><div class="res-w" id="resW"></div></section>
+
+<script>
+/* topbar clock removed with the topbar; no-op preserved for any stale refs */
+function clk(){const el=document.getElementById('tbTime');if(el)el.textContent=new Date().toLocaleTimeString('en-US',{hour12:false})}
+
+const GENERAL_Q=[
+  {section:'general',cat:'General Baseline',dim:0,prompt:'I feel more confident when there is a clear plan than when I have to just wing it and trust my future self.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[-1,0],[-.5,0],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'In fast-moving situations, I trust my instincts before I trust formal structure.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'I like decisions that can be explained cleanly, without needing interpretive dance afterward.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[-1,0],[-.5,0],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'I often know what is going on before I can fully explain why my brain is already nodding.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'Too much spontaneity usually turns good decisions into creative chaos.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[-1,0],[-.5,0],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'Before I commit to a plan, I want to see the logic I can fall back on when things get loud.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[-1,0],[-.5,0],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'Sometimes a familiar pattern clicks faster than I can explain, and trusting that has saved me more often than it has burned me.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:0,prompt:'The best decisions I make often start as a feeling that takes a while to translate into clean reasoning.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+
+  {section:'general',cat:'General Baseline',dim:1,prompt:'If I spot a real opportunity, I would rather move decisively than wait for the universe to fax me certainty.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'I prefer keeping my options open over cannonballing into a bold commitment too early.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'I can stay surprisingly calm around uncertainty if the upside feels worth the sweat.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'My first instinct is to protect what I have before trying to floor the gas pedal.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'I sometimes have to check whether confidence is quietly dressing up as overreach.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'When the asymmetry is obvious, I would rather take a punchy bet than hedge it into something forgettable.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'Holding my ground while everyone else is chasing is usually how I avoid the dumbest version of myself.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:1,prompt:'I sleep better when my downside is small than when my upside is huge.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+
+  {section:'general',cat:'General Baseline',dim:2,prompt:'I care more about whether I handled something well than whether it paid off immediately.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'Results are the clearest signal. If the outcome is weak, the method deserves a hard look.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'A steady routine helps me stay grounded when life gets noisy and a bit feral.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'Visible progress, rankings, or scoreboards light up my competitive little lizard brain.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'If my habits are solid, I can stay patient while the results catch up like they owe me money.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'If I judge a decision purely on outcome, I usually end up rewriting the lesson the next time something works for a worse reason.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'At some point the spreadsheet has to start putting food on the table, otherwise it is an expensive hobby.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:2,prompt:'At the end of the day, results are what tell me whether my approach is actually working or just feels good.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+
+  {section:'general',cat:'General Baseline',dim:3,prompt:'I usually reach my clearest conclusions when I have room to think without a committee forming in the background.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'Talking things through with sharp people usually improves my judgment instead of muddying it.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'Too much outside input can drown out what I actually think.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'I improve faster when other people can see my work and lovingly prevent me from bullshitting myself.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'When something really matters, solitude helps me find the signal instead of the noise.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'My best thinking shows up after I close every chat tab and let my own brain finish a sentence.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[0,1],[0,.5],[.5,0],[1,0]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'The fastest way to find my own blind spots is to put my reasoning in front of people who will push back honestly.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]},
+  {section:'general',cat:'General Baseline',dim:3,prompt:'I think more clearly when I have a few sharp people to bounce ideas off than when I am locked in alone.',labels:['Strongly disagree','Disagree','Agree','Strongly agree'],weights:[[1,0],[.5,0],[0,.5],[0,1]]}
+];
+
+const TRADING_Q=[
+  {section:'trading',cat:'Trading Expression',dim:0,text:'NQ gaps up 80 points, opens above overnight high, delta expands, but the offer keeps refreshing and price stops going anywhere. What grabs you first?',opts:[{t:'I want the Triple AAA checklist first, location, acceptance, and auction quality before I commit capital.',s:[1,0]},{t:'I start stalking the ladder and tape for the moment buyers look strong but suddenly smell trapped.',s:[0,1]},{t:'I want to see whether the first pullback actually holds and whether continuation still earns a seat at the table.',s:[1,0]},{t:'I trust the shift in pace, refill behavior, and trapped inventory more than the neatness of the chart.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'Think about your last five best trades. What did they really have in common?',opts:[{t:'They lined up with a known A-plus or Triple AAA structure and the confirmation was not forced.',s:[1,0]},{t:'Something in the auction felt obvious before I could fully articulate it.',s:[0,1]},{t:'The setup was familiar, the sequence was rehearsed, and I did not improvise beyond the plan.',s:[1,0]},{t:'A bunch of small live tells, trapped traders, failed pushes, weird tempo, suddenly clicked at once.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'You notice a cluster of losers in your journal. Where does your suspicion go first?',opts:[{t:'I may have kept taking the setup after order flow stopped actually confirming it.',s:[1,0]},{t:'I probably started overreading the tape once frustration began creeping in.',s:[0,1]},{t:'I loosened my filters because I wanted action more than I wanted quality.',s:[1,0]},{t:'I trusted a read too early and promoted noise into a full-blown narrative.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'A clean-looking structure appears, but it is not one of your documented setups. What is your honest response?',opts:[{t:'Pass live. If it is good enough for capital, it is good enough for replay, notes, and testing first.',s:[1,0]},{t:'Take a small feeler if the auction is unusually clean and the risk is painfully obvious.',s:[0,1]},{t:'Log it, screenshot it, and wait until it either proves itself or disappears.',s:[1,0]},{t:'If the behavior is loud enough, I am willing to trade the move before I can properly label it.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'Describe your ideal execution workspace.',opts:[{t:'DOM, footprint, key levels, session stats, and visible structure so I stay grounded.',s:[1,0]},{t:'A clean chart, ladder, time and sales, and enough silence to read the market clearly.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'Mid-session, your prepared bias and the live tape are quietly disagreeing. Which one wins the next 30 minutes of your attention?',opts:[{t:'The chart. The plan deserves the benefit of the doubt unless live evidence becomes overwhelming.',s:[1,0]},{t:'The tape. If absorption and pace are flipping, yesterday’s chart story is already stale.',s:[0,1]},{t:'I anchor on prepared structure first, then let live behavior either confirm or invalidate the level.',s:[1,0]},{t:'I size into what the auction is actually doing right now and rebuild the chart narrative after the close.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'Which would you miss most if your platform stripped it from you tomorrow?',opts:[{t:'My pre-mapped levels, session references, and the structure I prepared the night before.',s:[1,0]},{t:'The DOM, footprint, and time and sales feed that let me read the auction live.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:0,text:'When a setup forms during news-driven volatility, what keeps you cleanest?',opts:[{t:'A pre-defined news playbook with explicit rules for when I will and will not engage.',s:[1,0]},{t:'Reading whether liquidity, depth, and follow-through look real or manufactured in real time.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'You are up 3R. A failed breakdown into major support gets absorbed and reclaims VWAP. Sizing decision?',opts:[{t:'If it is truly a premium setup, I want to press, that is where I want to deploy size.',s:[1,0]},{t:'Standard size. Green days usually get damaged by overconfidence more than by bad reads.',s:[0,1]},{t:'Reduced size. I am not about to give a good day back to the market.',s:[0,1]},{t:'If the read is elite and the auction is clean, I want meaningful size before everyone starts tweeting about it.',s:[1,0]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'First trade was a clean loss. A second setup appears quickly in the same area. What happens next?',opts:[{t:'I am willing to re-engage if the thesis truly re-validates. One loss does not invalidate edge.',s:[1,0]},{t:'Pause first. I need to know whether this is still the setup or just me trying to win the argument.',s:[0,1]},{t:'There is a temptation to size up because the first attempt softened the level, and yes, I have to watch that.',s:[1,0]},{t:'Same or smaller size, tighter standard. My emotional state needs management too.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'You came in with a directional bias, but the auction starts proving the other side. Which answer feels most like you?',opts:[{t:'I can flip if the market earns it, but not just because I got bored with my original idea.',s:[1,0]},{t:'I would rather let the new information settle than knee-jerk against my own bias too early.',s:[0,1]},{t:'If the market clearly invalidates my bias, I want to get aligned fast instead of clinging to a dead idea.',s:[1,0]},{t:'I know I can get sticky when I have spent too much mental capital building the first narrative.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'Daily max loss triggers. Honest truth, what happens next?',opts:[{t:'Rule is rule. Once I hit it, I am done because the next version of me is usually not trustworthy.',s:[0,1]},{t:'If the loss came from one ugly spike, I can feel the urge to earn one final “disciplined” shot.',s:[1,0]},{t:'I close platform, walk away, and let tomorrow deal with tomorrow.',s:[0,1]},{t:'Most days I respect it, but if conviction is high enough I can make a very persuasive case for an exception.',s:[1,0]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'Complete this sentence: Risk is ___.',opts:[{t:'the fuel for meaningful returns, but I want it concentrated in premium moments, not sprayed around for entertainment.',s:[1,0]},{t:'the one thing I fully control, so protecting it is the professional priority.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'Friday morning, weekly PnL already locked in green. A B-plus setup prints, not your A-plus. Behavior?',opts:[{t:'Take it small. Edge is edge, I just will not size into it.',s:[1,0]},{t:'Skip. I do not need to manufacture reasons to risk capital before the weekend.',s:[0,1]},{t:'Take it standard size if structure and flow line up cleanly.',s:[1,0]},{t:'Watch only. B-plus is the kind of setup that hurts when you are tired or distracted.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'Risk-on day. Your model says +5R upside is on the table. What actually governs the size you use?',opts:[{t:'The quality of the setup and read. If both are elite, I want size that matches the moment.',s:[1,0]},{t:'My standard per-trade risk number. Big days come from many disciplined trades, not from sizing roulette.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:1,text:'After a clean +R day, your honest next-session bias is to...',opts:[{t:'Press while the read feels sharp and the rhythm is on. Hot hands are real, briefly.',s:[1,0]},{t:'Stay careful so yesterday’s win does not quietly borrow tomorrow’s discipline.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'You close a +10R week. Dominant feeling?',opts:[{t:'Satisfied, mostly because the executions were clean. The money is evidence, not identity.',s:[1,0]},{t:'Fired up. The scoreboard matters because this is still a performance business.',s:[0,1]},{t:'Curious. I want to know whether edge quality and result quality actually matched.',s:[1,0]},{t:'Hungry. My first thought is how to make next week hit even harder.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'A BSS trader makes a pile of money on a revenge trade after a bad morning. Your reaction?',opts:[{t:'That is exactly how bad behavior reinforces itself. Dangerous lesson.',s:[1,0]},{t:'Ugly process, nice paycheck. I would be lying if I said part of me was not curious.',s:[0,1]},{t:'I care more about the decision than the flex. One lucky punch can wreck a month of learning.',s:[1,0]},{t:'Part of me respects the nerve, even if I know it is the kind of story people tell before things unravel.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'Where do you most want to be as a trader in two years?',opts:[{t:'Running a process so repeatable that good trading looks almost boring from the outside.',s:[1,0]},{t:'Producing an income outcome so real it changes my life and not just my mood.',s:[0,1]},{t:'Operating a framework that survives different regimes because my prep and review are elite.',s:[1,0]},{t:'Trading at a level where a few great sessions can put real dents in the yearly scoreboard.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'A mentor tells you: “Your process is strong but PnL has not caught up yet.” You feel:',opts:[{t:'Calm. If the sample is honest, process should eventually pay out over time.',s:[1,0]},{t:'Impatient. A process that never gets paid eventually deserves interrogation.',s:[0,1]},{t:'Motivated to review execution and location without throwing the framework into the sea.',s:[1,0]},{t:'Skeptical. Results are not everything, but they also cannot be ignored.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'What does your daily journal naturally prioritize?',opts:[{t:'Context, execution quality, emotional state, and whether order flow actually confirmed the trade. PnL comes later.',s:[1,0]},{t:'What paid, what did not, and where money was left bleeding on the table.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'End of month: decision quality was excellent but PnL is flat. Honest assessment?',opts:[{t:'Frustrating but acceptable. Decision quality cashes eventually if the sample is honest.',s:[1,0]},{t:'Concerning. A process that does not print over a full month is a process drifting from edge.',s:[0,1]},{t:'I would rather post a flat month of clean reads than a green month of sloppy ones.',s:[1,0]},{t:'Fine for one month. Two flat months and I am interrogating the entire framework.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'Which sentence sounds more like the inner voice you trade with?',opts:[{t:'“Did I execute the way I told myself I would?”',s:[1,0]},{t:'“Did this trade actually pay?”',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:2,text:'You catch yourself making excuses for a flat week. Those excuses are mostly framed around...',opts:[{t:'What I learned, what I improved, and which standards I held under pressure.',s:[1,0]},{t:'What I could have made if a couple of trades had simply gone the other way.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'You are in drawdown. Where do you go first?',opts:[{t:'Into isolation with data, replay, and screenshots until I know what actually changed and what is just noise.',s:[1,0]},{t:'Into the community to compare notes and shorten the pain curve.',s:[0,1]},{t:'Solo diagnosis first, then maybe one sharp outside conversation if I still need it.',s:[1,0]},{t:'Public accountability helps me stop spiraling before I start inventing narratives.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'Your best trading ideas usually emerge from:',opts:[{t:'Long solo replay where I can study ladder behavior and session structure without distraction.',s:[1,0]},{t:'Live discussion where one smart comment suddenly reframes the whole auction.',s:[0,1]},{t:'Backtesting and deep review done mostly alone, where signal gets louder than opinion.',s:[1,0]},{t:'Room energy plus post-session debriefs, where other traders catch what I miss in real time.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'During market hours, ideal environment:',opts:[{t:'Silence. No voice, minimal chat, no borrowed conviction sneaking in through the side door.',s:[1,0]},{t:'Live room open, hearing how other sharp traders are reading the same auction.',s:[0,1]},{t:'Chat available between trades only, never as a substitute for my own read.',s:[1,0]},{t:'Collaborative and vocal. I sharpen when the room is active.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'Most transformative improvement in your development came from:',opts:[{t:'A solo review that exposed a pattern I had been missing in my own execution.',s:[1,0]},{t:'Another trader naming something I felt but could not articulate yet.',s:[0,1]},{t:'Hours of replay and note-taking that changed how I read context for good.',s:[1,0]},{t:'Watching peers trade live and realizing I had been overcomplicating simple things.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'Accountability works best when it is:',opts:[{t:'Internal. My own standards are the real governor when nobody is watching.',s:[1,0]},{t:'Social. Other people seeing the work keeps me cleaner, sharper, and harder to fool.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'Closing bell. First action that genuinely calms your nervous system?',opts:[{t:'Closing the room, opening my journal, alone.',s:[1,0]},{t:'Hopping into a quick debrief call with a peer or two.',s:[0,1]},{t:'Replaying my trades on my own timeline before any conversation about the session.',s:[1,0]},{t:'Sending screenshots into the community chat to compare reads in real time.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'The trade idea you trust most this week is one you:',opts:[{t:'Built privately, tested privately, and brought live with no outside input.',s:[1,0]},{t:'Built privately, then stress-tested with one or two sharp peers before risking capital.',s:[0,1]}]},
+  {section:'trading',cat:'Trading Expression',dim:3,text:'After a complicated session, your debrief is most useful when it is...',opts:[{t:'A long quiet replay where I can hear my own thinking without interruption.',s:[1,0]},{t:'A conversation with another sharp trader who can challenge my framing.',s:[0,1]}]}
+];
+
+const Q=[...GENERAL_Q,...TRADING_Q];
+const DN=[['Systematic','Intuitive'],['Aggressive','Conservative'],['Process','Outcome'],['Independent','Group']];
+const CODE_LETTERS=[['S','I'],['A','C'],['P','O'],['I','G']];
+const FOCUS=['Market Cognition','Risk Deployment','Performance Driver','Growth Orientation'];
+const LAST_RESULT_KEY='trader_dna_last_result_v1';
+const AT={
+  SAPI:{n:'The Algorithm',t:'Precision-engineered, emotionally detached, relentlessly consistent. You build systems that compound while others react.'},
+  SAPG:{n:'The War Room General',t:'Systematic aggression amplified by collective intelligence. You lead with data, execute with conviction, elevate the room.'},
+  SCPI:{n:'The Fortress',t:'Methodical, patient, impenetrable. Your quiet compounding edge grinds through any regime.'},
+  SCPG:{n:'The Analyst Network',t:'Conservative structure meets collaborative refinement. Collective intelligence stress-tests your approach.'},
+  SAOI:{n:'The Quant',t:'Numbers over narrative. Scientific precision in focused isolation where signal meets pure rigor.'},
+  SAOG:{n:'The Floor Veteran',t:'System-driven, results-aware, sharpened by room energy. Structure with competitive fire.'},
+  SCOI:{n:'The Sentinel',t:'Watchful, conservative, results-conscious, fiercely independent. Capital guarded like oxygen.'},
+  SCOG:{n:'The Think Tank',t:'Systematic, outcome-aware, conservative, collaborative. Consensus and collective risk management.'},
+  IAPI:{n:'The Tape Reader',t:'Pure market feel married to disciplined process. You perceive what indicators cannot display.'},
+  IAPG:{n:'The Pack Alpha',t:'Aggressive intuition amplified by social energy. You call the plays and set the tempo.'},
+  ICPI:{n:'The Shadow Trader',t:'Quiet conviction, conservative edge. Patient, perceptive, lethal when tape speaks to you.'},
+  ICPG:{n:'The Mentor',t:'Market intuition shared generously. Conservative enough to survive, connected enough to elevate.'},
+  IAOI:{n:'The Sniper',t:'Few shots, maximum conviction, devastating precision. Disappear between setups.'},
+  IAOG:{n:'The Ringleader',t:'High-energy, intuitive, outcome-driven, socially electric. Room catches fire when you are on.'},
+  ICOI:{n:'The Ghost',t:'Invisible, patient, intuitive, capital-obsessed. Materialize, extract, vanish.'},
+  ICOG:{n:'The Empath',t:'Read room and tape simultaneously. Social meets market intuition in a rare package.'}
+};
+
+let cQ=0;
+let generalSc=blankScore();
+let tradingSc=blankScore();
+let latestStats=null;
+let sectionAcknowledged=false;
+
+function blankScore(){return [[0,0],[0,0],[0,0],[0,0]]}
+function cloneScore(s){return s.map(d=>[d[0],d[1]])}
+function isScoreMatrix(s){return Array.isArray(s)&&s.length===4&&s.every(d=>Array.isArray(d)&&d.length===2&&d.every(v=>Number.isFinite(v)))}
+function mixScore(a,b,aw,bw){return a.map((d,i)=>[d[0]*aw+b[i][0]*bw,d[1]*aw+b[i][1]*bw])}
+function ratiosFrom(score){return score.map(d=>{const t=d[0]+d[1];return t>0?d[0]/t:.5})}
+function lettersFrom(ratios){return ratios.map((v,i)=>v>=.5?CODE_LETTERS[i][0]:CODE_LETTERS[i][1]).join('')}
+function summarizeDifference(base,trade){return base.map((v,i)=>({i,delta:trade[i]-v,abs:Math.abs(trade[i]-v)})).sort((a,b)=>b.abs-a.abs)[0]}
+function labelForSection(section){return section==='general'?'General Baseline':'Trading Expression'}
+function saveLastResult(){
+  try{localStorage.setItem(LAST_RESULT_KEY,JSON.stringify({generalSc:cloneScore(generalSc),tradingSc:cloneScore(tradingSc),savedAt:Date.now()}))}
+  catch(err){}
+}
+function getSavedResult(){
+  try{
+    const raw=localStorage.getItem(LAST_RESULT_KEY);
+    if(!raw)return null;
+    const parsed=JSON.parse(raw);
+    if(!isScoreMatrix(parsed.generalSc)||!isScoreMatrix(parsed.tradingSc))return null;
+    return parsed;
+  }catch(err){return null}
+}
+function updateResumeBtn(){
+  const btn=document.getElementById('resumeBtn');
+  if(!btn)return;
+  const saved=getSavedResult();
+  if(!saved){btn.style.display='none';return;}
+  btn.style.display='inline-flex';
+  const dt=saved.savedAt?new Date(saved.savedAt):null;
+  btn.textContent=dt&&!Number.isNaN(dt.getTime())?`Skip to Previous Results (${dt.toLocaleDateString()})`:'Skip to Previous Results';
+}
+
+function startQuiz(){
+  document.getElementById('heroS').style.display='none';
+  document.getElementById('resS').style.display='none';
+  document.getElementById('quizS').style.display='block';
+  cQ=0;
+  generalSc=blankScore();
+  tradingSc=blankScore();
+  sectionAcknowledged=false;
+  renderQ();
+  window.scrollTo(0,0)
+}
+
+function resumeResults(){
+  const saved=getSavedResult();
+  if(!saved){startQuiz();return;}
+  generalSc=cloneScore(saved.generalSc);
+  tradingSc=cloneScore(saved.tradingSc);
+  cQ=Q.length;
+  document.getElementById('heroS').style.display='none';
+  document.getElementById('quizS').style.display='none';
+  showResults({persist:false,submit:false});
+}
+
+function sectionBreakCard(){
+  return `<div class="qcard"><div class="q-cat">Trading Expression</div><div class="q-text">Baseline captured. Now we see what changes when money, uncertainty, order flow, and pressure hit the nervous system.</div><div class="pp" style="margin-top:4px">Same four dimensions, different battlefield. This is where personality stops being theory and starts paying rent.</div><div class="q-opts" style="margin-top:26px"><div class="q-opt sel" onclick="advanceSection()"><span class="q-opt-k">→</span><span>Continue to trading scenarios</span></div></div></div>`;
+}
+
+function renderGeneral(q){
+  const k=['1','2','3','4'];
+  return `<div class="qcard"><div class="q-cat">${q.cat}</div><div class="q-text">${q.prompt}</div><div class="q-opts">${q.labels.map((label,i)=>`<div class="q-opt" onclick="pick(${i})"><span class="q-opt-k">${k[i]}</span><span>${label}</span></div>`).join('')}</div></div>`;
+}
+
+function renderTrading(q){
+  const k=['A','B','C','D'];
+  return `<div class="qcard"><div class="q-cat">${q.cat}</div><div class="q-text">${q.text}</div><div class="q-opts">${q.opts.map((o,i)=>`<div class="q-opt" onclick="pick(${i})"><span class="q-opt-k">${k[i]}</span><span>${o.t}</span></div>`).join('')}</div></div>`;
+}
+
+function renderQ(){
+  const q=Q[cQ],a=document.getElementById('qA');
+  if(cQ===GENERAL_Q.length&&!sectionAcknowledged){a.innerHTML=sectionBreakCard();updateProgress();return;}
+  a.innerHTML=q.section==='general'?renderGeneral(q):renderTrading(q);
+  updateProgress();
+}
+
+function updateProgress(){
+  const atBreak=cQ===GENERAL_Q.length&&!sectionAcknowledged;
+  const label=cQ<GENERAL_Q.length?'General Baseline':atBreak?'Baseline Complete':'Trading Expression';
+  const shown=atBreak?cQ:Math.min(cQ+1,Q.length);
+  document.getElementById('qC').textContent=`${String(shown).padStart(2,'0')} / ${Q.length}`;
+  document.getElementById('qF').style.width=`${(shown/Q.length)*100}%`;
+  document.querySelector('.qh-label').textContent=label;
+}
+
+function applyGeneralScore(q,idx){
+  const w=q.weights[idx];
+  if(w[0]>0)generalSc[q.dim][0]+=w[0];
+  else if(w[0]<0)generalSc[q.dim][1]+=Math.abs(w[0]);
+  if(w[1]>0)generalSc[q.dim][1]+=w[1];
+  else if(w[1]<0)generalSc[q.dim][0]+=Math.abs(w[1]);
+}
+
+function pick(i){
+  const q=Q[cQ];
+  if(!q)return;
+  if(q.section==='general')applyGeneralScore(q,i);
+  else {tradingSc[q.dim][0]+=q.opts[i].s[0];tradingSc[q.dim][1]+=q.opts[i].s[1];}
+  document.querySelectorAll('.q-opt')[i].classList.add('sel');
+  setTimeout(()=>{cQ++;cQ<Q.length?renderQ():showResults()},280)
+}
+
+function advanceSection(){sectionAcknowledged=true;renderQ();window.scrollTo(0,0)}
+
+async function showResults(opts={}){
+  const {persist=true,submit=true}=opts;
+  document.getElementById('quizS').style.display='none';
+  document.getElementById('resS').style.display='block';
+  window.scrollTo(0,0);
+
+  const generalRatios=ratiosFrom(generalSc);
+  const tradingRatios=ratiosFrom(tradingSc);
+  const blended=mixScore(generalSc,tradingSc,.45,1);
+  const ratios=ratiosFrom(blended);
+  const code=lettersFrom(ratios);
+  const generalCode=lettersFrom(generalRatios);
+  const tradingCode=lettersFrom(tradingRatios);
+  const arch=AT[code]||AT.SAPI;
+  const abc=gABC(ratios,generalRatios,tradingRatios);
+  const acts=gAct(ratios,generalRatios,tradingRatios);
+  const iw=gIW(ratios,generalRatios,tradingRatios);
+  const compare=buildComparePanel(generalRatios,tradingRatios,code,generalCode,tradingCode);
+
+  document.getElementById('resW').innerHTML=`
+    <div class="res-hdr"><div class="res-code">Integrated Archetype ${code}</div><div class="res-name">${arch.n}</div><div class="res-tag">${arch.t}</div></div>
+    ${buildRadarCard(ratios)}
+    ${compare}
+    <div class="trait-sec"><div class="trait-lbl">Blended Execution Tendencies</div><div class="trait-grid">${buildTraitRows(ratios,generalRatios,tradingRatios)}</div></div>
+    <div class="panel"><div class="panel-hdr"><span class="p-tag tg">01</span><span class="panel-ttl">Integrated Trading Profile</span></div><div class="panel-body"><div class="pp">${gProf(ratios,generalRatios,tradingRatios)}</div></div></div>
+    <div class="panel"><div class="panel-hdr"><span class="p-tag tc">02</span><span class="panel-ttl">A / B / C Game Matrix</span></div><div class="panel-body"><div class="pp" style="margin-bottom:20px"><strong>General psyche</strong> reveals your baseline wiring. <strong>Trading expression</strong> reveals what happens once money, uncertainty, and order flow hit your nervous system. The gap between them is where most leaks hide.</div><div class="abc-g"><div class="abc-col"><div class="abc-hd ah">▲ A-Game</div><ul class="abc-ul">${abc.a.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="abc-col"><div class="abc-hd bh">■ B-Game</div><ul class="abc-ul">${abc.b.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="abc-col"><div class="abc-hd ch">▼ C-Game</div><ul class="abc-ul">${abc.c.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div></div>
+    <div class="panel"><div class="panel-hdr"><span class="p-tag tp">03</span><span class="panel-ttl">Inchworm Growth Map</span></div><div class="panel-body"><div class="pp" style="margin-bottom:16px">The front foot is where your natural baseline and your live execution already agree. The back foot is where your trading behavior distorts your baseline under pressure.</div><div class="iw-box"><div style="font-family:var(--fm);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted)">Performance Distribution</div><div class="iw-chart" id="iwC"></div><div class="iw-axis"><span style="color:var(--purple)">C-Game ← Raise Floor</span><span style="color:var(--gold)">B-Game</span><span style="color:var(--cyan)">Expand → A-Game</span></div></div><div class="pp"><strong>A-Game Expansion:</strong><br>${iw.f}<br><br><strong>C-Game Elimination:</strong><br>${iw.b}<br><br><strong>Weekly Protocol:</strong><br>${iw.a}</div></div></div>
+    <div class="panel"><div class="panel-hdr"><span class="p-tag ta">04</span><span class="panel-ttl">Actionable Playbook</span></div><div class="panel-body"><div class="act-g">${acts.map((a,i)=>`<div class="act-card"><div class="act-num">${String(i+1).padStart(2,'0')}</div><div class="act-ttl">${a.title}</div><div class="act-desc">${a.desc}</div></div>`).join('')}</div></div></div>
+    <div class="panel"><div class="panel-hdr"><span class="p-tag tb">05</span><span class="panel-ttl">Mental Hand History</span></div><div class="panel-body"><div class="pp">${gFW(ratios,generalRatios,tradingRatios)}</div></div></div>
+    ${buildStatsShell()}
+    <div class="explorer"><div class="panel-hdr"><span class="p-tag tg">07</span><span class="panel-ttl">All 16 Archetypes</span></div><div class="exp-intro">Your integrated code blends who you are by default with who you become under risk. Explore the full map below.</div><div class="exp-dims" id="expD"><div class="exp-dim-btn active" onclick="fA('all',this)">All</div><div class="exp-dim-btn" onclick="fA('S_',this)">Systematic</div><div class="exp-dim-btn" onclick="fA('I_',this)">Intuitive</div><div class="exp-dim-btn" onclick="fA('_A',this)">Aggressive</div><div class="exp-dim-btn" onclick="fA('_C',this)">Conservative</div><div class="exp-dim-btn" onclick="fA('__P',this)">Process</div><div class="exp-dim-btn" onclick="fA('__O',this)">Outcome</div></div><div class="exp-grid" id="expG">${Object.keys(AT).map(c=>`<div class="exp-card${c===code?' current':''}" data-code="${c}" onclick="openM('${c}')"><div class="exp-card-code">${c}</div><div class="exp-card-name">${AT[c].n}</div><div class="exp-card-tag">${AT[c].t}</div></div>`).join('')}</div></div>
+    <div class="res-ft"><div class="res-ft-badge">Blood, Sweat & Scalps</div><p>Self-awareness is nice. Transfer under pressure is the real edge. Build both.</p><button class="retake-btn" onclick="retake()">Retake Assessment</button></div>`;
+
+  if(persist)saveLastResult();
+  setTimeout(()=>{drawRadar(ratios);drawIW(ratios,generalRatios,tradingRatios);},220);
+  if(submit)await submitStats(code);
+  await loadStats();
+  updateResumeBtn();
+}
+
+function describeTilt(v,left,right){const d=Math.abs(v-.5),lead=v>=.5?left:right;if(d>.28)return `Strong ${lead} tilt`;if(d>.14)return `Moderate ${lead} tilt`;if(d>.06)return `Slight ${lead} tilt`;return `Balanced between ${left} and ${right}`}
+function driftText(g,t,left,right){
+  const d=t-g;
+  if(Math.abs(d)<.08)return `Your trading behavior stays close to your baseline on ${left}/${right}. Pressure is not warping this trait much.`;
+  if(d>0)return `Under risk you lean more ${left.toLowerCase()} than you do in normal life. Trading amplifies this side of your personality.`;
+  return `Under risk you lean more ${right.toLowerCase()} than you do in normal life. Trading pressure pulls you away from your normal baseline here.`;
+}
+function traitNote(i,v,g,t){
+  const generic=[
+    'Structure versus intuition determines whether you trust mapped logic first or live pattern recognition first.',
+    'Aggression versus conservation determines whether you deploy risk to press edge or to protect longevity.',
+    'Process versus outcome determines whether standards or scoreboard drive your identity under pressure.',
+    'Solo versus social determines whether clarity sharpens in solitude or through shared accountability.'
+  ];
+  return `${generic[i]} ${driftText(g,t,DN[i][0],DN[i][1])}`;
+}
+function buildTraitRows(ratios,generalRatios,tradingRatios){
+  const defs=[
+    {focus:'Market Cognition',left:'Systematic',right:'Intuitive',color:'#a00000'},
+    {focus:'Risk Deployment',left:'Aggressive',right:'Conservative',color:'#ff6600'},
+    {focus:'Performance Driver',left:'Process',right:'Outcome',color:'#00E5A0'},
+    {focus:'Growth Orientation',left:'Solo',right:'Social',color:'#C850C0'}
+  ];
+  return defs.map((d,i)=>{const v=ratios[i],g=generalRatios[i],t=tradingRatios[i],lead=v>=.5?d.left:d.right,pos=Math.max(6,Math.min(94,v*100)),gPos=Math.max(6,Math.min(94,g*100)),tPos=Math.max(6,Math.min(94,t*100)),lean=describeTilt(v,d.left,d.right),note=traitNote(i,v,g,t),shadow=`0 0 0 4px ${d.color}22,0 0 18px ${d.color}33`;return `<div class="trait-row"><div class="trait-meta"><div><div class="trait-focus">${d.focus}</div><div class="trait-lean">${lean}</div></div><div class="trait-side" style="color:${d.color}">${lead}</div></div><div class="trait-scale"><span class="trait-side-label">${d.left}</span><span class="trait-side-label">${d.right}</span></div><div class="trait-track"><div class="trait-pointer" style="left:${pos}%;border-color:${d.color};box-shadow:${shadow}"></div><div style="position:absolute;left:${gPos}%;top:50%;width:10px;height:10px;border:2px solid rgba(255,255,255,.75);background:var(--bg);transform:translate(-50%,-50%) rotate(45deg)"></div><div style="position:absolute;left:${tPos}%;top:50%;width:12px;height:12px;border-radius:50%;background:${d.color};opacity:.4;transform:translate(-50%,-50%)"></div></div><div class="trait-note">${note}</div></div>`}).join('')
+}
+
+function radarFocus(ratios){
+  return FOCUS.map((focus,i)=>{const v=ratios[i];const lean=v>=.5?DN[i][0]:DN[i][1];const word=Math.abs(v-.5)>0.22?'strong':Math.abs(v-.5)>0.1?'moderate':'balanced';return `<div class="radar-pill"><div class="radar-pill-lbl">${focus}</div><div class="radar-pill-val">${word} ${lean.toLowerCase()} lean</div></div>`}).join('')
+}
+function buildRadarCard(ratios){
+  return `<div class="radar-shell"><div class="radar-card"><div class="radar-kicker">Trait Constellation</div><div class="radar-copy">Integrated view of your baseline personality and your live trading expression. Diamond marker = general psyche. Outer glow = trading behavior. Gold node = final blended read.</div><div class="radar-wrap"><div class="radar-glow"></div><canvas id="radarCanvas" class="radar-canvas"></canvas></div><div class="radar-legend">${radarFocus(ratios)}</div></div></div>`
+}
+function drawRadar(ratios){
+  const canvas=document.getElementById('radarCanvas');if(!canvas)return;
+  const rect=canvas.getBoundingClientRect();
+  const w=Math.max(320,Math.round(rect.width||520)),h=Math.max(280,Math.round(rect.height||360));
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2+4,r=Math.min(w,h)*0.28;
+  const axes=[
+    {label:'Systematic',value:ratios[0],color:'#a00000'},{label:'Aggressive',value:ratios[1],color:'#ff8a00'},{label:'Process',value:ratios[2],color:'#00E5A0'},{label:'Solo',value:ratios[3],color:'#C850C0'},
+    {label:'Social',value:1-ratios[3],color:'#d86ee1'},{label:'Outcome',value:1-ratios[2],color:'#66f0c3'},{label:'Conservative',value:1-ratios[1],color:'#ffb066'},{label:'Intuitive',value:1-ratios[0],color:'#ffd86a'}
+  ];
+  const pts=axes.map((a,i)=>{const ang=(-Math.PI/2)+(Math.PI*2/axes.length)*i;return{x:cx+Math.cos(ang)*r*a.value,y:cy+Math.sin(ang)*r*a.value,ang}});
+  for(let level=1;level<=5;level++){const rr=r*(level/5);ctx.beginPath();axes.forEach((_,i)=>{const ang=(-Math.PI/2)+(Math.PI*2/axes.length)*i;const x=cx+Math.cos(ang)*rr,y=cy+Math.sin(ang)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.strokeStyle=level===5?'rgba(255,255,255,.16)':'rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.stroke();}
+  axes.forEach((a,i)=>{const ang=(-Math.PI/2)+(Math.PI*2/axes.length)*i;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.stroke();});
+  const glow=ctx.createRadialGradient(cx,cy,8,cx,cy,r*1.1);glow.addColorStop(0,'rgba(255,255,255,.06)');glow.addColorStop(.35,'rgba(160,0,0,.11)');glow.addColorStop(.68,'rgba(200,80,192,.10)');glow.addColorStop(1,'rgba(0,229,160,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,r*1.08,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>{i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.closePath();const fill=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);fill.addColorStop(0,'rgba(160,0,0,.24)');fill.addColorStop(.5,'rgba(200,80,192,.22)');fill.addColorStop(1,'rgba(0,229,160,.18)');ctx.fillStyle=fill;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.2;ctx.shadowColor='rgba(160,0,0,.28)';ctx.shadowBlur=22;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,Math.PI*2);ctx.fillStyle=axes[i].color;ctx.fill();ctx.strokeStyle='rgba(9,9,11,.95)';ctx.lineWidth=2;ctx.stroke();});
+  ctx.font='11px JetBrains Mono, monospace';pts.forEach((p,i)=>{const labelR=r+26;const lx=cx+Math.cos(p.ang)*labelR,ly=cy+Math.sin(p.ang)*labelR;ctx.fillStyle=axes[i].color;ctx.textAlign=Math.cos(p.ang)>0.18?'left':Math.cos(p.ang)<-0.18?'right':'center';ctx.textBaseline=Math.sin(p.ang)>0.35?'top':Math.sin(p.ang)<-0.35?'bottom':'middle';ctx.fillText(axes[i].label,lx,ly)});
+}
+
+function buildComparePanel(generalRatios,tradingRatios,code,generalCode,tradingCode){
+  const top=summarizeDifference(generalRatios,tradingRatios);
+  const shift=Math.abs(top.delta)<.08?`little drift`:(top.delta>0?`${DN[top.i][0]} expands under pressure`:`${DN[top.i][1]} expands under pressure`);
+  return `<div class="panel"><div class="panel-hdr"><span class="p-tag tg">00</span><span class="panel-ttl">General Baseline vs Trading Expression</span></div><div class="panel-body"><div class="act-g"><div class="act-card"><div class="act-num">G</div><div class="act-ttl">General Baseline · ${generalCode}</div><div class="act-desc">Who you appear to be in normal decision environments, before money, urgency, and execution pressure distort the signal.</div></div><div class="act-card"><div class="act-num">T</div><div class="act-ttl">Trading Expression · ${tradingCode}</div><div class="act-desc">How the same core wiring behaves once risk, pace, slippage, FOMO, and order flow hit the nervous system.</div></div><div class="act-card"><div class="act-num">Δ</div><div class="act-ttl">Biggest Tension · ${FOCUS[top.i]}</div><div class="act-desc">The largest gap between your baseline and your trading self is <strong>${shift}</strong>. This is where your playbook should focus first.</div></div><div class="act-card"><div class="act-num">Σ</div><div class="act-ttl">Integrated Read · ${code}</div><div class="act-desc">Final archetype blends baseline identity with live execution reality. Nice self-image alone does not get the seat. Pressure behavior does.</div></div></div></div></div>`
+}
+
+function buildStatsShell(){
+  return `<div class="stats-shell"><div class="panel-hdr"><span class="p-tag tg">06</span><span class="panel-ttl">Anonymous Community Stats</span></div><div class="stats-intro">Tiny public scoreboard for the community. Every completed assessment increments the matching archetype anonymously, so you can see what the room skews toward over time.</div><div class="stats-grid"><div class="stats-side"><div class="stats-num" id="statsTotal">--</div><div class="stats-sub">Completed Assessments</div><div class="stats-note" id="statsNote">Loading anonymous totals...</div></div><div class="stats-main"><div class="stats-list" id="statsList"><div class="stats-empty">No completed assessments logged yet.</div></div><div class="stats-foot"><span id="statsUpdated">Waiting for first sync...</span><button class="stats-refresh" onclick="loadStats()">Refresh Stats</button></div></div></div></div>`
+}
+function statsEntries(stats){return Object.entries(stats.archetypes).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function renderStats(stats){
+  latestStats=stats;
+  const totalEl=document.getElementById('statsTotal'),noteEl=document.getElementById('statsNote'),listEl=document.getElementById('statsList'),updatedEl=document.getElementById('statsUpdated');
+  if(!totalEl||!noteEl||!listEl||!updatedEl)return;
+  totalEl.textContent=String(stats.total||0);
+  noteEl.textContent=stats.total?`Anonymous profile distribution across ${stats.total} completed assessment${stats.total===1?'':'s'}.`:'Be the first datapoint. Results are stored only as aggregate archetype counts.';
+  updatedEl.textContent=stats.updatedAt?`Updated ${new Date(stats.updatedAt*1000).toLocaleString()}`:'No submissions yet';
+  const rows=statsEntries(stats).filter(([,count])=>count>0);
+  if(!rows.length){listEl.innerHTML='<div class="stats-empty">No archetypes logged yet. First finisher gets to set the tone.</div>';return;}
+  const max=Math.max(...rows.map(([,count])=>count),1);
+  listEl.innerHTML=rows.map(([code,count])=>{const pct=Math.max(6,Math.round((count/max)*100));return `<div class="stats-row"><div class="stats-row-code">${code}</div><div class="stats-row-track"><div class="stats-row-fill" style="width:${pct}%"></div></div><div class="stats-row-val">${count} logged</div></div>`}).join('');
+}
+async function loadStats(){
+  try{const res=await fetch('/trader-dna/api/stats',{cache:'no-store'});if(!res.ok)throw new Error('stats_load_failed');renderStats(await res.json())}
+  catch(err){const noteEl=document.getElementById('statsNote');if(noteEl)noteEl.textContent='Stats temporarily unavailable. Try refreshing in a moment.';}
+}
+async function submitStats(code){
+  try{const res=await fetch('/trader-dna/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});if(!res.ok)throw new Error('stats_submit_failed');renderStats(await res.json())}
+  catch(err){console.warn('Could not persist Trader DNA stats',err)}
+}
+
+function drawIW(ratios,generalRatios,tradingRatios){
+  const ch=document.getElementById('iwC');if(!ch)return;
+  const tension=generalRatios.reduce((acc,v,i)=>acc+Math.abs(tradingRatios[i]-v),0)/4;
+  const process=ratios[2],aggr=ratios[1];
+  const bc=40,mean=20+(aggr-.5)*7,sigma=4.5+((1-process)+tension)*3.2,bars=[];
+  for(let i=0;i<bc;i++){const x=(i-mean)/sigma;bars.push(Math.max(3,Math.exp(-.5*x*x)*92))}
+  ch.innerHTML=bars.map((h,i)=>{const r=i/bc;let c;if(r<.3)c=`rgba(200,80,192,${.25+r*2})`;else if(r<.7)c=`rgba(160,0,0,${.25+(r-.3)*1.8})`;else c=`rgba(0,229,160,${.25+(r-.7)*2.5})`;return`<div class="iw-bar" style="height:0;background:${c}" data-h="${h}"></div>`}).join('');
+  setTimeout(()=>{ch.querySelectorAll('.iw-bar').forEach((b,i)=>{setTimeout(()=>{b.style.height=b.dataset.h+'px'},i*18)})},80);
+}
+
+function fA(f,btn){document.querySelectorAll('.exp-dim-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.exp-card').forEach(c=>{const cd=c.dataset.code;let s=true;if(f==='S_')s=cd[0]==='S';else if(f==='I_')s=cd[0]==='I';else if(f==='_A')s=cd[1]==='A';else if(f==='_C')s=cd[1]==='C';else if(f==='__P')s=cd[2]==='P';else if(f==='__O')s=cd[2]==='O';c.style.display=s?'':'none'})}
+function openM(code){const a=AT[code];if(!a)return;document.getElementById('mC').textContent=code;document.getElementById('mN').textContent=a.n;document.getElementById('mT').textContent=a.t;document.getElementById('mB').innerHTML=gMC(code);document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function gMC(c){
+  const L=[c[0],c[1],c[2],c[3]],str=[],vul=[],edge=[];
+  if(L[0]==='S'){str.push('Mapped levels and repeatable triggers','Low noise tolerance in decision-making','Can build structure that survives multiple regimes');vul.push('Can keep honoring the checklist after live context has already shifted','May rationalize rigidity as discipline');edge.push('Review one trade per week where structure said yes but live flow said no. That conflict usually contains the lesson.')} else {str.push('Fast live pattern recognition','Feels absorption, exhaustion, and trapped inventory early','Adapts well when the market changes shape');vul.push('Can start seeing meaning in every burst of prints when tired or frustrated','Harder to codify and transfer under scrutiny');edge.push('Name the best reads in plain language: pace, refill, failed push, reclaim, sweep. If you can name it, you can refine it.')} 
+  if(L[1]==='A'){str.push('Willingness to press when the read is elite');vul.push('Post-loss or post-miss size inflation','Conviction can outrun liquidity quality');edge.push('Aggression is earned by clarity, not by urgency.')} else {str.push('Capital-first architecture','Built to survive ugly conditions');vul.push('Under-sizing can hide inside professionalism','Can wait for certainty the market never offers');edge.push('Track qualified setups not taken. Missed EV deserves review too.')} 
+  if(L[2]==='P'){str.push('Identity tied to execution quality','Repeatability matters more than theatrics');vul.push('Can hide behind good process language instead of confronting stale edge');edge.push('Review location, context, and confirmation quality as ruthlessly as execution quality.')} else {str.push('Competitive fire','Results create urgency and focus');vul.push('Can force action to protect identity or chase targets');edge.push('Use the scoreboard as a lagging metric, not a steering wheel.')} 
+  if(L[3]==='I'){str.push('Independent analysis','Low exposure to groupthink');vul.push('Blind spots can linger too long without outside challenge');edge.push('One structured weekly debrief is enough. You do not need noise, but you do need friction.')} else {str.push('Accelerated learning through exchange','Built-in accountability and idea compression');vul.push('Borrowed conviction from the room','Social tempo can replace your own read');edge.push('Form the thesis alone first. Use the room to sharpen, not to supply, conviction.')} 
+  return `<div class="m-sec"><div class="m-sec-t ms-g">Core Strengths</div><p>${str.map(s=>`<strong>›</strong> ${s}`).join('<br>')}</p></div><div class="m-sec"><div class="m-sec-t ms-v">Vulnerabilities</div><p>${vul.map(v=>`<strong>›</strong> ${v}`).join('<br>')}</p></div><div class="m-sec"><div class="m-sec-t ms-e">Edge Development</div><p>${edge.join('<br><br>')}</p></div>`
+}
+
+function gProf(ratios,generalRatios,tradingRatios){
+  const lines=[];
+  for(let i=0;i<4;i++){
+    const left=DN[i][0],right=DN[i][1],base=generalRatios[i]>=.5?left:right,trade=tradingRatios[i]>=.5?left:right,blend=ratios[i]>=.5?left:right;
+    lines.push(`<strong>${FOCUS[i]}:</strong> baseline says <strong>${base}</strong>, trading says <strong>${trade}</strong>, integrated read lands on <strong>${blend}</strong>. ${driftText(generalRatios[i],tradingRatios[i],left,right)}`)
+  }
+  const tension=summarizeDifference(generalRatios,tradingRatios);
+  lines.push(`<strong>Most important tension:</strong> ${FOCUS[tension.i]}. That gap is likely where your self-image and your live behavior disagree most under pressure.`);
+  return lines.join('<br><br>')
+}
+
+function gABC(ratios,generalRatios,tradingRatios){
+  const d={a:[],b:[],c:[]};
+  d.a.push('Baseline standards and live execution are aligned. You are not becoming a different person when money hits the table.');
+  d.b.push('Good intent is visible, but one or two dimensions drift once urgency, pace, or PnL starts talking louder.');
+  d.c.push('Self-image says one thing, pressure behavior says another. The account pays for that gap.');
+  if(tradingRatios[0]<generalRatios[0]-.1)d.c.push('Abandons structure faster in live conditions than normal-life discipline would suggest.');
+  else if(tradingRatios[0]>generalRatios[0]+.1)d.a.push('Adds structure under pressure instead of freelancing into chaos.');
+  if(tradingRatios[1]>generalRatios[1]+.1)d.c.push('Risk expands under pressure faster than baseline temperament would justify.');
+  else if(tradingRatios[1]<generalRatios[1]-.1)d.b.push('Protects capital well, but may overcorrect into caution once real risk appears.');
+  if(tradingRatios[2]<generalRatios[2]-.1)d.c.push('Scoreboard starts steering behavior even if baseline identity claims to be process-first.');
+  else if(tradingRatios[2]>generalRatios[2]+.1)d.a.push('Keeps standards steady even when outcomes get noisy.');
+  if(tradingRatios[3]>generalRatios[3]+.1)d.b.push('Needs more room energy and accountability in trading than in normal life.');
+  else if(tradingRatios[3]<generalRatios[3]-.1)d.b.push('Gets more solitary under pressure, which can help clarity or hide blind spots.');
+  return d;
+}
+
+function gIW(ratios,generalRatios,tradingRatios){
+  const t=summarizeDifference(generalRatios,tradingRatios);
+  const dim=FOCUS[t.i],left=DN[t.i][0],right=DN[t.i][1];
+  const drift=t.delta>0?left:right;
+  const f=`Your front foot is wherever baseline identity and trading expression already agree. Protect that agreement and build reps there first.`;
+  const b=`Back foot work belongs in <strong>${dim}</strong>. Under pressure, you drift toward <strong>${drift}</strong> harder than your baseline suggests. That distortion is where your C-Game is borrowing energy.`;
+  const a=`Weekly protocol: one review block on baseline truth, one on trading distortion, one on transfer. Ask three questions: Who am I normally here? Who do I become in live risk? What rule or drill closes that gap?`;
+  return {f,b,a};
+}
+
+function gAct(ratios,generalRatios,tradingRatios){
+  const t=summarizeDifference(generalRatios,tradingRatios);
+  const acts=[];
+  acts.push({title:'Baseline vs Pressure Journal',desc:'For each session, note the dimension where your trading self drifted most from your normal baseline. The gap matters more than the label.'});
+  acts.push({title:'Order Flow Replay',desc:'Replay one trade daily and tag whether live flow confirmed or contradicted your initial idea. This is where identity meets evidence.'});
+  if(t.i===0)acts.push({title:'Structure Transfer Drill',desc:'If baseline and trading disagree on Market Cognition, write the exact sentence that turns intuition into a rule, or a rule into a live exception.'});
+  if(t.i===1)acts.push({title:'Risk Deployment Audit',desc:'Compare normal-life boldness with live-trading size decisions. If aggression expands under pressure, add rails. If it collapses, define must-take setups.'});
+  if(t.i===2)acts.push({title:'Process vs Scoreboard Split',desc:'Score every trade twice: once for decision quality, once for outcome. Never let the second grade rewrite the first.'});
+  if(t.i===3)acts.push({title:'Conviction Ownership',desc:'Write your thesis before chat, room, or Twitter influence. Collaboration can sharpen a read, not manufacture one.'});
+  acts.push({title:'A/B/C Mapping',desc:'Update one example each week of your A-Game, B-Game, and C-Game with the specific baseline-vs-pressure shift that created it.'});
+  acts.push({title:'Mental Hand History',desc:'Mental Hand History is a structured post-trade debrief. Run Tendler\'s five steps on the most expensive mismatch between who you believe you are and who you become under live risk.'});
+  while(acts.length<6)acts.push({title:'Weekly Debrief',desc:'Use one honest review block per week to test whether your self-image matches the tape, the journal, and the scoreboard.'});
+  return acts.slice(0,6);
+}
+
+function gFW(ratios,generalRatios,tradingRatios){
+  const t=summarizeDifference(generalRatios,tradingRatios);
+  const left=DN[t.i][0],right=DN[t.i][1];
+  const drift=t.delta>0?left:right;
+  return `Most likely live leak: <strong>${FOCUS[t.i]}</strong> distorts toward <strong>${drift}</strong> once real risk appears.<br><br><strong>Mental Hand History (quick summary):</strong> a structured post-trade debrief that turns an emotional moment into a repeatable correction plan.<br><br><strong>Step 1 — Describe:</strong> What happened in the 60 seconds before the leak? Include context, self-talk, body state, and outside influence.<br><br><strong>Step 2 — Why it makes sense:</strong> Your baseline wiring is not broken. Pressure simply pulls one trait harder than normal. The leak is usually an overextension of a real strength.<br><br><strong>Step 3 — Flawed logic:</strong> "Because I feel this strongly right now, it must be right." Internal intensity is not confirmation.<br><br><strong>Step 4 — Correction:</strong> "My job is to notice the shift, name it, and return to the rule or read that deserves capital."<br><br><strong>Step 5 — Validate:</strong> Track this exact distortion for ten sessions. Mastery starts when you catch the shift earlier, not when you pretend it no longer exists.`
+}
+
+function retake(){document.getElementById('resS').style.display='none';document.getElementById('quizS').style.display='none';document.getElementById('heroS').style.display='flex';updateResumeBtn();window.scrollTo(0,0)}
+
+updateResumeBtn();
+</script>
+<script>
+(() => {
+  const SUITE_ANALYTICS_VISIT_URL = '/journal/api/visit';
+  const pathName = (window.location.pathname || '/').replace(/^\/|\/$/g, '') || 'home';
+
+  function trackSuiteVisit() {
+    const payload = {
+      path: pathName,
+      page: window.location.pathname || `/${pathName}/`,
+      referrer: document.referrer || '',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      language: navigator.language || '',
+      screen: window.screen?.width && window.screen?.height ? `${window.screen.width}x${window.screen.height}` : '',
+    };
+
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        navigator.sendBeacon(SUITE_ANALYTICS_VISIT_URL, blob);
+        return;
+      }
+    } catch {}
+
+    fetch(SUITE_ANALYTICS_VISIT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', trackSuiteVisit, { once: true });
+  } else {
+    trackSuiteVisit();
+  }
+})();
+</script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Trader DNA | Blood, Sweat & Scalps":"交易者DNA |血液、汗水和头皮","Exclusively for the Blood, Sweat & Scalps Community":"专为血液、汗水和头皮社区设计","NQ Futures Assessment":"NQ期货评估","Trader":"商","Map your":"映射您的","general psyche and trading psychology":"一般心理和交易心理","across four dimensions. First we read the baseline human, then we test what changes once real risk and order flow enter the picture.":"跨越四个维度。首先我们阅读基线人类，然后我们测试一旦真正的风险和订单流进入图片会发生什么变化。","Privacy note:":"隐私说明：","results are stored on the server only as anonymous aggregate profile counts for the community stats section. No usernames, no personal identifiers, and no answer-by-answer history are saved.":"结果仅作为社区统计部分的匿名聚合配置文件计数存储在服务器上。不会保存用户名、个人标识符和逐个回答的历史记录。","Begin Assessment":"开始评估","Skip to Previous Results":"跳到以前的结果","Archetypes":"原型","Prompts":"提示","Sections":"部分","Dimensions":"方面","General Baseline":"一般基线"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

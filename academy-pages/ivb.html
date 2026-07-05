@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/ivb/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVB Backtest Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=25" />
+<style>
+    /* ── Premium polish — dark-luxe + lift (appended last) ── */
+    .tab-panel, .panel, .card, .pillar, .stat, .module-card, .grid > article {
+      transition: transform .18s, border-color .18s, box-shadow .18s;
+    }
+    .panel:hover, .pillar:hover, .stat:hover, .module-card:hover, .grid > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .card:hover { box-shadow: 0 10px 26px -16px rgba(0,0,0,.65); }
+</style>
+</head>
+<body>
+  <div id="suiteFeedbackOverlay" class="suite-feedback-overlay hidden" role="dialog" aria-modal="true" aria-label="Feedback">
+    <div class="suite-feedback-card">
+      <div class="suite-feedback-head">
+        <div>
+          <div class="suite-feedback-kicker">Trading Suite / Feedback</div>
+          <div class="suite-feedback-title">IVB feedback</div>
+        </div>
+        <button id="suiteFeedbackClose" class="suite-nav-btn" type="button">Close</button>
+      </div>
+      <form id="suiteFeedbackForm" class="suite-feedback-form" autocomplete="off">
+        <select id="suiteFeedbackKind" class="suite-feedback-input">
+          <option value="feedback">Feedback</option>
+          <option value="bug">Bug</option>
+          <option value="idea">Idea</option>
+        </select>
+        <input id="suiteFeedbackContact" class="suite-feedback-input" type="text" maxlength="120" placeholder="email / Discord / X (optional)" />
+        <input id="suiteFeedbackWebsite" class="suite-feedback-input suite-feedback-honeypot" type="text" tabindex="-1" autocomplete="off" />
+        <textarea id="suiteFeedbackMessage" class="suite-feedback-input suite-feedback-textarea" rows="5" maxlength="2000" placeholder="What should change, what broke, or what would make this more useful?"></textarea>
+        <div class="suite-feedback-actions">
+          <button class="suite-nav-btn suite-nav-btn-primary" type="submit">Send</button>
+          <div id="suiteFeedbackStatus" class="suite-feedback-status">No feedback sent yet.</div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="scanline" aria-hidden="true"></div>
+  <main class="container">
+    <header class="hero panel pixel-shell">
+      <div>
+        <p class="kicker">RETRO EXECUTION TERMINAL</p>
+        <h1>IVB Backtest Dashboard</h1>
+        <p class="sub">NY 09:30 ET initial value breakout — break/retrace backtest with configurable risk model.</p>
+        <p class="sub paper-ref">Defaults follow Matteo Conti, <a href="assets/ivb-model-institutional-validation-report.pdf" target="_blank" rel="noopener"><em>IVB Model — Institutional Validation Report</em></a> (IVB-VAL-2026-Q2, v1.0, Apr 2026, @matfinog).</p>
+      </div>
+      <div class="status-pills">
+        <span class="pill live">SESSION READY</span>
+        <span class="pill">1m OHLC · NY only</span>
+      </div>
+    </header>
+
+    <section class="panel pixel-shell controls">
+      <h2>Data Loader (Local + Google Drive)</h2>
+
+      <div class="row wrap">
+        <input id="csvFile" type="file" accept=".csv,text/csv" multiple />
+        <button id="clearBtn" class="secondary">Clear Data</button>
+      </div>
+
+      <div class="grid data-loader-grid" style="margin-top:10px;">
+        <label>Year
+          <select id="cloudYearSelect">
+            <option value="">All years</option>
+          </select>
+          <div class="row wrap quick-year-buttons" style="margin-top:6px;gap:4px;">
+            <button type="button" id="cloudLast1yBtn" class="secondary chip-btn">Last 1y</button>
+            <button type="button" id="cloudLast3yBtn" class="secondary chip-btn">Last 3y</button>
+            <button type="button" id="cloudLast5yBtn" class="secondary chip-btn">Last 5y</button>
+          </div>
+        </label>
+
+        <label>Months
+          <select id="cloudMonthSelect" multiple size="4">
+            <option value="1">Jan</option>
+            <option value="2">Feb</option>
+            <option value="3">Mar</option>
+            <option value="4">Apr</option>
+            <option value="5">May</option>
+            <option value="6">Jun</option>
+            <option value="7">Jul</option>
+            <option value="8">Aug</option>
+            <option value="9">Sep</option>
+            <option value="10">Oct</option>
+            <option value="11">Nov</option>
+            <option value="12">Dec</option>
+          </select>
+        </label>
+
+        <label>Cloud Files
+          <select id="cloudFileSelect" multiple size="6">
+            <option value="">(refresh files first)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row wrap loader-actions" style="margin-top:10px;">
+        <button id="cloudRefreshBtn" class="secondary">Refresh</button>
+        <button id="cloudPreloadAllBtn" class="secondary">Preload All (cache)</button>
+        <button id="cloudSelectTimeframeBtn" class="secondary">Select Year/Months</button>
+        <button id="cloudSelectAllBtn" class="secondary">All</button>
+        <button id="cloudClearSelectionBtn" class="secondary">Clear</button>
+        <button id="cloudLoadBtn">Load Selected</button>
+      </div>
+
+      <div id="dataInfo" class="muted">No data loaded</div>
+      <div id="cloudInfo" class="muted">Google Drive loader idle. Click refresh.</div>
+    </section>
+
+    <section class="panel pixel-shell controls strategy-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Strategy Settings</h2>
+          <p class="muted compact">NY 09:30 ET only. Entry: 50% retrace of anchor or breakout-immediate. Configure IVB duration, anchor mode, and TP/SL risk.</p>
+        </div>
+      </div>
+
+      <div class="strategy-stack">
+        <div class="strategy-groups">
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3>IVB + Retrace Definition</h3>
+              <p>How the setup itself is identified.</p>
+            </div>
+            <div class="config-grid two-col">
+              <label>IVB Duration <span class="opt-meta" id="opt_orbMinutes"></span>
+                <select id="orbMinutes">
+                  <option value="5">5 min</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="20">20 min</option>
+                  <option value="30" selected>30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">1 hr</option>
+                </select>
+              </label>
+
+              <label>Entry Mode <span class="opt-meta" id="opt_entryMode"></span>
+                <select id="entryMode">
+                  <option value="breakout-close" selected>buy/sell breakout immediately</option>
+                  <option value="retrace-zone">wait for 50% retrace of IVB</option>
+                </select>
+              </label>
+
+              <label>Direction <span class="opt-meta" id="opt_directionFilter"></span>
+                <select id="directionFilter">
+                  <option value="both">long + short</option>
+                  <option value="long" selected>long only</option>
+                  <option value="short">short only</option>
+                </select>
+              </label>
+
+              <label>Exit Policy <span class="opt-meta" id="opt_exitPolicy"></span>
+                <select id="exitPolicy">
+                  <option value="cutoff" selected>flatten at cutoff time (below)</option>
+                  <option value="close-1700">let it run until 17:00 ET (futures close)</option>
+                  <option value="next-open">hold until TP/SL (flat at next 09:30 open)</option>
+                </select>
+              </label>
+
+              <label>Session Cutoff (NY) <span class="opt-meta" id="opt_sessionCutoff"></span>
+                <input id="sessionCutoff" type="time" value="15:00" />
+              </label>
+
+              <div class="muted" style="grid-column:1/-1;font-size:0.82em;padding:4px 0 2px;">50% retrace = midpoint of the IVB <code>(IVB high + IVB low) / 2</code>. Cutoff: open trades force-exit at the bar before the exit-policy time at that bar's close. "Hold until TP/SL" keeps the position overnight and force-flattens at the next session open if neither level is hit.</div>
+            </div>
+          </section>
+
+          <section class="config-card risk-card">
+            <div class="config-card-head">
+              <h3>Risk Model</h3>
+              <p>Choose fixed points or opening-range multiples separately for TP and SL.</p>
+            </div>
+
+            <div class="risk-layout">
+              <div class="risk-side">
+                <div class="risk-side-head">Take Profit</div>
+                <div class="config-grid single-col">
+                  <label>TP Mode <span class="opt-meta" id="opt_tpMode"></span>
+                    <select id="tpMode">
+                      <option value="fixed-points">fixed points</option>
+                      <option value="or-multiple">opening range multiple</option>
+                      <option value="one-r" selected>1R from entry (= entry − SL)</option>
+                    </select>
+                  </label>
+
+                  <label>TP OR Multiple <span class="opt-meta" id="opt_tpOrMultiple"></span>
+                    <div class="range-control">
+                      <input id="tpOrMultiple" type="range" min="0.25" max="3" step="0.25" value="1" />
+                      <div class="range-meta-row">
+                        <span id="tpOrMultipleDisplay" class="range-value-chip">1.00x OR</span>
+                        <span class="range-hint">0.25x OR → 3.00x OR</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label>TP Points (fixed mode only) <span class="opt-meta" id="opt_tpPts"></span>
+                    <input id="tpPts" type="number" value="75" step="0.25" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="risk-side">
+                <div class="risk-side-head">Stop Loss</div>
+                <div class="config-grid single-col">
+                  <label>SL Mode <span class="opt-meta" id="opt_slMode"></span>
+                    <select id="slMode">
+                      <option value="fixed-points">fixed points</option>
+                      <option value="or-multiple">opening range multiple</option>
+                      <option value="range-extreme" selected>IVB extreme (ORL long / ORH short)</option>
+                    </select>
+                  </label>
+
+                  <label>SL OR Multiple <span class="opt-meta" id="opt_slOrMultiple"></span>
+                    <div class="range-control">
+                      <input id="slOrMultiple" type="range" min="0.25" max="3" step="0.25" value="1" />
+                      <div class="range-meta-row">
+                        <span id="slOrMultipleDisplay" class="range-value-chip">1.00x OR</span>
+                        <span class="range-hint">0.25x OR → 3.00x OR</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label>SL Points (fixed mode only) <span class="opt-meta" id="opt_slPts"></span>
+                    <input id="slPts" type="number" value="25" step="0.25" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="risk-side">
+                <div class="risk-side-head">Trailing Stop</div>
+                <div class="config-grid single-col">
+                  <label>Trail Mode <span class="opt-meta" id="opt_trailMode"></span>
+                    <select id="trailMode">
+                      <option value="off" selected>off (static SL)</option>
+                      <option value="or-multiple">opening range multiple</option>
+                      <option value="fixed-points">fixed points</option>
+                    </select>
+                  </label>
+
+                  <label>Trail OR Multiple <span class="opt-meta" id="opt_trailOrMultiple"></span>
+                    <div class="range-control">
+                      <input id="trailOrMultiple" type="range" min="0.25" max="3" step="0.25" value="1" />
+                      <div class="range-meta-row">
+                        <span id="trailOrMultipleDisplay" class="range-value-chip">1.00x OR</span>
+                        <span class="range-hint">0.25x OR → 3.00x OR</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label>Trail Points (fixed mode only) <span class="opt-meta" id="opt_trailPts"></span>
+                    <input id="trailPts" type="number" value="25" step="0.25" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <p class="muted" style="font-size:0.82em;margin:8px 2px 0;">Trailing stop arms at entry: the stop ratchets to (best favorable price − trail distance) and never loosens; the initial SL stays as the floor. Exits are checked against the trail level from prior bars before the current bar can ratchet it (conservative, no intra-bar peeking). TP stays active alongside the trail.</p>
+          </section>
+
+        </div>
+
+        <div class="strategy-action-bar">
+          <button id="runBtn">Run Backtest</button>
+        </div>
+
+        <p class="muted settings-note">TP/SL/Trail: fixed points or quarter-step OR multiples (0.25x→3.00x). Entry: stop order 1 tick beyond IVB (ORH+0.25 long / ORL−0.25 short); on gap-open bars the fill falls back to bar.open. Or wait for a 50% retrace to the IVB midpoint.</p>
+      </div>
+    </section>
+
+    <section class="panel pixel-shell controls" id="optimizerPanel">
+      <div class="panel-head">
+        <div>
+          <h2>Strategy Optimizer</h2>
+          <p class="muted compact">Honest mode: a grid of configs is scored ONLY on the older train window; the recent test window stays untouched until scoring is done. Rank order comes from train — believe the <strong>test</strong> columns.</p>
+        </div>
+      </div>
+
+      <div class="config-grid two-col">
+        <label>Search: Risk grid (TP × SL, 0.5x–3x OR + paper 1R/extreme)
+          <select id="optScopeRiskSel"><option value="on" selected>on</option><option value="off">off</option></select>
+        </label>
+        <label>Search: IVB duration (15 / 30 / 60 min)
+          <select id="optScopeDurationSel"><option value="on" selected>on</option><option value="off">off</option></select>
+        </label>
+        <label>Search: Trailing stop (off / 1x / 1.5x / 2x OR)
+          <select id="optScopeTrailSel"><option value="on">on</option><option value="off" selected>off</option></select>
+        </label>
+        <label>Train share (older data used for ranking)
+          <select id="optTrainShare">
+            <option value="0.7" selected>70% train / 30% test</option>
+            <option value="0.8">80% train / 20% test</option>
+            <option value="0.6">60% train / 40% test</option>
+          </select>
+        </label>
+        <label>Min closed trades in train (skip thinner configs)
+          <input id="optMinTrades" type="number" value="60" step="5" min="10" />
+        </label>
+      </div>
+
+      <div class="row wrap" style="margin-top:10px;">
+        <button id="optimizeBtn">Optimize Strategy</button>
+        <button id="optimizeCancelBtn" class="secondary">Cancel</button>
+      </div>
+      <div id="optimizeStatus" class="muted" style="margin-top:8px;">Everything except direction / entry mode / exit policy is taken from the current Strategy Settings; enabled search scopes above are swept on top of it.</div>
+      <div id="optimizeMeta" class="muted compact" style="margin-top:4px;"></div>
+
+      <div class="table-wrap" style="margin-top:10px;">
+        <table id="optimizerTable">
+          <thead>
+            <tr>
+              <th>Rank</th><th>Config</th>
+              <th>Train n</th><th>Train WR</th><th>Train PF</th>
+              <th>Test n</th><th>Test WR</th><th>Test PF</th>
+              <th>Net pts</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel pixel-shell">
+      <h2>Strategy Snapshot</h2>
+      <p class="muted compact paper-ref">Reference: Matteo Conti, <a href="assets/ivb-model-institutional-validation-report.pdf" target="_blank" rel="noopener"><em>IVB Model — Institutional Validation Report</em></a> · doc ref IVB-VAL-2026-Q2 · v1.0, 21 Apr 2026 · @matfinog. §01 Strategy Specification governs entry/SL/TP/cutoff/risk defaults; §02/§04/§08 provide the validation benchmarks (n=823, win rate 58.3%, PF 1.31 gross / 1.28 net-of-cost, max DD $25,295, avg trade $201.35 gross).</p>
+      <div id="strategySnapshot" class="muted">Run backtest to generate a readable strategy explanation.</div>
+    </section>
+
+    <section class="panel pixel-shell">
+      <h2>Summary</h2>
+      <div id="summarySettings" class="muted compact" style="margin:2px 0 10px;line-height:1.6;"></div>
+      <div id="summary" class="summary-grid"></div>
+    </section>
+
+    <section class="panel pixel-shell" id="equityPanel">
+      <div class="equity-head">
+        <h2>Equity Curve</h2>
+        <label class="equity-start">
+          <span>Starting Equity ($)</span>
+          <input id="startingEquity" type="number" value="500000" step="1000" min="0" />
+        </label>
+        <label class="equity-start">
+          <span>Risk / Trade (%)</span>
+          <input id="riskPercent" type="number" value="2" step="0.05" min="0" />
+        </label>
+        <label class="equity-start">
+          <span>ATR Filter Risk (%)</span>
+          <input id="atrFilterRisk" type="number" value="2" step="0.25" min="0" />
+        </label>
+        <label class="equity-start">
+          <span>Max Contracts (0 = uncapped)</span>
+          <input id="maxContracts" type="number" value="1" step="1" min="0" />
+        </label>
+        <label class="equity-start">
+          <span>Comm. / Side ($)</span>
+          <input id="commissionPerSide" type="number" value="4.50" step="0.50" min="0" />
+        </label>
+        <label class="equity-start">
+          <span>Slippage (ticks/side)</span>
+          <input id="slippageTicks" type="number" value="1" step="1" min="0" />
+        </label>
+        <div id="equitySummary" class="muted compact"></div>
+      </div>
+      <div class="equity-chart-wrap">
+        <canvas id="equityCanvas" width="1200" height="320"></canvas>
+      </div>
+      <p class="muted compact">Position size for each trade is computed so an SL hit loses exactly Risk % of the equity at that trade's open (compounding). Win P&amp;L = risk × (TP/SL ratio). NQ mini @ $20/point.</p>
+    </section>
+
+    <section class="panel pixel-shell">
+      <h2>Backtest Results (All Days)</h2>
+      <p class="muted compact">Hover any row to preview the trade (candles, IVB, breakout/exit markers).</p>
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Date</th><th>Status</th><th>Dir</th><th>IVB High</th><th>IVB Low</th>
+              <th>Entry</th><th>SL</th><th>TP</th><th>Peak Ext</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel pixel-shell lore-panel">
+      <h2>IVB Lore Feed</h2>
+      <p id="orbLore" class="lore-text">Loading an IVB joke-haiku...</p>
+    </section>
+  </main>
+
+  <script src="app.js?v=35"></script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"IVB Backtest Dashboard":"IVB回测仪表板","Trading Suite / Feedback":"交易套件/反馈","IVB feedback":"IVB反馈","Close":"关闭","Feedback":"反馈","Bug":"漏洞","Idea":"主意","Send":"发送","No feedback sent yet.":"尚未发送反馈。","RETRO EXECUTION TERMINAL":"复古执行终端","NY 09:30 ET initial value breakout — break/retrace backtest with configurable risk model.":"纽约东部时间 09:30 初始值突破 — 使用可配置风险模型进行突破/回溯回测。","Defaults follow Matteo Conti,":"默认值遵循马泰奥·康蒂（Matteo Conti），","IVB Model — Institutional Validation Report":"IVB 模型 — 机构验证报告","(IVB-VAL-2026-Q2, v1.0, Apr 2026, @matfinog).":"（IVB-VAL-2026-Q2，v1.0，2026 年 4 月，@matfinog）。","SESSION READY":"会话就绪","1m OHLC · NY only":"1m OHLC · 仅限纽约","Data Loader (Local + Google Drive)":"数据加载器（本地 + Google 云端硬盘）","Clear Data":"清除数据","Year":"年","All years":"所有年份","Last 1y":"过去 1 年","Last 3y":"过去 3 年","Last 5y":"过去 5 年","Months":"几个月","Jan":"扬","Feb":"二月","Mar":"三月","Apr":"四月","May":"可能","Jun":"君","Jul":"七月","Aug":"八月","Sep":"九月","Oct":"十月","Nov":"十一月","Dec":"十二月","Cloud Files":"云文件","(refresh files first)":"（先刷新文件）","Refresh":"刷新","Preload All (cache)":"预加载全部（缓存）","Select Year/Months":"选择年份/月份","All":"全部","Clear":"清除","Load Selected":"加载所选内容","No data loaded":"没有加载数据","Google Drive loader idle. Click refresh.":"Google 云端硬盘加载程序闲置。单击刷新。","Strategy Settings":"策略设置","NY 09:30 ET only. Entry: 50% retrace of anchor or breakout-immediate. Configure IVB duration, anchor mode, and TP/SL risk.":"仅限纽约东部时间 09:30。进场：锚定点回撤 50% 或立即突破。配置IVB时长、锚定模式和TP/SL风险。","IVB + Retrace Definition":"IVB + 回扫定义","How the setup itself is identified.":"如何识别设置本身。","IVB Duration":"IVB持续时间","5 min":"5分钟","10 min":"10分钟","15 min":"15分钟","20 min":"20分钟","30 min":"30分钟","45 min":"45分钟","1 hr":"1小时","Entry Mode":"进入模式","buy/sell breakout immediately":"立即买入/卖出突破","wait for 50% retrace of IVB":"等待 IVB 50% 回撤","Direction":"方向","long + short":"长+短","long only":"仅长","short only":"仅短","Exit Policy":"退出政策","flatten at cutoff time (below)":"在截止时间压平（下）","let it run until 17:00 ET (futures close)":"让它运行到东部时间 17:00（期货收盘）","hold until TP/SL (flat at next 09:30 open)":"持有直至 TP/SL（在下一个 09:30 开盘持平）","Session Cutoff (NY)":"会话截止时间（纽约）","50% retrace = midpoint of the IVB":"50% 回扫 = IVB 的中点","(IVB high + IVB low) / 2":"（IVB 高 + IVB 低）/2",". Cutoff: open trades force-exit at the bar before the exit-policy time at that bar's close. \"Hold until TP/SL\" keeps the position overnight and force-flattens at the next session open if neither level is hit.":"。截止：在柱线收盘时的退出政策时间之前，未平仓交易在该柱线强制退出。 “持有直至 TP/SL”将持仓过夜，如果没有触及任何一个水平，则在下一个交易日开盘时强制平仓。","Risk Model":"风险模型","Choose fixed points or opening-range multiples separately for TP and SL.":"TP和SL分别选择固定点或开盘倍数。","Take Profit":"止盈","TP Mode":"TP模式","fixed points":"固定点","opening range multiple":"开盘幅度倍数","1R from entry (= entry − SL)":"1R 从入口（= 入口 - SL）","TP OR Multiple":"TP 或 多个","1.00x OR":"1.00x 或","0.25x OR → 3.00x OR":"0.25x 或 → 3.00x 或","TP Points (fixed mode only)":"TP 积分（仅限固定模式）","Stop Loss":"止损","SL Mode":"SL模式","IVB extreme (ORL long / ORH short)":"IVB 极端（ORL 长/ORH 短）","SL OR Multiple":"SL 或 多个","SL Points (fixed mode only)":"SL 积分（仅限固定模式）","Trailing Stop":"追踪止损","Trail Mode":"越野模式","off (static SL)":"关闭（静态 SL）","Trail OR Multiple":"踪迹或多路","Trail Points (fixed mode only)":"轨迹点（仅限固定模式）","Trailing stop arms at entry: the stop ratchets to (best favorable price − trail distance) and never loosens; the initial SL stays as the floor. Exits are checked against the trail level from prior bars before the current bar can ratchet it (conservative, no intra-bar peeking). TP stays active alongside the trail.":"入口处的追踪止动臂：止动棘轮至（最优惠价格 - 追踪距离）并且永不松动；初始 SL 保持为下限。在当前柱可以棘轮之前，根据先前柱的跟踪水平检查退出（保守，没有柱内窥视）。 TP 沿路线保持活跃。","Run Backtest":"运行回测","TP/SL/Trail: fixed points or quarter-step OR multiples (0.25x→3.00x). Entry: stop order 1 tick beyond IVB (ORH+0.25 long / ORL−0.25 short); on gap-open bars the fill falls back to bar.open. Or wait for a 50% retrace to the IVB midpoint.":"TP/SL/Trail：定点或四分之一步或倍数（0.25x→3.00x）。入场：止损单超出 IVB 1 个基点（ORH+0.25 多头/ORL−0.25 空头）；在间隙打开的柱上，填充回落至 bar.open。或者等待 50% 回调至 IVB 中点。","Strategy Optimizer":"策略优化器","Honest mode: a grid of configs is scored ONLY on the older train window; the recent test window stays untouched until scoring is done. Rank order comes from train — believe the":"诚实模式：仅在较旧的火车窗口上对配置网格进行评分；在评分完成之前，最近的测试窗口保持不变。排名顺序来自火车——相信","test":"测试","columns.":"列。","Search: Risk grid (TP × SL, 0.5x–3x OR + paper 1R/extreme)":"搜索：风险网格（TP × SL，0.5x–3x OR + 纸质 1R/极端）","on":"在","off":"离开","Search: IVB duration (15 / 30 / 60 min)":"搜索：IVB 持续时间（15 / 30 / 60 分钟）","Search: Trailing stop (off / 1x / 1.5x / 2x OR)":"搜索：追踪止损（关闭/1x/1.5x/2x 或）","Train share (older data used for ranking)":"列车份额（用于排名的旧数据）","70% train / 30% test":"70% 训练/30% 测试","80% train / 20% test":"80% 训练/20% 测试","60% train / 40% test":"60% 训练/40% 测试","Min closed trades in train (skip thinner configs)":"火车上的最小平仓交易（跳过更薄的配置）","Optimize Strategy":"优化策略","Cancel":"取消","Everything except direction / entry mode / exit policy is taken from the current Strategy Settings; enabled search scopes above are swept on top of it.":"除方向/进入模式/退出策略外的所有内容均取自当前策略设置；上面启用的搜索范围扫过它的顶部。","Rank":"秩","Config":"配置","Train n":"火车 n","Train WR":"火车 西线","Train PF":"火车 PF","Test n":"测试n","Test WR":"测试写入","Test PF":"测试功率因数","Net pts":"净积分","Strategy Snapshot":"策略概览","Reference: Matteo Conti,":"参考资料：马泰奥·孔蒂，","· doc ref IVB-VAL-2026-Q2 · v1.0, 21 Apr 2026 · @matfinog. §01 Strategy Specification governs entry/SL/TP/cutoff/risk defaults; §02/§04/§08 provide the validation benchmarks (n=823, win rate 58.3%, PF 1.31 gross / 1.28 net-of-cost, max DD $25,295, avg trade $201.35 gross).":"· 文档参考 IVB-VAL-2026-Q2 · v1.0，2026 年 4 月 21 日 · @matfinog。 §01 策略规范管理入场/止损/止盈/截止/风险违约； §02/§04/§08 提供验证基准（n=823，胜率 58.3%，PF 1.31 毛额/1.28 净成本，最大 DD $25,295，平均交易毛额 201.35 美元）。","Run backtest to generate a readable strategy explanation.":"运行回测以生成可读的策略解释。","Summary":"概括","Equity Curve":"权益曲线","Starting Equity ($)":"起始资产（美元）","Risk / Trade (%)":"风险/贸易 (%)","ATR Filter Risk (%)":"ATR 过滤器风险 (%)","Max Contracts (0 = uncapped)":"最大合约数（0 = 无上限）","Comm. / Side ($)":"通讯。 / 边 ($)","Slippage (ticks/side)":"滑点（刻度/边）","Position size for each trade is computed so an SL hit loses exactly Risk % of the equity at that trade's open (compounding). Win P&amp;L = risk × (TP/SL ratio). NQ mini @ $20/point.":"每笔交易的头寸规模均经过计算，因此止损命中会精确损失该交易开盘时股本的风险百分比（复利）。盈利盈亏=风险×（止盈/止损比率）。 NQ 迷你 @ 20 美元/点。","Backtest Results (All Days)":"回测结果（全天）","Hover any row to preview the trade (candles, IVB, breakout/exit markers).":"将鼠标悬停在任意行上即可预览交易（蜡烛、IVB、突破/退出标记）。","Date":"日期","Status":"地位","Dir":"目录","IVB High":"高级IVB","IVB Low":"IVB 低","Entry":"入口","Peak Ext":"峰值扩展","Result":"结果","IVB Lore Feed":"IVB 知识源","Loading an IVB joke-haiku...":"正在加载 IVB 俳句笑话..."};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/discretionary-model/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discretionary Model | Trading.Stilfabrik</title>
+  <meta name="description" content="Read the auction one candle at a time. Close = accepted value. VSA matrix merges effort and result. Dynamic bias via zero gamma." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#060606; --surface:#111; --surface-2:#171717; --surface-3:#1f1f1f;
+      --border:#2a2a2a; --border-2:#3a3a3a;
+      --text:#e8e5de; --text-2:#b8b8b8; --muted:#737373;
+      --accent:#a00000; --gold:#d4b15a;
+      --green:#4ade80; --green-soft:rgba(74,222,128,.18); --green-line:rgba(74,222,128,.7);
+      --red:#ef4444; --red-soft:rgba(239,68,68,.18); --red-line:rgba(239,68,68,.75);
+      --accent-dim:rgba(160,0,0,.14); --accent-border:rgba(160,0,0,.42);
+      --radius:12px; --max:1180px;
+      --font-sans:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace; --font-serif:'Playfair Display',serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{color-scheme:dark;scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+
+    .suite-nav{position:sticky;top:0;z-index:1000;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(6,6,6,.92);backdrop-filter:blur(10px)}
+    .suite-nav-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .suite-nav-links,.suite-nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .suite-nav-link,.suite-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);color:var(--text-2);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    .suite-nav-link:hover,.suite-nav-btn:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)}
+
+    .hero{border-bottom:1px solid var(--border);background:radial-gradient(circle at 14% 0%, rgba(160,0,0,.18), transparent 40%),linear-gradient(180deg,#111 0%,#060606 80%)}
+    .hero-inner{max-width:var(--max);margin:0 auto;padding:56px 24px 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:end}
+    .kicker{display:inline-flex;gap:8px;padding:4px 9px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);color:var(--text-2);font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+    h1{font-family:var(--font-serif);font-size:clamp(42px,7vw,76px);line-height:.96;letter-spacing:-.03em;margin-bottom:16px}
+    h1 em{color:var(--accent);font-style:italic}
+    .hero-copy p{max-width:720px;color:var(--text-2);font-size:15px}
+    .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+    .btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text-2)}
+    .btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .hero-panel{background:rgba(17,17,17,.82);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+    .hero-panel-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .quote{font-family:var(--font-serif);font-size:25px;line-height:1.35}
+    .quote em{color:var(--gold);font-style:italic}
+    .hero-note{padding-top:14px;margin-top:14px;border-top:1px solid var(--border);color:var(--text-2);font-size:13px}
+
+    .shell{max-width:var(--max);margin:0 auto;padding:24px 24px 80px}
+    .anchor-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
+    .anchor-nav a{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+    .anchor-nav a:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)}
+
+    .section{margin-bottom:52px}
+    .section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .section-head h2{font-family:var(--font-serif);font-size:28px;letter-spacing:-.01em}
+    .section-head h2 em{color:var(--accent);font-style:italic}
+    .section-label{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:3px 7px;border:1px solid var(--accent-border);border-radius:4px;background:var(--accent-dim)}
+    .section-desc{color:var(--muted);font-size:12px;margin-left:auto}
+
+    .lede{font-size:16px;color:var(--text-2);max-width:780px;margin-bottom:22px;line-height:1.6}
+    .grid-2{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 72%);opacity:.75}
+    .card h3{font-family:var(--font-serif);font-size:21px;margin-bottom:10px}
+    .card p{color:var(--text-2);font-size:14px}
+
+    .diagram{background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%), var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin:18px 0}
+    .diagram-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline}
+    .diagram-label .right{color:var(--text-2);text-transform:none;letter-spacing:0;font-family:var(--font-sans)}
+    .diagram svg{display:block;width:100%;height:auto;max-width:100%}
+    .diagram-caption{margin-top:14px;color:var(--text-2);font-size:13px;line-height:1.55}
+    .diagram-caption b{color:var(--text)}
+
+    .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+    .legend .lg-green{background:var(--green)}
+    .legend .lg-red{background:var(--red)}
+    .legend .lg-accent{background:var(--accent)}
+    .legend .lg-gold{background:var(--gold)}
+
+    .matrix{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--border)}
+    .matrix .cell{background:var(--surface-2);padding:20px 20px 18px;min-height:130px;display:flex;flex-direction:column;gap:6px}
+    .matrix .cell h4{font-family:var(--font-serif);font-size:18px;color:var(--text);letter-spacing:-.005em}
+    .matrix .cell .axis{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .matrix .cell .axis .pill{padding:2px 6px;border-radius:3px;background:var(--surface-3);border:1px solid var(--border)}
+    .matrix .cell.continue h4{color:var(--green)}
+    .matrix .cell.absorb h4{color:var(--gold)}
+    .matrix .cell.distribute h4{color:var(--red)}
+    .matrix .cell p{color:var(--text-2);font-size:13px;line-height:1.55}
+
+    .matrix-wrap{margin-top:18px}
+    .matrix-axis-row{display:grid;grid-template-columns:28px 1fr;gap:0;align-items:stretch}
+    .matrix-col-heads{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-bottom:3px;padding-left:28px}
+    .matrix-col-head{text-align:center;font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:5px 0}
+    .matrix-row-label{display:flex;align-items:center;justify-content:center}
+    .matrix-row-label span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+    .img-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .img-card img{width:100%;display:block}
+    .img-card .img-caption{padding:14px 16px;font-size:13px;color:var(--text-2);line-height:1.55}
+    .img-card .img-caption b{color:var(--text)}
+
+    .playbook{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px}
+    .playbook-row{display:grid;grid-template-columns:42px 170px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--border);align-items:start}
+    .playbook-row:first-child{border-top:0;padding-top:6px}
+    .step-num{font-family:var(--font-serif);font-size:30px;line-height:1;color:var(--accent);font-style:italic;letter-spacing:-.02em}
+    .playbook-key{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);padding-top:6px}
+    .playbook-val{color:var(--text-2);font-size:14px;padding-top:4px}
+    .playbook-val .accent-line{display:block;margin-top:6px;color:var(--text-2);font-size:13px;padding-left:10px;border-left:2px solid var(--accent)}
+
+    .callout{margin-top:14px;padding:16px 18px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+    .callout-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .callout p{color:var(--text-2);font-size:14px}
+
+    .check-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+    .check-group::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent) 0%,var(--gold) 100%);opacity:.8}
+    .check-group h3{font-family:var(--font-serif);font-size:22px;margin-bottom:8px}
+    .check-group .lede{font-size:13px;color:var(--muted);margin-bottom:14px}
+    .check-list{counter-reset:step;list-style:none}
+    .check-list li{position:relative;padding:14px 0 14px 56px;border-top:1px solid var(--border);counter-increment:step;color:var(--text-2);font-size:14px}
+    .check-list li:first-child{border-top:0}
+    .check-list li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:var(--font-mono);font-size:11px;color:var(--accent);width:38px;letter-spacing:.06em;font-weight:600;border:1px solid var(--accent-border);background:var(--accent-dim);padding:2px 0;border-radius:4px;text-align:center}
+    .check-list li b{color:var(--text);font-weight:600}
+    .check-list li em{color:var(--gold);font-style:italic}
+
+    .footer-note{margin-top:36px;padding:20px 22px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,rgba(160,0,0,.06),rgba(17,17,17,1));color:var(--text-2);font-size:14px}
+    .footer-note strong{color:var(--text)}
+
+    @media (max-width:960px){
+      .hero-inner,.grid-2{grid-template-columns:1fr}
+      .section-desc{margin-left:0}
+      .matrix{grid-template-columns:1fr}
+      .matrix-col-heads{grid-template-columns:1fr}
+      .playbook-row{grid-template-columns:1fr;gap:6px}
+      .step-num{font-size:24px}
+    }
+    @media (max-width:640px){
+      .hero-inner{padding:42px 18px 34px}
+      .shell{padding:20px 18px 60px}
+      .suite-nav{padding:6px 10px}
+    }
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-link,html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .diagram{background:linear-gradient(180deg,rgba(0,0,0,.02),transparent 60%),var(--surface)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="kicker">Discretionary Model · Auction · VSA · Dealer Gamma</div>
+      <h1>Discretionary <em>Model</em></h1>
+      <p>
+        Read the auction one candle at a time. The close is the verdict: buyers or sellers
+        accepted it. Merge that with delta into a 2&times;2 matrix, layer the regime and
+        gamma bias on top, and pull the trigger at a location and participation that confirms.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="#checklist">Open checklist</a>
+        <a class="btn ghost" href="#example">Example trade</a>
+      </div>
+    </div>
+    <aside class="hero-panel">
+      <div class="hero-panel-label">Core idea</div>
+      <div class="quote">The close is the <em>accepted value</em> of right now. Color tells you who won the print.</div>
+      <div class="hero-note">VSA, regime, gamma, and confluence all answer the same question: is this acceptance going to stick?</div>
+    </aside>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="anchor-nav" aria-label="Section navigation">
+    <a href="#auction">01 · Auction</a>
+    <a href="#vsa">02 · VSA matrix</a>
+    <a href="#regime">03 · Regime</a>
+    <a href="#bias">04 · Dynamic bias</a>
+    <a href="#example">05 · Trade example</a>
+    <a href="#checklist">06 · Checklist</a>
+  </nav>
+
+  <!-- ───── 01 · AUCTION ───── -->
+  <section class="section" id="auction">
+    <div class="section-head">
+      <h2>The auction's <em>verdict</em></h2>
+      <span class="section-label">01</span>
+      <span class="section-desc">Close = accepted value. Color = who accepted it.</span>
+    </div>
+    <p class="lede">
+      Every candle is a small auction. Buyers and sellers fight inside its range; the
+      close is what they agreed on. You don't need to predict the next move. You need
+      to read the result of the one that just closed.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-label">
+        <span>Diagram · Close as accepted value</span>
+        <span class="right">2 candles · same range, opposite outcome</span>
+      </div>
+      <svg viewBox="0 0 720 270" role="img" aria-label="Two candles with the close highlighted as accepted value">
+        <!-- baseline -->
+        <line x1="40" y1="248" x2="680" y2="248" stroke="#2a2a2a" stroke-dasharray="2 4"/>
+
+        <!-- LEFT PANEL: green candle (buyers accepted) -->
+        <text x="180" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#737373" letter-spacing="0.12em">BUYERS ACCEPTED</text>
+
+        <!-- wick -->
+        <line x1="180" y1="50" x2="180" y2="235" stroke="#4ade80" stroke-width="2"/>
+        <!-- body: open=y210 close=y88 (green = close above open) -->
+        <rect x="155" y="88" width="50" height="122" fill="rgba(74,222,128,.20)" stroke="#4ade80" stroke-width="2"/>
+
+        <!-- OPEN: right of body -->
+        <line x1="205" y1="210" x2="214" y2="210" stroke="#737373" stroke-width="1.4"/>
+        <text x="217" y="214" font-family="JetBrains Mono" font-size="10" fill="#737373">OPEN</text>
+
+        <!-- CLOSE + accepted value: right of body, near close -->
+        <line x1="205" y1="88" x2="214" y2="88" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="217" y="85" font-family="JetBrains Mono" font-size="10" fill="#4ade80">CLOSE</text>
+        <text x="217" y="103" font-family="Playfair Display" font-style="italic" font-size="14" fill="#4ade80">accepted value</text>
+
+        <!-- divider -->
+        <line x1="360" y1="38" x2="360" y2="248" stroke="#2a2a2a" stroke-dasharray="3 6"/>
+
+        <!-- RIGHT PANEL: red candle (sellers accepted) -->
+        <text x="540" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#737373" letter-spacing="0.12em">SELLERS ACCEPTED</text>
+
+        <!-- wick -->
+        <line x1="540" y1="50" x2="540" y2="235" stroke="#ef4444" stroke-width="2"/>
+        <!-- body: open=y88 close=y210 (red = close below open) -->
+        <rect x="515" y="88" width="50" height="122" fill="rgba(239,68,68,.20)" stroke="#ef4444" stroke-width="2"/>
+
+        <!-- OPEN: left of body -->
+        <line x1="506" y1="88" x2="515" y2="88" stroke="#737373" stroke-width="1.4"/>
+        <text x="503" y="85" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#737373">OPEN</text>
+
+        <!-- CLOSE + accepted value: left of body, near close -->
+        <line x1="506" y1="210" x2="515" y2="210" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="503" y="214" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#ef4444">CLOSE</text>
+        <text x="503" y="232" text-anchor="end" font-family="Playfair Display" font-style="italic" font-size="14" fill="#ef4444">accepted value</text>
+      </svg>
+      <div class="diagram-caption">
+        Same range, opposite outcome. The candle's <b>color</b> tells you which side won the print;
+        the <b>close</b> tells you the price they're willing to defend. Everything in this model asks
+        one thing: is that acceptance real.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 02 · VSA MATRIX ───── -->
+  <section class="section" id="vsa">
+    <div class="section-head">
+      <h2>The <em>effort x result</em> matrix</h2>
+      <span class="section-label">02</span>
+      <span class="section-desc">VSA in two dimensions.</span>
+    </div>
+    <p class="lede">
+      Volume Spread Analysis collapses to one question: did the effort match the result?
+      Effort is signed delta. Result is the close. When they align, it is continuation.
+      When they diverge, it is absorption. That is where the trade lives.
+    </p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 760 400" role="img" aria-label="Two-by-two matrix of effort (delta) versus result (close)">
+        <!-- frame -->
+        <rect x="80" y="80" width="600" height="280" fill="none" stroke="#2a2a2a"/>
+        <!-- divider crosshair -->
+        <line x1="380" y1="80"  x2="380" y2="360" stroke="#3a3a3a"/>
+        <line x1="80"  y1="220" x2="680" y2="220" stroke="#3a3a3a"/>
+
+        <!-- Axis labels -->
+        <text x="380" y="28" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#737373" letter-spacing="0.14em">EFFORT  (DELTA)</text>
+        <text x="230" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#ef4444">&#8722; DELTA (sells aggressive)</text>
+        <text x="530" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#4ade80">+ DELTA (buys aggressive)</text>
+
+        <text x="28" y="220" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#737373" letter-spacing="0.14em" transform="rotate(-90 28 220)">RESULT  (CLOSE)</text>
+        <text x="72" y="152" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#4ade80">GREEN</text>
+        <text x="72" y="292" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#ef4444">RED</text>
+
+        <!-- Q1: -delta + green = absorption -->
+        <g>
+          <rect x="80"  y="80"  width="300" height="140" fill="rgba(74,222,128,.06)"/>
+          <text x="98"  y="108" font-family="Playfair Display" font-size="17"   fill="#b8b8b8">&#8722;&#916; &amp; green close</text>
+          <text x="98"  y="132" font-family="Playfair Display" font-size="22"   fill="#d4b15a" font-style="italic">Absorption</text>
+          <text x="98"  y="156" font-family="Inter"            font-size="12.5" fill="#b8b8b8">Sells were aggressive yet buyers</text>
+          <text x="98"  y="172" font-family="Inter"            font-size="12.5" fill="#b8b8b8">held the candle green. Supply</text>
+          <text x="98"  y="188" font-family="Inter"            font-size="12.5" fill="#b8b8b8">absorbed. Long signal.</text>
+        </g>
+
+        <!-- Q2: +delta + green = continuation -->
+        <g>
+          <rect x="380" y="80"  width="300" height="140" fill="rgba(74,222,128,.10)"/>
+          <text x="398" y="108" font-family="Playfair Display" font-size="17"   fill="#b8b8b8">+&#916; &amp; green close</text>
+          <text x="398" y="132" font-family="Playfair Display" font-size="22"   fill="#4ade80" font-style="italic">Continuation</text>
+          <text x="398" y="156" font-family="Inter"            font-size="12.5" fill="#b8b8b8">Effort matched result. Healthy</text>
+          <text x="398" y="172" font-family="Inter"            font-size="12.5" fill="#b8b8b8">trend candle. Buyers paid and</text>
+          <text x="398" y="188" font-family="Inter"            font-size="12.5" fill="#b8b8b8">closed at the top.</text>
+        </g>
+
+        <!-- Q3: -delta + red = distribution -->
+        <g>
+          <rect x="80"  y="220" width="300" height="140" fill="rgba(239,68,68,.10)"/>
+          <text x="98"  y="248" font-family="Playfair Display" font-size="17"   fill="#b8b8b8">&#8722;&#916; &amp; red close</text>
+          <text x="98"  y="272" font-family="Playfair Display" font-size="22"   fill="#ef4444" font-style="italic">Distribution</text>
+          <text x="98"  y="296" font-family="Inter"            font-size="12.5" fill="#b8b8b8">Effort matched result. Sellers</text>
+          <text x="98"  y="312" font-family="Inter"            font-size="12.5" fill="#b8b8b8">pressed and closed at the lows.</text>
+          <text x="98"  y="328" font-family="Inter"            font-size="12.5" fill="#b8b8b8">Healthy downside.</text>
+        </g>
+
+        <!-- Q4: +delta + red = absorption (buys absorbed) -->
+        <g>
+          <rect x="380" y="220" width="300" height="140" fill="rgba(239,68,68,.06)"/>
+          <text x="398" y="248" font-family="Playfair Display" font-size="17"   fill="#b8b8b8">+&#916; &amp; red close</text>
+          <text x="398" y="272" font-family="Playfair Display" font-size="22"   fill="#d4b15a" font-style="italic">Absorption</text>
+          <text x="398" y="296" font-family="Inter"            font-size="12.5" fill="#b8b8b8">Buys were aggressive yet sellers</text>
+          <text x="398" y="312" font-family="Inter"            font-size="12.5" fill="#b8b8b8">held the candle red. Demand</text>
+          <text x="398" y="328" font-family="Inter"            font-size="12.5" fill="#b8b8b8">absorbed. Short signal.</text>
+        </g>
+
+        <!-- center dot -->
+        <circle cx="380" cy="220" r="6" fill="#a00000"/>
+      </svg>
+      <div class="diagram-caption">
+        Two diagonals matter: the <b>continuation</b> diagonal (top-right and bottom-left) and the
+        <b>absorption</b> diagonal (top-left and bottom-right). Absorption is the sharper signal.
+        A passive participant is taking the other side of every aggressive print without making noise.
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="lg-green"></i>Continuation (effort = result)</span>
+      <span><i class="lg-gold"></i>Absorption (effort diverges from result)</span>
+      <span><i class="lg-red"></i>Distribution (effort = result, bearish)</span>
+    </div>
+  </section>
+
+  <!-- ───── 03 · REGIME ───── -->
+  <section class="section" id="regime">
+    <div class="section-head">
+      <h2>What <em>regime</em> are we in?</h2>
+      <span class="section-label">03</span>
+      <span class="section-desc">Compression vs expansion.</span>
+    </div>
+    <p class="lede">
+      Same setup, two regimes, two different trades. In compression you fade the edges.
+      In expansion you join the direction. Read the regime wrong and you sell into a trend
+      or buy a range top.
+    </p>
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="img-card">
+        <img src="assets/compression.jpg" alt="Compression example: responsive trade at value area edges with VAH, POC, VAL" />
+        <div class="img-caption"><b>Compression / Balance.</b> Fade the edges, target the opposite side of value. VAH and VAL act as mean-reversion anchors.</div>
+      </div>
+      <div class="img-card">
+        <img src="assets/expansion.jpg" alt="Expansion example: breakout, retest, and continuation higher" />
+        <div class="img-caption"><b>Expansion / Trend.</b> Join the direction. Break of VAH, retest holds, continuation to new fair value.</div>
+      </div>
+    </div>
+    <p class="diagram-caption">
+      Same candles, same colors. A green close inside a range and a green close in a trend are
+      completely different reads. <b>Classify the regime before reading the candle.</b>
+    </p>
+  </section>
+
+  <!-- ───── 04 · DYNAMIC BIAS ───── -->
+  <section class="section" id="bias">
+    <div class="section-head">
+      <h2>Dynamic bias via <em>zero gamma</em></h2>
+      <span class="section-label">04</span>
+      <span class="section-desc">Where is price relative to dealer pinning?</span>
+    </div>
+    <p class="lede">
+      The zero-gamma level is where dealer hedging flips from suppressing moves to amplifying
+      them. Above it the market coils. Below it moves extend. Use it as a directional filter
+      before reading the candle.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-label">
+        <span>Diagram · Above zero gamma · compression to expansion</span>
+        <span class="right">price action + bias</span>
+      </div>
+      <img src="assets/gamma.png" alt="Zero gamma diagram: price compressing above the zero gamma line and breaking out long" style="width:100%;display:block;border-radius:6px;"/>
+      <div class="diagram-caption">
+        <b>Above zero gamma:</b> coil, chop, fade the edges. When the break comes it follows the regime.
+        <b>Below zero gamma:</b> moves extend. A directional candle is more likely to continue than reverse.
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">Practical rule</div>
+      <p>Price compressing above zero gamma that finally breaks long, with a big absorbing trade at
+        the prior bottom and a green close in the breakout candle: that is the discretionary trigger.
+        Entry on candle close, SL under the candle low.</p>
+    </div>
+  </section>
+
+  <!-- ───── 05 · EXAMPLE TRADE ───── -->
+  <section class="section" id="example">
+    <div class="section-head">
+      <h2>The trade in <em>one picture</em></h2>
+      <span class="section-label">05</span>
+      <span class="section-desc">Trigger, entry, stop.</span>
+    </div>
+    <p class="lede">
+      Four pieces together: above zero gamma, compression phase, sell volume absorbed in the
+      bottom wick, green close. Long the close, stop below.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-label">
+        <span>Diagram · Sell-absorption long</span>
+        <span class="right">candle-close trigger · SL under wick</span>
+      </div>
+      <img src="assets/trade.jpg" alt="Trade example: sell absorption long setup with entry on close and stop under wick" style="width:100%;display:block;border-radius:6px;"/>
+      <div class="diagram-caption">
+        Sell volume into the bottom wick (low 26,778.00) failed to push price lower. The next bar closes green at 27,746.50 with aggressive buys inside. That is the trigger. <b>Entry on the green close at 27,746.50, stop under the wick low at 26,778.00.</b> Target: value area opposite (28,112.50), prior swing (28,015.50), or session high.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 06 · CHECKLIST ───── -->
+  <section class="section" id="checklist">
+    <div class="section-head">
+      <h2>Pre-trigger <em>checklist</em></h2>
+      <span class="section-label">06</span>
+      <span class="section-desc">Five checks, in order.</span>
+    </div>
+
+    <div class="check-group">
+      <h3>Before you click, get five answers</h3>
+      <p class="lede">Skip any step and the trade becomes a guess. The list is sequential — earlier
+        steps gate the later ones.</p>
+      <ol class="check-list">
+        <li>
+          <b>Identify the gamma regime.</b> Where is price relative to zero gamma?
+          <em>Above</em> = compress, fade edges, breaks tend to mean-revert intraday.
+          <em>Below</em> = amplify, joining directional candles is favored.
+        </li>
+        <li>
+          <b>Classify the market regime.</b> Balanced / compression or expansion?
+          A green close means opposite things in each. Decide before reading the candle.
+        </li>
+        <li>
+          <b>Wait for the trigger.</b> Setup example: a sell bubble in the bottom wick,
+          the candle closes green. Effort failed, buyers accepted higher. Symmetric for shorts.
+        </li>
+        <li>
+          <b>Confirm location confluence.</b> Value area extreme, gamma extreme
+          (GEX strike or dealer flip zone), or an HTF level. Give the trade a structural
+          reason to fail and flip right here. Without it you are trading mid-range noise.
+        </li>
+        <li>
+          <b>Confirm participation confluence.</b> Speed of tape, aggression in the body.
+          If the entry candle is slow and thin you are catching nothing.
+          Real triggers have <em>weight behind the close</em>.
+        </li>
+      </ol>
+    </div>
+
+    <div class="callout" style="margin-top:18px">
+      <div class="callout-label">Risk doctrine</div>
+      <p>Entry on candle close · SL under the candle low (long) or above the high (short) ·
+        scale or trail using the next regime cue. <b>If price prints back through your candle's
+        body within one or two bars, exit</b> — the acceptance you bought was not real.</p>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <strong>One sentence.</strong> The candle close is the auction's verdict. Merge it with the
+    effort, check the regime and gamma position, then take the trade at a location with
+    participation behind it.
+  </div>
+</main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:14 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Discretionary Model | Trading.Stilfabrik":"全权委托模型|贸易.Stilfabrik","Discretionary Model · Auction · VSA · Dealer Gamma":"全权委托模型·拍卖·VSA·经销商伽玛","Discretionary":"全权委托","Read the auction one candle at a time. The close is the verdict: buyers or sellers accepted it. Merge that with delta into a 2&times;2 matrix, layer the regime and gamma bias on top, and pull the trigger at a location and participation that confirms.":"一次一根蜡烛地阅读拍卖会。成交就是判决：买家或卖家接受了。将其与 delta 合并成 2×2 矩阵，将机制和伽玛偏差分层在顶部，然后在确认的位置和参与处扣动扳机。","Open checklist":"打开清单","Example trade":"交易示例","Core idea":"核心思路","The close is the":"收盘价是","accepted value":"接受值","of right now. Color tells you who won the print.":"现在的。颜色告诉您谁赢得了印刷品。","VSA, regime, gamma, and confluence all answer the same question: is this acceptance going to stick?":"VSA、政权、伽玛和汇合都回答了同一个问题：这种接受会持续下去吗？","01 · Auction":"01·拍卖","02 · VSA matrix":"02·VSA矩阵","03 · Regime":"03·政权","04 · Dynamic bias":"04·动态偏置","05 · Trade example":"05·贸易实例","06 · Checklist":"06 · 清单","The auction's":"此次拍卖会的","verdict":"判决","Close = accepted value. Color = who accepted it.":"关闭 = 可接受的值。颜色=谁接受了它。","Every candle is a small auction. Buyers and sellers fight inside its range; the close is what they agreed on. You don't need to predict the next move. You need to read the result of the one that just closed.":"每一支蜡烛都是一次小型拍卖。买家和卖家在其范围内进行战斗；结束是他们同意的。您无需预测下一步行动。您需要阅读刚刚关闭的结果。","Diagram · Close as accepted value":"图表 · 收盘为可接受值","2 candles · same range, opposite outcome":"2 根蜡烛 · 范围相同，结果相反","Same range, opposite outcome. The candle's":"相同的范围，相反的结果。蜡烛的","color":"颜色","tells you which side won the print; the":"告诉您哪一方赢得了印刷品；这","close":"关闭","tells you the price they're willing to defend. Everything in this model asks one thing: is that acceptance real.":"告诉你他们愿意捍卫的价格。这个模型中的一切都在问一件事：这种接受是真实的吗？","The":"这","effort x result":"努力×结果","matrix":"矩阵","VSA in two dimensions.":"二维 VSA。","Volume Spread Analysis collapses to one question: did the effort match the result? Effort is signed delta. Result is the close. When they align, it is continuation. When they diverge, it is absorption. That is where the trade lives.":"成交量价差分析归结为一个问题：努力是否与结果相符？努力是有符号的增量。结果是接近。当它们对齐时，就是延续。当它们发散时，就是吸收。这就是贸易存在的地方。","Two diagonals matter: the":"两条对角线很重要：","continuation":"延续","diagonal (top-right and bottom-left) and the":"对角线（右上角和左下角）和","absorption":"吸收","diagonal (top-left and bottom-right). Absorption is the sharper signal. A passive participant is taking the other side of every aggressive print without making noise.":"对角线（左上和右下）。吸收是更尖锐的信号。被动的参与者会在不发出任何噪音的情况下占据每一个攻击性印刷品的另一面。","Continuation (effort = result)":"继续（努力=结果）","Absorption (effort diverges from result)":"吸收（努力与结果不同）","Distribution (effort = result, bearish)":"分布（努力=结果，看跌）","What":"什么","regime":"政权","are we in?":"我们在吗？","Compression vs expansion.":"压缩与扩展。","Same setup, two regimes, two different trades. In compression you fade the edges. In expansion you join the direction. Read the regime wrong and you sell into a trend or buy a range top.":"相同的设置，两种制度，两种不同的交易。在压缩过程中，边缘会淡化。在扩展中你加入了方向。如果解读错误，您就会在趋势中卖出或在区间顶部买入。","Compression / Balance.":"压缩/平衡。","Fade the edges, target the opposite side of value. VAH and VAL act as mean-reversion anchors.":"淡化边缘，瞄准价值的相反一侧。 VAH 和 VAL 充当均值回归锚。","Expansion / Trend.":"扩张/趋势。","Join the direction. Break of VAH, retest holds, continuation to new fair value.":"加入方向。 VAH 突破，重新测试持有，延续新的公允价值。","Same candles, same colors. A green close inside a range and a green close in a trend are completely different reads.":"同样的蜡烛，同样的颜色。范围内的绿色收盘价和趋势中的绿色收盘价是完全不同的解读。","Classify the regime before reading the candle.":"在阅读蜡烛图之前先对状态进行分类。","Dynamic bias via":"动态偏置通过","zero gamma":"零伽玛","Where is price relative to dealer pinning?":"价格相对于经销商固定在哪里？","The zero-gamma level is where dealer hedging flips from suppressing moves to amplifying them. Above it the market coils. Below it moves extend. Use it as a directional filter before reading the candle.":"零伽马水平是经销商对冲从抑制走势转向放大走势的地方。市场在其上方盘旋。在其下方移动延伸。在阅读蜡烛图之前，将其用作定向过滤器。","Diagram · Above zero gamma · compression to expansion":"图·零伽玛以上·压缩到扩展","price action + bias":"价格行为+偏差","Above zero gamma:":"高于零伽玛：","coil, chop, fade the edges. When the break comes it follows the regime.":"卷绕、切碎、褪色边缘。当突破到来时，它就会遵循政权。","Below zero gamma:":"低于零伽玛：","moves extend. A directional candle is more likely to continue than reverse.":"动作延伸。定向蜡烛更有可能持续而不是反转。","Practical rule":"实用规则","Price compressing above zero gamma that finally breaks long, with a big absorbing trade at the prior bottom and a green close in the breakout candle: that is the discretionary trigger. Entry on candle close, SL under the candle low.":"价格压缩至零伽玛以上，最终突破多头，在之前的底部进行大量吸收交易，并在突破蜡烛中以绿色收盘：这是酌情触发的。蜡烛收盘时入场，止损位于蜡烛低点下方。","The trade in":"贸易在","one picture":"一张照片","Trigger, entry, stop.":"触发、进入、停止。","Four pieces together: above zero gamma, compression phase, sell volume absorbed in the bottom wick, green close. Long the close, stop below.":"四部分在一起：伽玛值高于零，压缩阶段，卖出量吸收在底部烛线中，绿色收盘。多头收盘，止损于下方。","Diagram · Sell-absorption long":"图表 · 卖出吸纳多头","candle-close trigger · SL under wick":"蜡烛关闭触发器 · SL 位于灯芯下","Sell volume into the bottom wick (low 26,778.00) failed to push price lower. The next bar closes green at 27,746.50 with aggressive buys inside. That is the trigger.":"进入底部烛线（低点 26,778.00）的卖出量未能推动价格走低。下一根柱线以 27,746.50 收盘呈绿色，内部有激进买盘。这就是触发器。","Entry on the green close at 27,746.50, stop under the wick low at 26,778.00.":"绿色入场点收于 27,746.50，止损于灯芯低点 26,778.00。","Target: value area opposite (28,112.50), prior swing (28,015.50), or session high.":"目标：相反的价值区域（28,112.50）、前期波动（28,015.50）或盘中高点。","Pre-trigger":"预触发","checklist":"清单","Five checks, in order.":"按顺序进行五项检查。","Before you click, get five answers":"点击之前，请先获得五个答案","Skip any step and the trade becomes a guess. The list is sequential — earlier steps gate the later ones.":"跳过任何一步，交易就变成猜测。该列表是连续的——较早的步骤控制较晚的步骤。","Identify the gamma regime.":"识别伽马状态。","Where is price relative to zero gamma?":"相对于零伽马来说，价格在哪里？","Above":"以上","= compress, fade edges, breaks tend to mean-revert intraday.":"= 压缩，淡出边缘，突破往往意味着日内回归。","Below":"下面","= amplify, joining directional candles is favored.":"= 放大，倾向于加入定向蜡烛。","Classify the market regime.":"对市场制度进行分类。","Balanced / compression or expansion? A green close means opposite things in each. Decide before reading the candle.":"平衡/压缩还是扩展？绿色结束在每个方面都意味着相反的事情。在阅读蜡烛之前做出决定。","Wait for the trigger.":"等待触发。","Setup example: a sell bubble in the bottom wick, the candle closes green. Effort failed, buyers accepted higher. Symmetric for shorts.":"设置示例：底部烛芯出现卖出泡沫，蜡烛收盘呈绿色。努力失败，买家接受更高。对称的短裤。","Confirm location confluence.":"确认位置汇合。","Value area extreme, gamma extreme (GEX strike or dealer flip zone), or an HTF level. Give the trade a structural reason to fail and flip right here. Without it you are trading mid-range noise.":"价值区域极值、伽玛极值（GEX 罢工或经销商翻转区域）或 HTF 水平。给交易一个失败和翻转的结构性原因。没有它，您所交易的就是中频噪音。","Confirm participation confluence.":"确认参与汇合。","Speed of tape, aggression in the body. If the entry candle is slow and thin you are catching nothing. Real triggers have":"磁带的速度，身体的攻击性。如果入场蜡烛缓慢且细弱，那么您什么也捕捉不到。真正的触发器有","weight behind the close":"收盘后的权重","Risk doctrine":"风险原则","Entry on candle close · SL under the candle low (long) or above the high (short) · scale or trail using the next regime cue.":"蜡烛收盘入场 · 止损线低于蜡烛低点（多头）或高于蜡烛高点（空头） · 使用下一个形态提示的刻度或轨迹。","If price prints back through your candle's body within one or two bars, exit":"如果价格在一两根柱内通过蜡烛体回印，请退出","— the acceptance you bought was not real.":"——你购买的承诺不是真实的。","One sentence.":"一句话。","The candle close is the auction's verdict. Merge it with the effort, check the regime and gamma position, then take the trade at a location with participation behind it.":"蜡烛收盘价是拍卖的裁决。将其与努力合并，检查制度和伽玛位置，然后在有参与的位置进行交易。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

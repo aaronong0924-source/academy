@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/snowball-method/">
+<meta charset="UTF-8">
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Management Snowball Method | Blood, Sweat & Scalps</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060606;
+  --bg-elevated: #111111;
+  --bg-card: #1A1A1A;
+  --surface: #111111;
+  --text: #E8E5DE;
+  --text-secondary: #B8B8B8;
+  --text-dim: #6E6E6E;
+  --text-faint: #444444;
+  --red: #A00000;
+  --red-glow: #C00000;
+  --red-dim: rgba(160,0,0,0.14);
+  --red-border: rgba(160,0,0,0.45);
+  --border: #2A2A2A;
+  --border-light: #383838;
+  --line: #222222;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 300;
+  line-height: 1.8;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* PAGE */
+.page {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 56px 64px 100px;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 56px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.page-footer {
+  position: absolute;
+  bottom: 36px;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* TYPOGRAPHY */
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 300;
+  font-size: 82px;
+  line-height: 1.0;
+  letter-spacing: -2px;
+  color: var(--text);
+}
+
+h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+h4 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+  display: block;
+  font-weight: 500;
+}
+
+.section-label-dim { color: var(--text-dim); }
+
+.section-number {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 72px;
+  font-weight: 300;
+  color: var(--text-faint);
+  line-height: 1;
+  margin-bottom: 8px;
+  display: block;
+}
+
+p { margin-bottom: 20px; font-weight: 300; }
+.text-muted { color: var(--text-secondary); }
+.text-red { color: var(--red-glow); }
+strong { font-weight: 600; }
+em { font-style: italic; color: var(--text-secondary); }
+.section { margin-bottom: 52px; }
+.section:last-child { margin-bottom: 0; }
+
+/* TITLE PAGE */
+.title-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: 40px;
+}
+
+.title-page h1 {
+  font-size: 88px;
+  line-height: 0.95;
+  margin-bottom: 36px;
+  letter-spacing: -3px;
+}
+
+.title-page h1 .red { color: var(--red-glow); }
+
+.title-subtitle {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  max-width: 480px;
+  line-height: 1.75;
+  margin-bottom: 48px;
+}
+
+/* PILLARS VISUAL */
+.pillars-visual {
+  display: flex;
+  gap: 1px;
+  margin: 48px 0 56px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.pillar-v {
+  flex: 1;
+  background: var(--bg);
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.pillar-v::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+}
+
+.pillar-v-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 52px;
+  font-weight: 300;
+  color: var(--red);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.pillar-v-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.pillar-v-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.title-quote {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--red);
+  padding-left: 24px;
+  margin: 0 0 48px;
+  max-width: 500px;
+}
+
+.title-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  line-height: 2.4;
+}
+
+.title-footer-abs {
+  position: absolute;
+  bottom: 40px;
+  left: 64px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* CARDS */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  margin-bottom: 20px;
+}
+
+.card-dark { background: var(--bg-elevated); }
+.card-red { border-left: 3px solid var(--red); }
+
+/* QUOTE BLOCK */
+.quote-block {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 23px;
+  line-height: 1.5;
+  color: var(--text);
+  padding: 36px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 40px 0;
+  text-align: center;
+}
+
+.quote-block .attr {
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 16px;
+  display: block;
+}
+
+/* METRICS MATRIX */
+.metrics-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+.metrics-matrix-2x3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.metric-box {
+  background: var(--bg);
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.metric-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.metric-value-red { color: var(--red-glow); }
+
+.metric-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* CONVERGENCE ARROW */
+.convergence {
+  text-align: center;
+  margin: 0;
+  position: relative;
+}
+
+.convergence::before {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 24px;
+  background: var(--text-dim);
+  margin: 0 auto;
+}
+
+.convergence-box {
+  display: inline-block;
+  border: 2px solid var(--red);
+  background: var(--red-dim);
+  padding: 20px 40px;
+  text-align: center;
+  margin-top: 0;
+}
+
+.convergence-box .metric-value {
+  color: var(--red-glow);
+  font-size: 38px;
+}
+
+/* DATA TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+}
+
+.data-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  font-weight: 400;
+}
+
+.data-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 300;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.val-pos { color: #bbb; }
+.val-neg { color: var(--red-glow); }
+
+/* GUARDRAILS */
+.guardrail-list {
+  list-style: none;
+  margin: 24px 0;
+}
+
+.guardrail-list li {
+  padding: 18px 24px;
+  border-left: 2px solid var(--red);
+  margin-bottom: 12px;
+  background: var(--red-dim);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* CALC BLOCK */
+.calc-block {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 2.2;
+  color: var(--text-secondary);
+}
+
+.calc-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+.calc-result {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 10px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* SNOWBALL PHASES */
+.snowball-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 32px 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.snowball-phase {
+  background: var(--bg);
+  padding: 22px 28px;
+}
+
+.phase-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+/* MATRIX GRID */
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  margin: 28px 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.matrix-cell {
+  background: var(--bg);
+  padding: 24px;
+  text-align: center;
+}
+
+.matrix-cell .cell-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.matrix-cell .cell-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 44px 0; }
+.divider-red { background: linear-gradient(90deg, var(--red) 0%, transparent 100%); }
+
+/* PREMIUM BADGE */
+.premium-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 1px solid var(--red-border);
+  padding: 8px 20px;
+  margin-bottom: 24px;
+  background: var(--red-dim);
+}
+
+/* TRACK RECORD */
+.track-record-img {
+  width: 100%;
+  border: 1px solid var(--border);
+  margin: 28px 0;
+  display: block;
+  filter: grayscale(100%) contrast(1.1);
+}
+
+/* SUMMARY GRID */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+.summary-cell {
+  background: var(--bg);
+  padding: 28px;
+}
+
+.summary-cell .s-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 36px;
+  font-weight: 300;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.summary-cell .s-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+
+.summary-cell .s-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.summary-full { grid-column: 1 / -1; }
+
+/* DRAWDOWN NOTE */
+.dd-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .page { padding: 36px 24px 90px; }
+  h1 { font-size: 48px; }
+  .title-page h1 { font-size: 56px; }
+  h2 { font-size: 34px; }
+  .metrics-matrix { grid-template-columns: repeat(2, 1fr); }
+  .matrix-grid, .summary-grid { grid-template-columns: 1fr; }
+  .pillars-visual { flex-direction: column; }
+  .page-footer { left: 24px; right: 24px; }
+}
+
+@media print {
+  .page { page-break-after: always; border-bottom: none; }
+  body { background: #0a0a0a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+body::after {
+ content: '← Back to main site';
+ position: fixed;
+ top: 18px;
+ right: 18px;
+ z-index: 10001;
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 11px;
+ letter-spacing: .08em;
+ text-transform: uppercase;
+ color: var(--text-secondary);
+ border: 1px solid var(--border-light);
+ background: rgba(17,17,17,.88);
+ padding: 10px 14px;
+ border-radius: 999px;
+ backdrop-filter: blur(8px);
+ pointer-events: none;
+}
+.back-link {
+ position: fixed;
+ top: 18px;
+ right: 18px;
+ z-index: 10002;
+ width: 170px;
+ height: 38px;
+ border-radius: 999px;
+}
+.back-link:focus-visible {
+ outline: 2px solid var(--red-glow);
+ outline-offset: 3px;
+}
+::selection {
+ background: var(--red-dim);
+ color: var(--text);
+}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"]{
+  --bg:#F7F4EF;--bg-elevated:#FFFFFF;--bg-card:#F0EDE8;--surface:#FFFFFF;
+  --text:#1C1A18;--text-secondary:#46433F;--text-dim:#6F6B62;--text-faint:#7C786F;
+  --border:#2A2A2A;--border-light:#C2BEB6;--line:#D6D2CA;
+  --red:#A00000;--red-glow:#C00000;--red-dim:rgba(160,0,0,.08);--red-border:rgba(160,0,0,.38);
+}
+html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .suite-nav-toggle,
+html[data-theme="light"] .suite-nav-link,
+html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+
+    /* ── Premium polish (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .gl-row, .signal-row,
+    .rule-box, .callout, .principle-box, .pillar, .pillar-v, .map-step,
+    .summary-cell, .matrix-cell, .risk-gauge, .ritual-card, .source-card,
+    .brief-stat, .hday-cell, .stats-row, .exp-card {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover, .pillar:hover, .pillar-v:hover,
+    .summary-cell:hover, .ritual-card:hover, .source-card:hover,
+    .exp-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .footer-note a, .footer-note a:visited,
+    .source-link, .source-link:visited { color: inherit; }
+    .source-card, .card, .image-card, .playbook, .check-group,
+    .pattern-card, .actor, .img-card, .example-card, .ritual-card,
+    .matrix-cell, .summary-cell, .pillar-v {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+
+  </style>
+</head>
+<body>
+<a class="back-link" href="/" aria-label="Back to main site"></a>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 01 — TITLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page title-page">
+  <div class="page-header">
+    <span class="label">Strategy Dossier</span>
+    <span class="label">Private Operating Manual</span>
+  </div>
+
+  <span class="section-label" style="margin-bottom: 20px;">Risk Management as per Fabio 'Fabervaale' Valentini</span>
+
+  <h1>The<br><span class="red">Trader's</span><br>Survival<br>Manual</h1>
+
+  <p class="title-subtitle">
+    A framework for treating your trading as a business. Data-driven decisions, disciplined position sizing, and emotional control. Built for survival first, profit second.
+  </p>
+
+  <div class="title-quote">
+    "You don't need to protect yourself from the market. You need to protect the account from yourself."
+  </div>
+
+  <div class="pillars-visual">
+    <div class="pillar-v">
+      <div class="pillar-v-num">I</div>
+      <div class="pillar-v-title">Data Analysis</div>
+      <div class="pillar-v-desc">Measure everything.<br>Know your numbers.</div>
+    </div>
+    <div class="pillar-v">
+      <div class="pillar-v-num">II</div>
+      <div class="pillar-v-title">Risk Management</div>
+      <div class="pillar-v-desc">Survive first.<br>Profit follows.</div>
+    </div>
+    <div class="pillar-v">
+      <div class="pillar-v-num">III</div>
+      <div class="pillar-v-title">Emotional Control</div>
+      <div class="pillar-v-desc">Notice. Acknowledge.<br>Then choose.</div>
+    </div>
+  </div>
+
+  <div class="title-footer-abs">
+    Made with ❤️ for the Blood, Sweat & Scalps Community
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 02 — CORE FRAMEWORK -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Core Framework</span>
+    <span class="label">The Three Pillars</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Foundation</span>
+    <h2>The three pillars of professional trading.</h2>
+
+    <p>
+      Trading is a performance discipline. Like any business, your first obligation is to know your numbers, manage your capital, and control your behavior under pressure. These three pillars are not independent strategies. They are layers of the same structure. Each one depends on the one beneath it.
+    </p>
+
+    <div class="card card-red" style="margin-bottom: 20px;">
+      <h4 style="color: var(--red-glow);">I. Data Analysis</h4>
+      <p style="margin-bottom: 0;">
+        The foundation of everything. Log every trade. Calculate your metrics over a proper sample size. Win rate, risk-to-reward, expectancy, Sharpe ratio, maximum drawdown. Without data, you are gambling. With data, you are running a business.
+      </p>
+    </div>
+
+    <div class="card card-red" style="margin-bottom: 20px;">
+      <h4 style="color: var(--red-glow);">II. Risk Management</h4>
+      <p style="margin-bottom: 0;">
+        Size your positions relative to your account. Set hard guardrails that cannot be overridden by emotion. Respect the stop loss. Define your maximum exposure. Your only job during drawdown is survival so you can capitalize when conditions return.
+      </p>
+    </div>
+
+    <div class="card card-red">
+      <h4 style="color: var(--red-glow);">III. Emotional Control</h4>
+      <p style="margin-bottom: 0;">
+        Emotion cannot be suppressed. It can be noticed, acknowledged, and managed. Build for the long term. Accept drawdown as mathematical reality. The trader who survives twenty difficult days to capture ten exceptional days will always outperform the one who blows up chasing green screens.
+      </p>
+    </div>
+
+    <div class="quote-block">
+      "Data finds the edge. Risk keeps you alive. Discipline lets you compound."
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>02</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 03 — DATA ANALYSIS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Pillar One</span>
+    <span class="label">Data Analysis</span>
+  </div>
+
+  <div class="section">
+    <span class="section-number">01</span>
+    <span class="section-label" style="margin-top: 8px;">Data Analysis · The Foundation</span>
+    <h2>Treat your trading like a business that needs to become profitable.</h2>
+
+    <p>
+      A restaurant tracks food cost, labor, revenue per seat. A trader tracks executions, win rate, risk multiples, and drawdown. The market does not care about your feelings. It only respects your math.
+    </p>
+
+    <div class="card card-red" style="margin-bottom: 28px;">
+      <h4>Losses are rent.</h4>
+      <p style="margin-bottom: 0;">
+        Think of your losing trades as the rent you pay for your restaurant. You have to pay it. Every month, no negotiation. The rent is the cost of doing business. If you accept that losing is a fixed operational cost, not a personal failure, your relationship with the stop loss changes entirely.
+      </p>
+    </div>
+
+    <h3>Step one: log every trade.</h3>
+
+    <p>
+      Use whatever system works for you. A spreadsheet, a journaling platform, a dedicated trading journal. The specific tool does not matter. Consistency does. Every entry, every exit, every reason, every emotion. After a proper sample size of <strong>at minimum 100 executions</strong>, calculate these core metrics:
+    </p>
+
+    <div class="metrics-matrix metrics-matrix-2x3">
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">WR%</div>
+        <div class="metric-label">Win Rate</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">R:R</div>
+        <div class="metric-label">Avg Risk / Reward</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">E[R]</div>
+        <div class="metric-label">Trade Expectancy</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">SR</div>
+        <div class="metric-label">Sharpe Ratio</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">MDD</div>
+        <div class="metric-label">Maximum Drawdown</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value metric-value-red">DD%</div>
+        <div class="metric-label">Drawdown Velocity</div>
+      </div>
+    </div>
+
+    <div class="convergence">
+      <div class="convergence-box">
+        <div class="metric-value" style="color: var(--red-glow);">PF</div>
+        <div class="metric-label">Profit Factor</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 28px; text-align: center; font-weight: 400; color: var(--text);">
+      If the math does not reveal a positive profit factor, <strong style="color: var(--red-glow);">do not touch real capital.</strong>
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>03</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 04 — COUNTERINTUITIVE TRUTH + PF TABLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Data Analysis</span>
+    <span class="label">Reading the Numbers</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Counterintuitive Truth</span>
+    <h2>A high win rate is not necessarily a good thing.</h2>
+
+    <div class="card card-red">
+      <p style="margin-bottom: 14px;">
+        A very high win rate often masks dangerous habits: holding onto losing positions too long, refusing to honor the stop loss, or cutting winners early to "lock in" a small gain. These behaviors inflate your win percentage while destroying your R:R.
+      </p>
+      <p style="margin-bottom: 0;">
+        A 90% win rate with a poor risk-to-reward ratio will blow your account faster than a 40% win rate with a 3:1 R:R. The math is everything.
+      </p>
+    </div>
+
+    <h3>Profit factor benchmarks</h3>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Profit Factor</th>
+          <th>Assessment</th>
+          <th>Reality</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="val-neg">&lt; 1.1</td>
+          <td>Losing</td>
+          <td>Slippage and fees eat you alive</td>
+        </tr>
+        <tr>
+          <td>1.1 – 1.5</td>
+          <td>Marginal but profitable</td>
+          <td>Surviving after costs, room to improve</td>
+        </tr>
+        <tr>
+          <td class="val-pos">1.5 – 2.0</td>
+          <td>Good</td>
+          <td>Consistent, sustainable edge</td>
+        </tr>
+        <tr>
+          <td class="val-pos">2.0 – 3.0</td>
+          <td>Excellent</td>
+          <td>Strong edge, well managed risk</td>
+        </tr>
+        <tr>
+          <td class="val-pos">&gt; 3.0</td>
+          <td>Exceptional</td>
+          <td>Elite performance. Verify sample size.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="text-muted" style="font-size: 14px;">
+      Note that profit factor alone is not enough. A high PF with a massive max drawdown tells a very different story than a moderate PF with tight drawdown control. Always read your metrics as a system, never in isolation.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>04</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 05 — POSITION SIZING -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Pillar Two</span>
+    <span class="label">Position Sizing</span>
+  </div>
+
+  <div class="section">
+    <span class="section-number">02</span>
+    <span class="section-label" style="margin-top: 8px;">Position Sizing · Capital Allocation</span>
+    <h2>Everything is calculated in R.</h2>
+
+    <p>
+      R is your base risk unit: the dollar amount you are willing to lose on a single trade. Every profit, every loss, every drawdown is expressed as a multiple of R. This normalizes your results regardless of account size and lets you compare performance across time and capital levels.
+    </p>
+
+    <h3>Prop firm accounts</h3>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Max DD</th>
+          <th>Conservative (0.5%)</th>
+          <th>Moderate (1%)</th>
+          <th>Aggressive (1.5%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$25,000</td>
+          <td style="color: var(--text-dim);">$1,000</td>
+          <td>$125 <span class="dd-note">12.5% of DD</span></td>
+          <td>$250 <span class="dd-note">25% of DD</span></td>
+          <td>$375 <span class="dd-note">37.5% of DD</span></td>
+        </tr>
+        <tr>
+          <td>$50,000</td>
+          <td style="color: var(--text-dim);">$2,000</td>
+          <td>$250 <span class="dd-note">12.5% of DD</span></td>
+          <td>$500 <span class="dd-note">25% of DD</span></td>
+          <td>$750 <span class="dd-note">37.5% of DD</span></td>
+        </tr>
+        <tr>
+          <td>$100,000</td>
+          <td style="color: var(--text-dim);">$3,000</td>
+          <td>$500 <span class="dd-note">16.7% of DD</span></td>
+          <td>$1,000 <span class="dd-note">33% of DD</span></td>
+          <td>$1,500 <span class="dd-note">50% of DD</span></td>
+        </tr>
+        <tr>
+          <td>$150,000</td>
+          <td style="color: var(--text-dim);">$4,500</td>
+          <td>$750 <span class="dd-note">16.7% of DD</span></td>
+          <td>$1,500 <span class="dd-note">33% of DD</span></td>
+          <td>$2,250 <span class="dd-note">50% of DD</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card card-red card-dark">
+      <p style="margin-bottom: 0; font-size: 15px;">
+        Notice how on a $25K account, even a conservative R of $125 already consumes 12.5% of your total allowed drawdown. At moderate sizing, a single loss is 25% of your margin for error. This is why smaller accounts demand extreme discipline. There is almost no room to absorb a bad streak.
+      </p>
+    </div>
+
+    <h3>Live capital</h3>
+
+    <p>
+      With live capital, the math is the same but the psychology shifts. Your R should reflect both your risk appetite and your drawdown endurance. Every trader will encounter drawdown. It is a mathematical certainty, not a failure. The question is whether your position sizing allows you to survive it.
+    </p>
+
+    <div class="card card-red" style="margin-bottom: 0;">
+      <span class="section-label" style="margin-bottom: 14px;">Sample · $50K Account, R = $500</span>
+      <div class="calc-block">
+        <div class="calc-line"><span>10 trades, 45% win rate, avg 2.5R winner</span></div>
+        <div class="calc-line"><span>Winners: 4.5 × $1,250 (2.5R)</span> <span class="val-pos">+$5,625</span></div>
+        <div class="calc-line"><span>Losers: 5.5 × $500 (1R)</span> <span class="val-neg">−$2,750</span></div>
+        <div class="calc-line calc-result"><span>Net P&L</span> <span class="val-pos">+$2,875 (+5.75R)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>05</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 06 — DISCIPLINE: SL & TP -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Psychology</span>
+    <span class="label">The Math of Discipline</span>
+  </div>
+
+  <div class="section" style="margin-bottom: 36px;">
+    <span class="section-number">03</span>
+    <span class="section-label" style="margin-top: 12px;">Discipline · Stop Loss & Take Profit</span>
+    <h2>Keep the SL where it is.<br>Let the winners run.</h2>
+
+    <p>
+      This is the single hardest thing in trading, and the single most important. Every time you move your stop loss further away to "give it room," you are destroying the statistical edge your testing created. Every time you cut a winner early because you are afraid of giving back profit, you are eroding the R:R that makes your system work.
+    </p>
+
+    <div class="quote-block">
+      "If you move your stop, your stats don't matter anymore. You are trading a different system than the one you tested."
+    </div>
+
+    <h3>The math of moving your SL</h3>
+
+    <div class="card card-dark">
+      <p style="margin-bottom: 14px;">Suppose your tested system: <strong>45% WR, 2.5R avg winner, 1R avg loser.</strong></p>
+      <div class="calc-block">
+        <div class="calc-line"><span>Original expectancy per trade:</span></div>
+        <div class="calc-line"><span>(0.45 × 2.5) − (0.55 × 1.0)</span> <span class="val-pos">+0.575R</span></div>
+        <div class="calc-line" style="margin-top: 14px;"><span>You widen stops to 1.5R and cut winners at 1.8R:</span></div>
+        <div class="calc-line"><span>(0.50 × 1.8) − (0.50 × 1.5)</span> <span style="color: var(--text-dim);">+0.15R</span></div>
+      </div>
+    </div>
+
+    <p>
+      You went from a strong positive expectancy of 0.575R to a marginal 0.15R. And that is the <em>optimistic</em> scenario where your widened stop actually improves win rate. In reality, moving stops often does not increase win rate enough to compensate for the worse R:R.
+    </p>
+
+    <div class="card card-red" style="margin-top: 28px;">
+      <h4 style="color: var(--red-glow);">Remember: losses are rent.</h4>
+      <p style="margin-bottom: 0;">
+        You would not skip rent to save money for a month and then get evicted. You pay it, every month, without drama. Your stop loss is the same. Pay the rent. Stay in business. The profitable months more than cover it.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>06</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 07 — HARD GUARDRAILS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Structure</span>
+    <span class="label">Hard Guardrails</span>
+  </div>
+
+  <div class="section">
+    <span class="section-number">04</span>
+    <span class="section-label" style="margin-top: 12px;">Guardrails · Non-Negotiable Rules</span>
+    <h2>Hard limits protect you from yourself.</h2>
+
+    <p>
+      Guardrails are not suggestions. They are circuit breakers: hard-coded rules that override your in-the-moment decision making. When emotion is high and rationality is low, guardrails keep you alive. The account is usually lost through state deterioration, not through one normal loss.
+    </p>
+
+    <ul class="guardrail-list">
+      <li><strong>Maximum trades per day.</strong> Define a cap. Three entries, five entries, whatever your data supports. After the cap, you are done. No exceptions. Your fuel runs out with too many trades. You get tired. Fatigue degrades execution quality, and degraded execution destroys edge.</li>
+      <li><strong>Maximum loss per day.</strong> If you hit 3R in losses, walk away. The session is over. Tomorrow is a new day with a full allocation.</li>
+      <li><strong>Maximum profit cap.</strong> This one surprises people. If you hit a massive day, consider stopping. Protect the gain. The temptation to "keep going" on a hot streak is how traders give back entire weeks in a single session. Most giveback occurs after the day was already won.</li>
+      <li><strong>Next-day loss rule.</strong> Never lose more the following day than what you made the day before. If yesterday was +2R, today's max loss is 2R. This prevents the psychological spiral of revenge trading.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Critical Relationship</span>
+    <h3>The exponential P&L trap.</h3>
+
+    <div class="card card-red card-dark">
+      <p style="margin-bottom: 14px;">
+        The more exponential your P&L curve looks, the higher your probability of catastrophic failure. Smooth, linear equity growth is the mark of a professional. Explosive curves are the mark of someone taking excessive risk who has not yet been caught by the math.
+      </p>
+      <p style="margin-bottom: 0; font-weight: 500; color: var(--text);">
+        There is no edge that can survive excessive exposure. Risk management must reflect the account. Otherwise there is no survival.
+      </p>
+    </div>
+
+    <div class="quote-block">
+      "If you have an edge, make sure you survive your negative days. The positive days will outweigh the negative days. But only if you are still in the game when they arrive."
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>07</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 08 — EDGE DECAY / STRATEGY ADAPTATION -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Adaptation</span>
+    <span class="label">Maintaining the Edge</span>
+  </div>
+
+  <div class="section">
+    <span class="section-number">05</span>
+    <span class="section-label" style="margin-top: 12px;">Strategy · The Loop Back to Data</span>
+    <h2>Your strategy must evolve. The market already has.</h2>
+
+    <p>
+      Jim Simons built Renaissance Technologies into the most successful hedge fund in history by understanding one principle: edges decay. The market is adaptive. Participants change, liquidity shifts, regimes rotate. The strategy that printed money six months ago may be bleeding today.
+    </p>
+
+    <p>
+      This is where the framework loops back to the first pillar. Your data is not just a scorecard. It is a living diagnostic tool. Over weeks and months, your metrics will show you whether your edge is intact, weakening, or gone. The key is to allow enough time for the data to speak. Do not overreact to a bad week. But do not ignore a bad quarter.
+    </p>
+
+    <div class="card card-red">
+      <h4 style="color: var(--red-glow);">Signs of edge decay</h4>
+      <p style="margin-bottom: 10px;">Watch for these patterns in your rolling data:</p>
+      <p style="margin-bottom: 6px;">Declining profit factor over a 50+ trade window while execution quality remains consistent.</p>
+      <p style="margin-bottom: 6px;">Average winner shrinking while average loser stays the same or grows.</p>
+      <p style="margin-bottom: 6px;">Outperformance days becoming rarer, or producing smaller returns than they used to.</p>
+      <p style="margin-bottom: 0;">Recovery factor deteriorating: it takes longer to recover from the same-sized drawdown.</p>
+    </div>
+
+    <p>
+      When you see these signals, the answer is not to trade harder. It is to go back to the data. Re-examine your setups. Study whether market conditions have shifted. Test adjustments on a small sample before committing capital. Adaptation is not abandonment. It is refinement.
+    </p>
+
+    <h3>The consistency matrix</h3>
+
+    <p>True edge is not about one metric. It is about the relationship between all four:</p>
+
+    <div class="matrix-grid">
+      <div class="matrix-cell">
+        <div class="cell-value" style="color: var(--red-glow);">PF</div>
+        <div class="cell-label">Profit Factor</div>
+      </div>
+      <div class="matrix-cell">
+        <div class="cell-value" style="color: var(--red-glow);">MDD</div>
+        <div class="cell-label">Maximum Drawdown</div>
+      </div>
+      <div class="matrix-cell">
+        <div class="cell-value" style="color: var(--red-glow);">E[R]</div>
+        <div class="cell-label">Expectancy</div>
+      </div>
+      <div class="matrix-cell">
+        <div class="cell-value" style="color: var(--red-glow);">Proj.</div>
+        <div class="cell-label">Profit Projection</div>
+      </div>
+    </div>
+
+    <p class="text-muted" style="font-size: 14px;">
+      In general: directional days stay directional. Choppy days stay choppy. Your model's awareness of regime, and your willingness to adapt when the data tells you to, is what separates professionals from gamblers.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>08</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 09 — EMOTIONAL CONTROL -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">Pillar Three</span>
+    <span class="label">Emotional Control</span>
+  </div>
+
+  <div class="section">
+    <span class="section-number">06</span>
+    <span class="section-label" style="margin-top: 12px;">Emotional Control · The Human Element</span>
+    <h2>Emotion cannot be suppressed. It can be noticed.</h2>
+
+    <p>
+      The goal is not to become a machine. Emotion is part of being human, and trying to suppress it creates a pressure cooker that eventually explodes. The goal is to notice the emotion, acknowledge it, name it, and then choose your action based on your plan rather than your feeling.
+    </p>
+
+    <div class="card card-red">
+      <span class="section-label" style="margin-bottom: 12px;">World Trading Cup · Fabio's Experience</span>
+      <p style="margin-bottom: 14px;">
+        During the World Trading Cup, Fabio shared his quarterly results publicly, including the drawdown periods. The reaction from the community was telling: "Ah, so this is the performance of a World Trading Cup participant?" People expected a flawless upward curve. The reality was periods of drawdown, recovery, and outperformance.
+      </p>
+      <p style="margin-bottom: 0;">
+        Even at the highest competitive level, drawdown is real and constant. What matters is how you respond to it, not whether you experience it.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>The green-day pressure will kill you.</h3>
+
+    <p>
+      The pressure of wanting to close every day green, whether from financial need, ego, social proof, or internal standards, is one of the most destructive forces in trading. It leads to overtrading, revenge trading, stop-moving, and premature exits. Outside pressure and inside pressure both converge on the same destructive behavior: forcing results that the market has not offered.
+    </p>
+
+    <div class="quote-block">
+      "Accept the reality of your trading days. Win or loss per day does not matter if the math works out. Do not let emotion overcome you."
+    </div>
+
+    <p>
+      Build for the long term. This is a marathon, not a sprint. The trader who survives twenty losing days to capture ten exceptional days will outperform the one who blows up trying to make every single session profitable.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>09</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 10 — PREMIUM ADDENDUM TITLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" style="display: flex; flex-direction: column; justify-content: center;">
+  <div class="page-header">
+    <span class="label">Premium Addendum</span>
+    <span class="label">Advanced Method</span>
+  </div>
+
+  <div class="premium-badge">The Secret of the World Trading Cup Performance</div>
+
+  <h1 style="font-size: 84px; margin-bottom: 28px; letter-spacing: -3px;">The<br><span class="red">Snowball</span><br>Effect</h1>
+
+  <p class="title-subtitle" style="margin-bottom: 36px;">
+    Aggressive risk management as a scaling method. Amplify the upside while keeping the downside constant. Built for traders who understand that the skew between negative and positive days is what builds a career.
+  </p>
+
+  <div class="title-quote" style="margin-bottom: 40px;">
+    As used in the World Trading Cup by Fabio 'Fabervaale' Valentini
+  </div>
+
+  <img class="track-record-img" src="data:image/jpeg;base64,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" alt="Track Record: +545.1% performance, 2350 executions" style="max-width: 520px;">
+
+  <p style="font-size: 14px; color: var(--text-dim); margin-top: 8px; font-style: italic;">
+    +545.1% performance across 2,350 executions. 70% of monthly profit came from an average of 6 trading days. Let that sink in.
+  </p>
+
+  <div class="page-footer">
+    <span>Premium Addendum</span>
+    <span>10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 11 — SNOWBALL METHOD -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">The Snowball Effect</span>
+    <span class="label">Exposure Scaling</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Core Principle · Adaptive Exposure</span>
+    <h2>Scale with the model, not against it.</h2>
+
+    <p>
+      The Snowball Effect is not about taking more risk. It is about allocating risk intelligently: reducing exposure when conditions are poor, holding steady when conditions are neutral, and scaling into profit when conditions are favorable. You are betting on the market regime, not on hope.
+    </p>
+
+    <div class="snowball-phases">
+      <div class="snowball-phase">
+        <div class="phase-label" style="color: var(--red-glow);">Model Underperforming</div>
+        <p style="margin: 0; font-size: 15px;">Keep exposure <strong>reduced</strong>. Capital preservation is the only objective.</p>
+      </div>
+      <div class="snowball-phase">
+        <div class="phase-label" style="color: var(--text-secondary);">Model Performing</div>
+        <p style="margin: 0; font-size: 15px;">Keep exposure <strong>stable</strong>. Execute the system as designed.</p>
+      </div>
+      <div class="snowball-phase">
+        <div class="phase-label" style="color: var(--text);">Model Overperforming</div>
+        <p style="margin: 0; font-size: 15px;"><strong>Scale into profit.</strong> You are betting on confirmed market conditions.</p>
+      </div>
+    </div>
+
+    <p>
+      You only scale risk when the model is performing. You amplify the positive side and keep the negative side always the same. Be overprotective in defense. And eat hard when you eat.
+    </p>
+  </div>
+
+  <div class="section">
+    <span class="section-label">The Reload Method · Worked Example</span>
+    <h3>Example: 1R = $1,000</h3>
+
+    <div class="card card-red card-dark" style="margin-bottom: 16px;">
+      <span class="section-label" style="margin-bottom: 10px;">Negative Days · Defense Mode</span>
+      <div class="calc-block">
+        <div class="calc-line"><span>3 × SL hit</span> <span class="val-neg">−$3,000 (−3R)</span></div>
+        <div class="calc-result"><span>Walk away. Session over. Keep exposure reduced tomorrow.</span></div>
+      </div>
+    </div>
+
+    <div class="card card-red card-dark">
+      <span class="section-label" style="margin-bottom: 10px;">Positive Days · Scaling Mode</span>
+      <div class="calc-block">
+        <div class="calc-line"><span>Directional day. 2 wins at 1:3 R:R</span></div>
+        <div class="calc-line"><span>Trade 1</span> <span class="val-pos">+$3,000</span></div>
+        <div class="calc-line"><span>Trade 2</span> <span class="val-pos">+$3,000</span></div>
+        <div class="calc-line calc-result"><span>Session total</span> <span style="color: var(--text);">+$6,000</span></div>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <p style="margin-bottom: 10px; color: var(--red-glow); font-weight: 500; font-size: 12px; font-family: 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase;">The reload begins:</p>
+        <div class="calc-block">
+          <div class="calc-line"><span>Bank $3,000 → locked safe</span> <span>✓</span></div>
+          <div class="calc-line"><span>Remaining $3,000 becomes new risk capital</span></div>
+          <div class="calc-line"><span>New R = $1,500 per trade, 2 shots</span></div>
+          <div class="calc-line"><span>Win one at 3R</span> <span class="val-pos">+$4,500</span></div>
+          <div class="calc-line"><span>Lose one at 1R</span> <span class="val-neg">−$1,500</span></div>
+          <div class="calc-line calc-result"><span>Bank another $1,500 → reload again</span></div>
+          <div class="calc-line" style="margin-top: 8px;"><span style="color: var(--text);">Banked total so far</span> <span style="color: var(--text);">$4,500+ and still shooting</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Premium Addendum</span>
+    <span>11</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 12 — SNOWBALL: WHY IT WORKS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">The Snowball Effect</span>
+    <span class="label">The Asymmetry</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Psychology · Why It's Safe</span>
+    <h2>You bank profit at every stage.</h2>
+
+    <p>
+      The psychology of the Snowball Effect is what makes it sustainable. At every reload, you bank money. The capital you scale with is house money: profit that has already been locked. Your base risk, your 1R, never changes. Your downside is always capped at the same level.
+    </p>
+
+    <div class="card card-red">
+      <h4>The asymmetry is everything</h4>
+      <p style="margin-bottom: 14px;">
+        Your streak of drawdown stays the same. It is always capped at your original R and your hard guardrails. But your positive days become exponentially larger because you are compounding within the session using profits, not base capital.
+      </p>
+      <p style="margin-bottom: 0; color: var(--red-glow); font-weight: 500;">
+        You amplify the positive side and keep the negative side constant.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>Acceleration in the equity line</h3>
+
+    <p>
+      The Snowball creates acceleration in your equity curve on positive days while keeping the negative trajectory flat. Over time, this skew is what builds a career in trading.
+    </p>
+
+    <div class="card card-dark" style="text-align: center; padding: 36px;">
+      <p style="font-size: 17px; margin-bottom: 14px; color: var(--text);">
+        Directional days stay directional. Choppy days stay choppy. You are not predicting. You are reacting to confirmed conditions and scaling accordingly.
+      </p>
+      <p style="font-size: 15px; margin-bottom: 0; color: var(--text-secondary);">
+        The regime principle holds. Your only job is to recognize which day you are in, and respond with the appropriate exposure level.
+      </p>
+    </div>
+
+    <div class="quote-block">
+      "The skew between the negative and the positive days in your trading will build your career as a trader."
+      <span class="attr">Fabio 'Fabervaale' Valentini</span>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Premium Addendum</span>
+    <span>12</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 13 — FINAL SUMMARY -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" style="display: flex; flex-direction: column; justify-content: center;">
+  <div class="page-header">
+    <span class="label">Closing</span>
+    <span class="label">Summary</span>
+  </div>
+
+  <span class="section-label" style="margin-bottom: 8px;">Everything condensed</span>
+  <h2 style="margin-bottom: 36px;">The complete framework.</h2>
+
+  <div class="summary-grid">
+    <div class="summary-cell">
+      <div class="s-num">01</div>
+      <div class="s-title">Data is the foundation</div>
+      <div class="s-text">Log every trade. 100+ executions minimum. Know your WR, R:R, expectancy, drawdown, and profit factor. Below 1.1 PF, you are losing to fees.</div>
+    </div>
+    <div class="summary-cell">
+      <div class="s-num">02</div>
+      <div class="s-title">Losses are rent</div>
+      <div class="s-text">Accept them as the cost of doing business. Your stop loss is a monthly payment. Pay it. Stay in business. The profitable months more than cover it.</div>
+    </div>
+    <div class="summary-cell">
+      <div class="s-num">03</div>
+      <div class="s-title">Position sizing is survival</div>
+      <div class="s-text">Everything in R. Internal limits below firm limits. Understand how each R relates to your total drawdown allowance. Smaller accounts demand more discipline.</div>
+    </div>
+    <div class="summary-cell">
+      <div class="s-num">04</div>
+      <div class="s-title">Guardrails are non-negotiable</div>
+      <div class="s-text">Max trades, max loss, max profit, next-day rules. Your fuel runs out. Fatigue kills edge. Circuit breakers override in-the-moment decisions.</div>
+    </div>
+    <div class="summary-cell">
+      <div class="s-num">05</div>
+      <div class="s-title">Strategy must evolve</div>
+      <div class="s-text">Edges decay. Markets adapt. Your data shows you the truth over time. Adapt your strategy when the numbers demand it. Allow enough time. Do not overreact.</div>
+    </div>
+    <div class="summary-cell">
+      <div class="s-num">06</div>
+      <div class="s-title">Emotion is noticed, not suppressed</div>
+      <div class="s-text">Green-day pressure will destroy you. Accept reality. Marathon, not sprint. The math works if you let it work.</div>
+    </div>
+    <div class="summary-cell summary-full" style="text-align: center; padding: 36px;">
+      <div class="s-title" style="letter-spacing: 5px; margin-bottom: 14px;">The Snowball</div>
+      <div class="s-text" style="max-width: 540px; margin: 0 auto; font-size: 15px;">
+        Scale with the model. Bank at every stage. Keep drawdown flat, accelerate winners. 70% of monthly profit comes from 6 days. The skew between your negative and positive days will build your career.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider-red divider" style="margin-top: 44px;"></div>
+
+  <div class="quote-block" style="border: none; padding-top: 0;">
+    "You don't need to protect yourself from the market.<br>You need to protect the account from yourself."
+  </div>
+
+  <div style="text-align: center; margin-top: 16px;">
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-faint);">
+      Made with ❤️ for the Blood, Sweat & Scalps Community
+    </p>
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-top: 8px;">
+      The Trader's Survival Manual · as per Fabio 'Fabervaale' Valentini
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>The Trader's Survival Manual</span>
+    <span>13</span>
+  </div>
+</div>
+
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Risk Management Snowball Method | Blood, Sweat & Scalps":"风险管理滚雪球法|血液、汗水和头皮","Strategy Dossier":"策略档案","Private Operating Manual":"私人操作手册","Risk Management as per Fabio 'Fabervaale' Valentini":"Fabio 'Fabervaale' Valentini 的风险管理","The":"这","Trader's":"交易者的","Survival":"生存","Manual":"手动的","A framework for treating your trading as a business. Data-driven decisions, disciplined position sizing, and emotional control. Built for survival first, profit second.":"将您的交易视为一项业务的框架。数据驱动的决策、严格的头寸调整和情绪控制。生存第一，利润第二。","\"You don't need to protect yourself from the market. You need to protect the account from yourself.\"":"“你不需要保护自己免受市场的影响。你需要保护账户免受自己的影响。”","Data Analysis":"数据分析","Measure everything.":"测量一切。","Know your numbers.":"了解你的数字。","Risk Management":"风险管理","Survive first.":"先生存下来。","Profit follows.":"利润随之而来。","Emotional Control":"情绪控制","Notice. Acknowledge.":"注意。承认。","Then choose.":"然后选择。","Made with ❤️ for the Blood, Sweat & Scalps Community":"用 ❤️ 为血液、汗水和头皮社区打造","Core Framework":"核心框架","The Three Pillars":"三大支柱","Foundation":"基础","The three pillars of professional trading.":"专业交易的三大支柱。","Trading is a performance discipline. Like any business, your first obligation is to know your numbers, manage your capital, and control your behavior under pressure. These three pillars are not independent strategies. They are layers of the same structure. Each one depends on the one beneath it.":"交易是一种绩效纪律。与任何企业一样，您的首要义务是了解您的数据、管理您的资本并在压力下控制您的行为。这三大支柱并不是独立的战略。它们是具有相同结构的层。每一项都取决于它下面的一项。","I. Data Analysis":"一、数据分析","The foundation of everything. Log every trade. Calculate your metrics over a proper sample size. Win rate, risk-to-reward, expectancy, Sharpe ratio, maximum drawdown. Without data, you are gambling. With data, you are running a business.":"一切的基础。记录每笔交易。在适当的样本量上计算您的指标。胜率、风险回报率、预期、夏普比率、最大回撤。没有数据，你就是在赌博。有了数据，你就可以经营一家企业。","II. Risk Management":"二.风险管理","Size your positions relative to your account. Set hard guardrails that cannot be overridden by emotion. Respect the stop loss. Define your maximum exposure. Your only job during drawdown is survival so you can capitalize when conditions return.":"相对于您的账户调整您的头寸。设置不能被情绪所超越的坚硬护栏。尊重止损。定义您的最大暴露程度。在缩编期间你唯一的工作就是生存，这样当情况恢复时你就可以利用。","III. Emotional Control":"三．情绪控制","Emotion cannot be suppressed. It can be noticed, acknowledged, and managed. Build for the long term. Accept drawdown as mathematical reality. The trader who survives twenty difficult days to capture ten exceptional days will always outperform the one who blows up chasing green screens.":"情绪是无法压抑的。它可以被注意到、承认和管理。着眼长远。接受回撤作为数学现实。熬过二十个艰难日子并抓住十个非凡日子的交易者将永远胜过那些为了追逐绿屏而奋不顾身的交易者。","\"Data finds the edge. Risk keeps you alive. Discipline lets you compound.\"":"“数据发现优势。风险让你生存。纪律让你复合。”","The Trader's Survival Manual":"交易者生存手册","Pillar One":"第一支柱","Data Analysis · The Foundation":"数据分析·基础","Treat your trading like a business that needs to become profitable.":"将您的交易视为需要盈利的企业。","A restaurant tracks food cost, labor, revenue per seat. A trader tracks executions, win rate, risk multiples, and drawdown. The market does not care about your feelings. It only respects your math.":"一家餐厅跟踪食品成本、劳动力、每个座位的收入。交易者跟踪执行、获胜率、风险倍数和回撤。市场并不关心你的感受。它只尊重你的数学。","Losses are rent.":"损失就是租金。","Think of your losing trades as the rent you pay for your restaurant. You have to pay it. Every month, no negotiation. The rent is the cost of doing business. If you accept that losing is a fixed operational cost, not a personal failure, your relationship with the stop loss changes entirely.":"将您的亏损交易视为您为餐厅支付的租金。你必须付钱。每个月，没有谈判。租金是做生意的成本。如果您承认损失是固定的运营成本，而不是个人失败，那么您与止损的关系就会完全改变。","Step one: log every trade.":"第一步：记录每笔交易。","Use whatever system works for you. A spreadsheet, a journaling platform, a dedicated trading journal. The specific tool does not matter. Consistency does. Every entry, every exit, every reason, every emotion. After a proper sample size of":"使用任何适合您的系统。电子表格、日记平台、专用交易日记。具体工具并不重要。一致性确实如此。每一次进入，每一次退出，每一个理由，每一种情感。适当的样本量后","at minimum 100 executions":"至少执行 100 次",", calculate these core metrics:":"，计算这些核心指标：","WR%":"写入率%","Win Rate":"胜率","R:R":"右：右","Avg Risk / Reward":"平均风险/回报","E[R]":"埃[R]","Trade Expectancy":"贸易预期","Sharpe Ratio":"夏普比率","Maximum Drawdown":"最大回撤","Drawdown Velocity":"回撤速度","Profit Factor":"利润系数","If the math does not reveal a positive profit factor,":"如果数学没有显示出正的利润因素，","do not touch real capital.":"不要触及真正的资本。","Reading the Numbers":"阅读数字","Counterintuitive Truth":"违反直觉的真相","A high win rate is not necessarily a good thing.":"胜率高不一定是好事。","A very high win rate often masks dangerous habits: holding onto losing positions too long, refusing to honor the stop loss, or cutting winners early to \"lock in\" a small gain. These behaviors inflate your win percentage while destroying your R:R.":"极高的胜率往往掩盖了危险的习惯：持有亏损头寸太久，拒绝遵守止损，或者提前削减盈利以“锁定”小额收益。这些行为会提高你的胜率，同时破坏你的 R:R。","A 90% win rate with a poor risk-to-reward ratio will blow your account faster than a 40% win rate with a 3:1 R:R. The math is everything.":"90% 的胜率和较低的风险回报比会比 40% 的胜率和 3:1 R:R 更快地毁掉你的账户。数学就是一切。","Profit factor benchmarks":"利润因素基准","Assessment":"评估","Reality":"现实","&lt; 1.1":"< 1.1","Losing":"失去","Slippage and fees eat you alive":"滑点和费用让你生不如死","Marginal but profitable":"边际但有利可图","Surviving after costs, room to improve":"扣除成本后生存，还有改进的空间","Good":"好的","Consistent, sustainable edge":"一致、可持续的优势","Excellent":"出色的","Strong edge, well managed risk":"优势雄厚，风险管理良好","&gt; 3.0":"> 3.0","Exceptional":"卓越的","Elite performance. Verify sample size.":"精英表现。验证样本量。","Note that profit factor alone is not enough. A high PF with a massive max drawdown tells a very different story than a moderate PF with tight drawdown control. Always read your metrics as a system, never in isolation.":"请注意，仅有利润因素是不够的。具有大量最大回撤的高 PF 与具有严格回撤控制的中等 PF 讲述的情况截然不同。始终将您的指标视为一个系统，而不是孤立的。","Pillar Two":"第二支柱","Position Sizing":"头寸规模","Position Sizing · Capital Allocation":"头寸规模·资金配置","Everything is calculated in R.":"一切都在 R 中计算。","R is your base risk unit: the dollar amount you are willing to lose on a single trade. Every profit, every loss, every drawdown is expressed as a multiple of R. This normalizes your results regardless of account size and lets you compare performance across time and capital levels.":"R 是您的基本风险单位：您愿意在单笔交易中损失的美元金额。每笔利润、每笔亏损、每笔亏损都以 R 的倍数表示。无论账户规模如何，这都会使您的结果标准化，并让您可以比较不同时间和资本水平的表现。","Prop firm accounts":"自营公司账户","Account":"帐户","Max DD":"最大DD","Conservative (0.5%)":"保守派 (0.5%)","Moderate (1%)":"中等 (1%)","Aggressive (1.5%)":"攻击性 (1.5%)","12.5% of DD":"DD 的 12.5%","25% of DD":"DD 的 25%","37.5% of DD":"DD 的 37.5%","16.7% of DD":"DD 的 16.7%","33% of DD":"DD 的 33%","50% of DD":"DD 的 50%","Notice how on a $25K account, even a conservative R of $125 already consumes 12.5% of your total allowed drawdown. At moderate sizing, a single loss is 25% of your margin for error. This is why smaller accounts demand extreme discipline. There is almost no room to absorb a bad streak.":"请注意，在 25,000 美元的账户上，即使保守的 R 为 125 美元，也已经消耗了允许总提款的 12.5%。在规模适中的情况下，单次损失是误差幅度的 25%。这就是为什么较小的账户需要严格的纪律。几乎没有空间吸收糟糕的连胜。","Live capital":"活生生的资本","With live capital, the math is the same but the psychology shifts. Your R should reflect both your risk appetite and your drawdown endurance. Every trader will encounter drawdown. It is a mathematical certainty, not a failure. The question is whether your position sizing allows you to survive it.":"对于活资本来说，数学原理是一样的，但心理却发生了变化。您的 R 应反映您的风险偏好和回撤承受能力。每个交易者都会遇到回撤。这是数学上的确定性，而不是失败。问题是你的头寸规模是否能让你幸存下来。","Sample · $50K Account, R = $500":"示例 · 5 万美元账户，R = 500 美元","10 trades, 45% win rate, avg 2.5R winner":"10 笔交易，胜率 45%，平均 2.5R 获胜者","Winners: 4.5 × $1,250 (2.5R)":"获奖者：4.5 × $1,250 (2.5R)","Losers: 5.5 × $500 (1R)":"失败者：5.5 × $500 (1R)","Net P&L":"净损益","Psychology":"心理学","The Math of Discipline":"纪律的数学","Discipline · Stop Loss & Take Profit":"纪律 · 止损和获利","Keep the SL where it is.":"将 SL 保留在原处。","Let the winners run.":"让胜利者奔跑。","This is the single hardest thing in trading, and the single most important. Every time you move your stop loss further away to \"give it room,\" you are destroying the statistical edge your testing created. Every time you cut a winner early because you are afraid of giving back profit, you are eroding the R:R that makes your system work.":"这是交易中最困难的事情，也是最重要的事情。每次您将止损移得更远以“留出空间”时，您都在破坏您的测试所创造的统计优势。每当你因为害怕回馈利润而提前淘汰赢家时，你就在侵蚀让你的系统运转的 R:R。","\"If you move your stop, your stats don't matter anymore. You are trading a different system than the one you tested.\"":"“如果你移动你的止损，你的统计数据就不再重要了。你正在交易一个与你测试的系统不同的系统。”","The math of moving your SL":"移动 SL 的数学","Suppose your tested system:":"假设您的测试系统：","45% WR, 2.5R avg winner, 1R avg loser.":"45% WR，平均获胜者 2.5R，平均失败者 1R。","Original expectancy per trade:":"每笔交易的原始预期：","You widen stops to 1.5R and cut winners at 1.8R:":"您将止损扩大到 1.5R，并在 1.8R 削减赢家：","You went from a strong positive expectancy of 0.575R to a marginal 0.15R. And that is the":"您从 0.575R 的强烈正预期变为边际 0.15R。这就是","optimistic":"乐观的","scenario where your widened stop actually improves win rate. In reality, moving stops often does not increase win rate enough to compensate for the worse R:R.":"扩大止损实际上提高了获胜率的情况。事实上，移动止损通常并不能提高胜率，足以弥补更差的 R:R。","Remember: losses are rent.":"请记住：损失是租金。","You would not skip rent to save money for a month and then get evicted. You pay it, every month, without drama. Your stop loss is the same. Pay the rent. Stay in business. The profitable months more than cover it.":"你不会为了省一个月的钱而跳过租金，然后被驱逐。你每个月都付钱，没有戏剧性。你的止损是一样的。付房租。继续做生意。盈利的月份远远超过了它。","Structure":"结构","Hard Guardrails":"硬质护栏","Guardrails · Non-Negotiable Rules":"护栏·不可协商的规则","Hard limits protect you from yourself.":"严格的限制可以保护你免受自己的伤害。","Guardrails are not suggestions. They are circuit breakers: hard-coded rules that override your in-the-moment decision making. When emotion is high and rationality is low, guardrails keep you alive. The account is usually lost through state deterioration, not through one normal loss.":"护栏不是建议。它们是断路器：硬编码的规则会凌驾于你即时的决策之上。当情绪高涨而理性低落时，护栏可以让你活下去。该帐户通常是由于状态恶化而丢失，而不是由于一种正常的损失。","Maximum trades per day.":"每日最大交易量。","Define a cap. Three entries, five entries, whatever your data supports. After the cap, you are done. No exceptions. Your fuel runs out with too many trades. You get tired. Fatigue degrades execution quality, and degraded execution destroys edge.":"定义上限。三个条目，五个条目，无论您的数据支持什么。盖上盖子后，你就完成了。没有例外。交易次数过多，你的燃料就会耗尽。你会累的。疲劳会降低执行质量，而降低的执行会破坏优势。","Maximum loss per day.":"每日最大损失。","If you hit 3R in losses, walk away. The session is over. Tomorrow is a new day with a full allocation.":"如果你的损失达到 3R，那就走开。会议结束了。明天又是新的一天，配额已满。","Maximum profit cap.":"最大利润上限。","This one surprises people. If you hit a massive day, consider stopping. Protect the gain. The temptation to \"keep going\" on a hot streak is how traders give back entire weeks in a single session. Most giveback occurs after the day was already won.":"这让人们感到惊讶。如果你度过了忙碌的一天，请考虑停下来。保护增益。交易者如何在一个交易日内回馈整周的交易，是“继续保持”热潮的诱惑。大多数回馈都是在胜利之后发生的。","Next-day loss rule.":"次日损失规则。","Never lose more the following day than what you made the day before. If yesterday was +2R, today's max loss is 2R. This prevents the psychological spiral of revenge trading.":"第二天的损失永远不要超过前一天的损失。如果昨天是+2R，那么今天的最大损失就是2R。这可以防止报复性交易的心理螺旋。","Critical Relationship":"关键关系","The exponential P&L trap.":"指数损益陷阱。","The more exponential your P&L curve looks, the higher your probability of catastrophic failure. Smooth, linear equity growth is the mark of a professional. Explosive curves are the mark of someone taking excessive risk who has not yet been caught by the math.":"你的损益曲线看起来越呈指数形式，发生灾难性失败的可能性就越高。平稳、线性的资产增长是专业人士的标志。爆炸性曲线标志着某人承担了过度风险，但尚未被数学发现。","There is no edge that can survive excessive exposure. Risk management must reflect the account. Otherwise there is no survival.":"没有任何边缘可以承受过度曝光。风险管理必须反映账户。否则就没有生存能力。","\"If you have an edge, make sure you survive your negative days. The positive days will outweigh the negative days. But only if you are still in the game when they arrive.\"":"“如果你有优势，请确保你能度过消极的日子。积极的日子将超过消极的日子。但前提是当它们到来时你仍然在游戏中。”","Adaptation":"适应","Maintaining the Edge":"保持优势","Strategy · The Loop Back to Data":"策略·数据循环","Your strategy must evolve. The market already has.":"你的策略必须不断发展。市场已经有了。","Jim Simons built Renaissance Technologies into the most successful hedge fund in history by understanding one principle: edges decay. The market is adaptive. Participants change, liquidity shifts, regimes rotate. The strategy that printed money six months ago may be bleeding today.":"吉姆·西蒙斯 (Jim Simons) 通过理解一个原则：边缘衰减，将文艺复兴科技公司打造成历史上最成功的对冲基金。市场是有适应性的。参与者发生变化，流动性发生变化，政权发生轮换。六个月前印钞的策略今天可能正在流血。","This is where the framework loops back to the first pillar. Your data is not just a scorecard. It is a living diagnostic tool. Over weeks and months, your metrics will show you whether your edge is intact, weakening, or gone. The key is to allow enough time for the data to speak. Do not overreact to a bad week. But do not ignore a bad quarter.":"这是框架循环回到第一个支柱的地方。您的数据不仅仅是记分卡。它是一个活生生的诊断工具。经过数周和数月的时间，您的指标将显示您的优势是完整、减弱还是消失。关键是要留出足够的时间让数据说话。不要对糟糕的一周反应过度。但不要忽视糟糕的季度。","Signs of edge decay":"边缘衰退的迹象","Watch for these patterns in your rolling data:":"留意滚动数据中的这些模式：","Declining profit factor over a 50+ trade window while execution quality remains consistent.":"超过 50 个交易窗口的利润系数下降，而执行质量保持一致。","Average winner shrinking while average loser stays the same or grows.":"平均赢家缩小，而平均输家保持不变或增长。","Outperformance days becoming rarer, or producing smaller returns than they used to.":"表现优异的日子变得越来越少，或者产生的回报比以前更少。","Recovery factor deteriorating: it takes longer to recover from the same-sized drawdown.":"恢复系数恶化：从相同规模的亏损中恢复需要更长的时间。","When you see these signals, the answer is not to trade harder. It is to go back to the data. Re-examine your setups. Study whether market conditions have shifted. Test adjustments on a small sample before committing capital. Adaptation is not abandonment. It is refinement.":"当您看到这些信号时，答案不是加大交易力度。还是要回到数据上来。重新检查您的设置。研究市场状况是否发生了变化。在投入资金之前，先对小样本进行测试调整。适应不是放弃。这是细化。","The consistency matrix":"一致性矩阵","True edge is not about one metric. It is about the relationship between all four:":"真正的优势与一个指标无关。这是关于这四个人之间的关系：","Expectancy":"预期","Proj.":"项目。","Profit Projection":"利润预测","In general: directional days stay directional. Choppy days stay choppy. Your model's awareness of regime, and your willingness to adapt when the data tells you to, is what separates professionals from gamblers.":"一般来说：定向日保持定向。波涛汹涌的日子继续波涛汹涌。你的模型对制度的认识，以及当数据告诉你时你是否愿意适应，这就是专业人士与赌徒的区别。","Pillar Three":"第三支柱","Emotional Control · The Human Element":"情绪控制·人的因素","Emotion cannot be suppressed. It can be noticed.":"情绪是无法压抑的。可以注意到。","The goal is not to become a machine. Emotion is part of being human, and trying to suppress it creates a pressure cooker that eventually explodes. The goal is to notice the emotion, acknowledge it, name it, and then choose your action based on your plan rather than your feeling.":"我们的目标不是成为一台机器。情感是人类的一部分，试图压抑它会造成一个最终爆炸的高压锅。目标是注意到这种情绪，承认它，命名它，然后根据你的计划而不是你的感觉来选择你的行动。","World Trading Cup · Fabio's Experience":"世界交易杯·法比奥的经历","During the World Trading Cup, Fabio shared his quarterly results publicly, including the drawdown periods. The reaction from the community was telling: \"Ah, so this is the performance of a World Trading Cup participant?\" People expected a flawless upward curve. The reality was periods of drawdown, recovery, and outperformance.":"在世界交易杯期间，法比奥公开分享了他的季度业绩，包括回撤期。社区的反应很能说明问题：“啊，这就是世界交易杯参赛者的表现吗？”人们期待着一条完美的上升曲线。现实是经历了回撤、复苏和表现优异的时期。","Even at the highest competitive level, drawdown is real and constant. What matters is how you respond to it, not whether you experience it.":"即使在最高的竞争水平，回撤也是真实且持续的。重要的是你如何应对它，而不是你是否经历过它。","The green-day pressure will kill you.":"绿日压力会杀了你。","The pressure of wanting to close every day green, whether from financial need, ego, social proof, or internal standards, is one of the most destructive forces in trading. It leads to overtrading, revenge trading, stop-moving, and premature exits. Outside pressure and inside pressure both converge on the same destructive behavior: forcing results that the market has not offered.":"想要每天关闭绿色的压力，无论是来自财务需求、自我、社会证明还是内部标准，都是交易中最具破坏性的力量之一。它会导致过度交易、报复性交易、止损和过早退出。外部压力和内部压力都集中在相同的破坏性行为上：强迫市场未提供的结果。","\"Accept the reality of your trading days. Win or loss per day does not matter if the math works out. Do not let emotion overcome you.\"":"“接受交易日的现实。如果计算结果正确，每天的输赢并不重要。不要让情绪战胜你。”","Build for the long term. This is a marathon, not a sprint. The trader who survives twenty losing days to capture ten exceptional days will outperform the one who blows up trying to make every single session profitable.":"着眼长远。这是一场马拉松，而不是短跑。能够熬过二十个亏损日并抓住十个特殊日的交易者，其表现将胜过那些竭尽全力让每一个交易日都盈利的交易者。","Premium Addendum":"保费附录","Advanced Method":"高级方法","The Secret of the World Trading Cup Performance":"世界交易杯表现的秘密","Snowball":"雪球","Effect":"影响","Aggressive risk management as a scaling method. Amplify the upside while keeping the downside constant. Built for traders who understand that the skew between negative and positive days is what builds a career.":"积极的风险管理作为一种扩展方法。放大上行空间，同时保持下行空间不变。专为那些了解消极日子和积极日子之间的偏差是建立职业生涯的交易者而设计。","As used in the World Trading Cup by Fabio 'Fabervaale' Valentini":"Fabio 'Fabervaale' Valentini 在世界交易杯中使用的","+545.1% performance across 2,350 executions. 70% of monthly profit came from an average of 6 trading days. Let that sink in.":"2,350 次执行中性能提高了 545.1%。每月70%的利润来自平均6个交易日。让它沉入其中。","The Snowball Effect":"雪球效应","Exposure Scaling":"曝光缩放","Core Principle · Adaptive Exposure":"核心原理·自适应曝光","Scale with the model, not against it.":"与模型一起扩展，而不是反对它。","The Snowball Effect is not about taking more risk. It is about allocating risk intelligently: reducing exposure when conditions are poor, holding steady when conditions are neutral, and scaling into profit when conditions are favorable. You are betting on the market regime, not on hope.":"雪球效应并不是要承担更多风险。它涉及明智地分配风险：在条件不佳时减少风险敞口，在条件中性时保持稳定，在条件有利时扩大利润。你押注于市场机制，而不是希望。","Model Underperforming":"模型表现不佳","Keep exposure":"保持曝光","reduced":"减少",". Capital preservation is the only objective.":"。保本是唯一的目标。","Model Performing":"模特表演","stable":"稳定的",". Execute the system as designed.":"。按设计执行系统。","Model Overperforming":"模型表现优异","Scale into profit.":"规模化转化为利润。","You are betting on confirmed market conditions.":"您押注于已确定的市场状况。","You only scale risk when the model is performing. You amplify the positive side and keep the negative side always the same. Be overprotective in defense. And eat hard when you eat.":"您只能在模型执行时衡量风险。你放大积极的一面，同时保持消极的一面始终不变。防守时过度保护。而且吃饭的时候要吃得很硬。","The Reload Method · Worked Example":"重新加载方法·工作示例","Example: 1R = $1,000":"示例：1R = $1,000","Negative Days · Defense Mode":"消极日子·防御模式","3 × SL hit":"3 × SL 命中","Walk away. Session over. Keep exposure reduced tomorrow.":"走开。会议结束。明天继续减少暴露。","Positive Days · Scaling Mode":"积极的日子 · 扩展模式","Directional day. 2 wins at 1:3 R:R":"定向日。 2 胜 1:3 R:R","Trade 1":"贸易1","Trade 2":"贸易2","Session total":"会话总数","The reload begins:":"重新加载开始：","Bank $3,000 → locked safe":"银行 $3,000 → 保险箱上锁","Remaining $3,000 becomes new risk capital":"剩余的 3,000 美元成为新的风险资本","New R = $1,500 per trade, 2 shots":"新 R = 每笔交易 1,500 美元，2 次","Win one at 3R":"在 3R 赢得一场","Lose one at 1R":"1R 输掉一个","Bank another $1,500 → reload again":"再存入 1,500 美元 → 再次充值","Banked total so far":"迄今为止银行存款总额","$4,500+ and still shooting":"4,500 美元以上，仍在拍摄中","The Asymmetry":"不对称性","Psychology · Why It's Safe":"心理学 · 为什么它是安全的","You bank profit at every stage.":"您在每个阶段都可以赚取利润。","The psychology of the Snowball Effect is what makes it sustainable. At every reload, you bank money. The capital you scale with is house money: profit that has already been locked. Your base risk, your 1R, never changes. Your downside is always capped at the same level.":"雪球效应的心理学使其可持续发展。每次重新加载时，您都会存钱。您扩大规模的资本是房屋资金：已经锁定的利润。您的基本风险，您的 1R，永远不会改变。你的缺点总是限制在同一水平。","The asymmetry is everything":"不对称就是一切","Your streak of drawdown stays the same. It is always capped at your original R and your hard guardrails. But your positive days become exponentially larger because you are compounding within the session using profits, not base capital.":"您的连续亏损保持不变。它始终以您原来的 R 和硬护栏为上限。但你的积极日子会成倍增长，因为你在交易期间使用的是利润而不是基础资本来进行复利。","You amplify the positive side and keep the negative side constant.":"你放大积极的一面，并保持消极的一面不变。","Acceleration in the equity line":"股本线加速","The Snowball creates acceleration in your equity curve on positive days while keeping the negative trajectory flat. Over time, this skew is what builds a career in trading.":"雪球在积极的日子里会加速你的资产曲线，同时保持消极的轨迹平坦。随着时间的推移，这种偏差就是建立交易职业的原因。","Directional days stay directional. Choppy days stay choppy. You are not predicting. You are reacting to confirmed conditions and scaling accordingly.":"定向日保持定向。波涛汹涌的日子继续波涛汹涌。你不是在预测。您正在对已确认的条件做出反应并相应地进行扩展。","The regime principle holds. Your only job is to recognize which day you are in, and respond with the appropriate exposure level.":"政权原则成立。您唯一的工作就是识别您所处的日子，并以适当的暴露水平做出反应。","\"The skew between the negative and the positive days in your trading will build your career as a trader.\"":"“交易中的消极日子和积极日子之间的偏差将塑造你作为交易者的职业生涯。”","Fabio 'Fabervaale' Valentini":"法比奥·瓦伦蒂尼","Closing":"闭幕式","Summary":"概括","Everything condensed":"一切都浓缩了","The complete framework.":"完整的框架。","Data is the foundation":"数据是基础","Log every trade. 100+ executions minimum. Know your WR, R:R, expectancy, drawdown, and profit factor. Below 1.1 PF, you are losing to fees.":"记录每笔交易。最少执行 100 多次。了解您的 WR、R:R、预期、回撤和利润系数。 PF 低于 1.1，您就会因费用而损失。","Losses are rent":"损失是租金","Accept them as the cost of doing business. Your stop loss is a monthly payment. Pay it. Stay in business. The profitable months more than cover it.":"接受它们作为开展业务的成本。您的止损是每月付款。付钱吧。继续做生意。盈利的月份远远超过了它。","Position sizing is survival":"头寸规模就是生存","Everything in R. Internal limits below firm limits. Understand how each R relates to your total drawdown allowance. Smaller accounts demand more discipline.":"R 中的一切。内部限制低于严格限制。了解每个 R 与您的总提款准备金有何关系。较小的账户需要更多的纪律。","Guardrails are non-negotiable":"护栏是不容妥协的","Max trades, max loss, max profit, next-day rules. Your fuel runs out. Fatigue kills edge. Circuit breakers override in-the-moment decisions.":"最大交易、最大损失、最大利润、次日规则。你的燃料耗尽了。疲劳杀死边缘。断路器优先于即时决策。","Strategy must evolve":"战略必须不断发展","Edges decay. Markets adapt. Your data shows you the truth over time. Adapt your strategy when the numbers demand it. Allow enough time. Do not overreact.":"边缘腐烂。市场会适应。随着时间的推移，您的数据会告诉您真相。当数字需要时调整你的策略。留出足够的时间。不要反应过度。","Emotion is noticed, not suppressed":"情绪被注意到，而不是被压抑","Green-day pressure will destroy you. Accept reality. Marathon, not sprint. The math works if you let it work.":"绿日压力会毁了你。接受现实。马拉松，不是短跑。如果你让它发挥作用，数学就会发挥作用。","The Snowball":"雪球","Scale with the model. Bank at every stage. Keep drawdown flat, accelerate winners. 70% of monthly profit comes from 6 days. The skew between your negative and positive days will build your career.":"随模型缩放。每个阶段的银行。保持回撤平稳，加速盈利。每月70%的利润来自6天。你的消极日子和积极日子之间的偏差将塑造你的职业生涯。","\"You don't need to protect yourself from the market.":"“你不需要保护自己免受市场的影响。","You need to protect the account from yourself.\"":"您需要保护该帐户免受您自己的侵害。”","The Trader's Survival Manual · as per Fabio 'Fabervaale' Valentini":"交易者生存手册 · 根据 Fabio 'Fabervaale' Valentini"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

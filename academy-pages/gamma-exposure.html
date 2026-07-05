@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/gamma-exposure/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamma Exposure | BSS Academy</title>
+<meta name="description" content="How institutional options flow forces market-maker hedging in NQ/ES, and how to read it." />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050507; --bg2: #0b0c10; --bg3: #101118;
+  --card: rgba(13,14,20,.9); --card-2: rgba(20,22,32,.88);
+  --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.13);
+  --txt: #ece7dd; --muted: #b9b1a3; --dim: #7a736b;
+  --red: #a00000; --red2: #d92f2f; --red3: #ff5a5a;
+  --green: #4ade80; --green-dim: rgba(74,222,128,.1); --green-border: rgba(74,222,128,.28);
+  --gold: #d4b15a; --gold-dim: rgba(212,177,90,.1); --gold-border: rgba(212,177,90,.28);
+  --blue: #9bb0c8; --blue-dim: rgba(155,176,200,.1); --blue-border: rgba(155,176,200,.28);
+  --purple: #b79ed1; --purple-dim: rgba(183,158,209,.1); --purple-border: rgba(183,158,209,.28);
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --radius: 12px; --max: 1200px;
+  --shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { min-height: 100vh; font-family: var(--font-sans); background: var(--bg); color: var(--txt); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+
+/* ── SUITE NAV ── */
+.suite-nav { position: sticky; top: 0; z-index: 1200; padding: 8px 18px; border-bottom: 1px solid var(--line); background: rgba(8,9,13,.88); backdrop-filter: blur(16px); }
+.suite-nav-shell { max-width: var(--max); margin: 0 auto; }
+.suite-nav-toggle { display: none; }
+.suite-nav-panel { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.suite-nav-links, .suite-nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.suite-nav-link, .suite-nav-btn { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.025); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; transition: all .18s; }
+.suite-nav-link:hover, .suite-nav-btn:hover { border-color: rgba(160,0,0,.42); color: var(--txt); background: rgba(160,0,0,.1); }
+.suite-nav-link.active { color: var(--txt); border-color: rgba(160,0,0,.42); background: rgba(160,0,0,.14); }
+@media (max-width: 640px) {
+  .suite-nav-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255,255,255,.025); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .suite-nav-toggle::-webkit-details-marker { display: none; }
+  .suite-nav-shell:not([open]) .suite-nav-panel { display: none; }
+  .suite-nav-shell[open] .suite-nav-panel { display: flex; flex-direction: column; margin-top: 10px; }
+}
+
+/* ── HERO ── */
+.hero { padding: 70px 24px 48px; border-bottom: 1px solid var(--line); background: radial-gradient(circle at 14% 0%, rgba(160,0,0,.16), transparent 42%), linear-gradient(180deg, var(--bg3) 0%, var(--bg) 80%); position: relative; overflow: hidden; }
+.hero-inner { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; align-items: center; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 18px; }
+.kicker::before { content: ''; width: 22px; height: 1px; background: rgba(255,255,255,.2); }
+h1 { font-family: var(--font-serif); font-size: clamp(40px,6vw,74px); line-height: .97; font-weight: 700; margin-bottom: 16px; }
+h1 em { color: var(--red); font-style: italic; }
+.hero-sub { font-family: var(--font-serif); font-style: italic; font-size: clamp(17px,2vw,24px); color: var(--muted); margin-bottom: 16px; }
+.hero-copy { font-size: 14.5px; color: var(--muted); max-width: 680px; line-height: 1.72; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--txt); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; transition: .2s; }
+.btn.primary { background: rgba(160,0,0,.16); border-color: rgba(217,47,47,.38); }
+.btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.22); }
+.hero-panel { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+.panel-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
+.panel-quote { font-family: var(--font-serif); font-size: 22px; line-height: 1.3; color: var(--txt); margin-bottom: 12px; }
+.panel-note { font-size: 13px; color: var(--muted); line-height: 1.65; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ── PAGE SHELL ── */
+.page { max-width: var(--max); margin: 0 auto; padding: 32px 24px 80px; }
+.anchor-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 32px; }
+.anchor-nav a { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg3); transition: .15s; }
+.anchor-nav a:hover { border-color: rgba(160,0,0,.42); background: rgba(160,0,0,.1); color: var(--txt); }
+
+/* ── SECTIONS ── */
+.section { margin-bottom: 56px; }
+.section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.section-head h2 { font-family: var(--font-serif); font-size: 28px; font-weight: 600; line-height: 1.1; }
+.section-head h2 em { color: var(--red); font-style: italic; }
+.section-num { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--red3); padding: 3px 7px; border: 1px solid rgba(217,47,47,.28); border-radius: 4px; background: rgba(160,0,0,.1); }
+.section-desc { font-family: var(--font-mono); font-size: 10px; color: var(--dim); margin-left: auto; letter-spacing: .06em; }
+.lead { color: var(--muted); font-size: 14.5px; max-width: 860px; margin-bottom: 20px; line-height: 1.72; }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+
+/* ── CARDS ── */
+.card { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 22px; position: relative; overflow: hidden; }
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); }
+.card.red-top::before { background: linear-gradient(90deg, transparent, rgba(217,47,47,.4), transparent); }
+.card.green-top::before { background: linear-gradient(90deg, transparent, rgba(74,222,128,.3), transparent); }
+.card.gold-top::before { background: linear-gradient(90deg, transparent, rgba(212,177,90,.3), transparent); }
+.card.blue-top::before { background: linear-gradient(90deg, transparent, rgba(155,176,200,.3), transparent); }
+.card.purple-top::before { background: linear-gradient(90deg, transparent, rgba(183,158,209,.3), transparent); }
+.card h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 10px; }
+.card p, .card li { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+.card ul { list-style: none; margin-top: 10px; }
+.card li { padding-left: 14px; position: relative; margin-top: 7px; }
+.card li::before { content: '—'; position: absolute; left: 0; color: var(--red3); font-size: 11px; }
+.card.green li::before { color: var(--green); }
+.card.gold li::before { color: var(--gold); }
+
+/* ── BADGE ── */
+.badge { display: inline-block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-bottom: 10px; }
+.badge.red { color: var(--red3); background: rgba(217,47,47,.1); border: 1px solid rgba(217,47,47,.22); }
+.badge.green { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+.badge.gold { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border); }
+.badge.blue { color: var(--blue); background: var(--blue-dim); border: 1px solid var(--blue-border); }
+.badge.purple { color: var(--purple); background: var(--purple-dim); border: 1px solid var(--purple-border); }
+.badge.dim { color: var(--dim); background: rgba(255,255,255,.04); border: 1px solid var(--line-2); }
+
+/* ── CALLOUT ── */
+.callout { margin-top: 16px; padding: 14px 18px; border-radius: var(--radius); background: rgba(160,0,0,.08); border-left: 2px solid rgba(217,47,47,.5); }
+.callout-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--red3); margin-bottom: 7px; }
+.callout p { font-size: 13.5px; color: var(--muted); }
+.callout.green { background: var(--green-dim); border-left-color: rgba(74,222,128,.5); }
+.callout.green .callout-label { color: var(--green); }
+
+/* ── CHAIN ── */
+.chain { display: flex; flex-direction: column; gap: 0; }
+.chain-item { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.chain-item:last-child { border-bottom: none; }
+.chain-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(160,0,0,.15); border: 1px solid rgba(217,47,47,.3); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; color: var(--red3); font-weight: 600; margin-top: 2px; }
+.chain-body { flex: 1; }
+.chain-title { font-size: 14px; font-weight: 600; color: var(--txt); margin-bottom: 4px; }
+.chain-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── HEDGE TABLE ── */
+.hedge-table-wrap { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+.hedge-table { width: 100%; border-collapse: collapse; }
+.hedge-table th { padding: 11px 16px; text-align: left; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line-2); }
+.hedge-table td { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13.5px; color: var(--muted); vertical-align: top; }
+.hedge-table tr:last-child td { border-bottom: none; }
+.hedge-table .key { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--txt); }
+.hedge-table .buy { color: var(--green); font-weight: 600; }
+.hedge-table .sell { color: var(--red3); font-weight: 600; }
+
+/* ── REGIME PANELS ── */
+.regime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.regime-panel { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 20px; }
+.regime-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-bottom: 12px; }
+.regime-title.neg { color: var(--red3); }
+.regime-title.pos { color: var(--green); }
+.regime-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.04); font-size: 13px; }
+.regime-row:first-of-type { border-top: none; }
+.regime-key { color: var(--dim); font-size: 12px; }
+.regime-val { font-weight: 600; color: var(--txt); font-size: 13px; }
+.regime-val.neg { color: var(--red3); }
+.regime-val.pos { color: var(--green); }
+
+/* ── TIME PHASES ── */
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.phase { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 20px; }
+.phase-time { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.phase-name { font-family: var(--font-serif); font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.phase-driver { display: inline-block; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-bottom: 10px; }
+.phase ul { list-style: none; }
+.phase li { padding: 5px 0 5px 13px; position: relative; font-size: 13px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.04); }
+.phase li:first-of-type { border-top: none; }
+.phase li::before { content: '›'; position: absolute; left: 0; color: var(--dim); }
+
+/* ── GEX LEVELS ── */
+.gex-level { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; }
+.gex-level + .gex-level { margin-top: 10px; }
+.gex-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.gex-level-title { font-weight: 600; font-size: 14px; color: var(--txt); margin-bottom: 4px; }
+.gex-level-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── CALENDAR ── */
+.calendar-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.calendar-row:last-child { border-bottom: none; }
+.cal-dates { flex-shrink: 0; width: 180px; }
+.cal-date { font-family: var(--font-mono); font-size: 10px; color: var(--gold); letter-spacing: .06em; }
+.cal-body { flex: 1; }
+.cal-title { font-size: 14px; font-weight: 600; color: var(--txt); margin-bottom: 4px; }
+.cal-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── CHECKLIST ── */
+.check-group { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 20px; }
+.check-group h3 { font-family: var(--font-serif); font-size: 19px; margin-bottom: 14px; }
+.check-group ul { list-style: none; }
+.check-group li { padding: 9px 0 9px 24px; position: relative; color: var(--muted); border-top: 1px solid rgba(255,255,255,.04); font-size: 13.5px; line-height: 1.55; }
+.check-group li:first-child { border-top: none; padding-top: 0; }
+.check-group li::before { content: '☐'; position: absolute; left: 0; color: var(--dim); }
+
+/* ── FOOTER ── */
+.footer-note { margin-top: 36px; padding: 20px 22px; border: 1px solid var(--line-2); border-radius: var(--radius); background: linear-gradient(180deg, rgba(160,0,0,.07), rgba(5,5,7,1)); color: var(--muted); font-size: 14px; line-height: 1.7; }
+strong { color: var(--txt); }
+
+@media (max-width: 900px) {
+  .hero-inner, .grid-2, .grid-3, .regime-grid, .phases { grid-template-columns: 1fr; }
+  .section-desc { margin-left: 0; }
+  .cal-dates { width: 140px; }
+}
+@media (max-width: 640px) {
+  .hero { padding: 48px 18px 36px; }
+  .page { padding: 20px 18px 60px; }
+  .anchor-nav { display: none; }
+}
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="light"] {
+  --bg: #F7F4EF; --bg2: #FFFFFF; --bg3: #F0EDE8;
+  --card: rgba(255,255,255,0.95); --card-2: rgba(240,237,232,0.95);
+  --line: rgba(0,0,0,.08); --line-2: rgba(0,0,0,.14);
+  --txt: #1C1A18; --muted: #6F6B62; --dim: #7C786F;
+  --red: #A00000; --red2: #C00000; --red3: #dc2626;
+  --green: #16a34a; --green-dim: rgba(22,163,74,.08); --green-border: rgba(22,163,74,.25);
+  --shadow: 0 20px 60px rgba(0,0,0,.10);
+}
+html[data-theme="light"] .suite-nav { background: rgba(247,244,239,.92); border-bottom-color: rgba(0,0,0,.08); }
+html[data-theme="light"] .suite-nav-toggle,
+html[data-theme="light"] .suite-nav-link,
+html[data-theme="light"] .suite-nav-btn { background: rgba(0,0,0,.025); }
+html[data-theme="light"] .kicker::before { background: rgba(0,0,0,.18); }
+html[data-theme="light"] .btn { background: rgba(0,0,0,.03); }
+html[data-theme="light"] .btn:hover { border-color: rgba(0,0,0,.20); }
+html[data-theme="light"] .card::before { background: linear-gradient(90deg, transparent, rgba(0,0,0,.08), transparent); }
+html[data-theme="light"] .badge.dim { background: rgba(0,0,0,.04); }
+html[data-theme="light"] .hedge-table th { background: rgba(0,0,0,.03); }
+html[data-theme="light"] .hedge-table td { border-bottom-color: rgba(0,0,0,.06); }
+html[data-theme="light"] .regime-row { border-top-color: rgba(0,0,0,.06); }
+html[data-theme="light"] .phase li { border-top-color: rgba(0,0,0,.06); }
+html[data-theme="light"] .check-group li { border-top-color: rgba(0,0,0,.06); }
+
+    /* ── Premium polish — dark-luxe, more contrast + hierarchy (appended last) ── */
+    .section-head, .head-bar { position: relative; }
+    .section-head h2, .head-bar h2 { letter-spacing: -0.015em; }
+    .callout, .principle-box, .pattern-block { transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s; }
+    .callout:hover { box-shadow: 0 8px 24px -16px rgba(0,0,0,0.6); }
+    .module-card, .concept-card, .study-card, .pcard, .pattern-block, .card, .strategy-card, .fractal-level, .setup-box, .regime-panel, .phase {
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover, .concept-card:hover, .study-card:hover, .pcard:hover, .pattern-block:hover, .card:hover, .strategy-card:hover, .setup-box:hover, .regime-panel:hover, .phase:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -16px rgba(0,0,0,0.65);
+    }
+    /* Cleaner visited links — kill browser purple */
+    .shell a:visited, .shell a:active,
+    main a:visited, main a:active,
+    .pcard a:visited, .pcard a:active { color: inherit; }
+    /* Tighter, sharper bullet lists */
+    .pcard-signals li, .card ul li, .pattern-block ul li, .signal-table td, .hedge-table td { line-height: 1.55; }
+    /* Subtle inner highlight on card surfaces */
+    .pcard, .concept-card, .card, .study-card, .strategy-card, .regime-panel, .phase, .setup-box, .pattern-block {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    }
+
+    /* ── MODULE TABS ── two surfaces inside the same module */
+    .module-tabs { border-bottom: 1px solid var(--line); background: rgba(8,9,13,.88); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 1100; }
+    .module-tabs-shell { max-width: var(--max); margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+    .module-tabs-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); padding-bottom: 12px; }
+    .module-tabs-label em { color: var(--red3); font-style: normal; }
+    .module-tabs-list { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+    .module-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 8px 8px 0 0; border: 1px solid var(--line-2); border-bottom: 1px solid transparent; background: rgba(255,255,255,.025); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; transition: .18s; position: relative; top: 1px; }
+    .module-tab:hover { color: var(--txt); border-color: rgba(160,0,0,.42); background: rgba(160,0,0,.1); }
+    .module-tab.active { color: var(--txt); border-color: rgba(217,47,47,.5); border-bottom-color: var(--bg); background: linear-gradient(180deg, rgba(160,0,0,.22), rgba(160,0,0,.04)); }
+    .module-tab .tab-num { font-size: 8.5px; color: var(--red3); letter-spacing: .14em; }
+    .module-tab.active .tab-num { color: var(--red3); }
+    @media (max-width: 640px) {
+      .module-tabs-shell { padding: 10px 18px 0; gap: 12px; }
+      .module-tabs-label { padding-bottom: 6px; }
+      .module-tabs-list { margin-left: 0; width: 100%; }
+      .module-tab { flex: 1 1 auto; justify-content: center; }
+    }
+    html[data-theme="light"] .module-tabs { background: rgba(247,244,239,.92); border-bottom-color: rgba(0,0,0,.08); }
+    html[data-theme="light"] .module-tab { background: rgba(0,0,0,.025); }
+
+  </style>
+</head>
+<body>
+
+<nav class="module-tabs" aria-label="Module sections">
+  <div class="module-tabs-shell">
+    <span class="module-tabs-label">Module 03 &middot; Gamma <em>Exposure</em></span>
+    <div class="module-tabs-list">
+      <a class="module-tab active" href="/gamma-exposure/">
+        <span class="tab-num">01</span><span>Foundations</span>
+      </a>
+      <a class="module-tab" href="/gamma-exposure/convexity/">
+        <span class="tab-num">02</span><span>Convexity Masterclass</span>
+      </a>
+      <a class="module-tab" href="/gamma-exposure/neural-recognition/#gex">
+        <span class="tab-num">03</span><span>Neural GEX Recognition</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="kicker">Phase 1 · Reading the Market · Module 03</div>
+      <h1>Gamma <em>Exposure</em></h1>
+      <p class="hero-sub">The dealer is not betting. They are complying.</p>
+      <p>Seventy to eighty percent of intraday NQ and ES flow is market makers hedging institutional options. Not sentiment, not retail, not patterns. Understanding this forced, predictable flow gives you the weather report before the waves form. This module explains why the dealer must trade, in what direction, and how to read the map they leave behind.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#mechanics">The mechanics</a>
+        <a class="btn" href="#gex-map">GEX map</a>
+        <a class="btn" href="#checklist">Checklist</a>
+      </div>
+    </div>
+    <aside class="hero-panel">
+      <div class="panel-label">Core principle</div>
+      <div class="panel-quote">"The dominant intraday actor is responding to a forced input, in a known direction, with regulatory urgency."</div>
+      <div class="panel-note">This is not a view on direction. It is a forecast of the dealer's response function. Combine it with order-flow triggers for a complete picture.</div>
+    </aside>
+  </div>
+</header>
+
+<main class="page">
+  <nav class="anchor-nav" aria-label="Section navigation">
+    <a href="#causal-chain">Causal chain</a>
+    <a href="#mechanics">Hedging mechanics</a>
+    <a href="#treadmill">Gamma's treadmill</a>
+    <a href="#greeks">The four Greeks</a>
+    <a href="#zero-dte">0DTE revolution</a>
+    <a href="#time-of-day">Time of day</a>
+    <a href="#gex-map">GEX map</a>
+    <a href="#calendar">Calendar events</a>
+    <a href="#with-order-flow">With order flow</a>
+    <a href="#mistakes">Mistakes</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#cheatsheet">GEXBOT cheatsheet</a>
+  </nav>
+
+  <!-- ── 01: THE CAUSAL CHAIN ── -->
+  <section class="section" id="causal-chain">
+    <div class="section-head">
+      <h2>The <em>causal chain</em></h2>
+      <span class="section-num">01</span>
+      <span class="section-desc">Why intraday moves are more predictable than you think</span>
+    </div>
+    <p class="lead">Technical indicators describe past prices. Gamma exposure describes the forced obligations of the largest intraday participant. The difference is causal upstream: you can know, before a move happens, that the dealer will have to trade in a specific direction. That is not pattern-matching. It is reading the compliance obligation.</p>
+
+    <div style="background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);padding:22px;margin-bottom:16px;">
+      <div class="chain">
+        <div class="chain-item">
+          <div class="chain-num">1</div>
+          <div class="chain-body">
+            <div class="chain-title">Institutions are forced to buy options</div>
+            <div class="chain-text">Pension funds, insurers, and asset managers hold billions in equities. They cannot sell during a scare: too slow, too expensive, too tax-inefficient. Instead they buy puts as portfolio insurance. This flow is <strong>chronic, forced, and predictable</strong>. Not market-timed speculation. The same premiums get bought every month, quarter after quarter, regardless of outlook.</div>
+          </div>
+        </div>
+        <div class="chain-item">
+          <div class="chain-num">2</div>
+          <div class="chain-body">
+            <div class="chain-title">Market makers are forced to accept those trades</div>
+            <div class="chain-text">Designated market makers (Citadel, Susquehanna, Jane Street, Optiver, IMC, Wolverine) are contractually obligated to post two-sided quotes. They cannot refuse. Their inventory (the "warehouse") fills up with one-sided exposure. A single event can leave them short millions of puts against a fraction of that in offsetting longs.</div>
+          </div>
+        </div>
+        <div class="chain-item">
+          <div class="chain-num">3</div>
+          <div class="chain-body">
+            <div class="chain-title">MMs are forced to hedge that inventory in futures</div>
+            <div class="chain-text">Risk management obligation: the book's net directional exposure (delta) must be approximately zero at the close, every day. Failure to hedge exposes the firm to uncapped directional loss. The hedge instrument is NQ or ES futures, because those futures track the same underlying used in the options pricing formula. The link is mechanical, not coincidental.</div>
+          </div>
+        </div>
+        <div class="chain-item">
+          <div class="chain-num">4</div>
+          <div class="chain-body">
+            <div class="chain-title">That futures flow shows up on your chart</div>
+            <div class="chain-text">When a pension fund buys NDX puts, the MM eventually sells NQ futures. When institutions buy calls, the MM buys NQ futures. These are not opinions. They are forced executions with known direction and size. You trade the same instrument the dealer uses to hedge. Their compliance is visible in real time.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">The key reframe</div>
+      <p>Moving averages, RSI, and MACD describe what price has already done, repackaged into a new shape. Gamma exposure describes what a forced participant <strong>must do next</strong>. Those are categorically different inputs. Retail is a small fraction of intraday volume. The dominant flow is institutions and their hedging activity. Read the dominant flow.</p>
+    </div>
+  </section>
+
+  <!-- ── 02: HEDGING MECHANICS ── -->
+  <section class="section" id="mechanics">
+    <div class="section-head">
+      <h2>The hedging <em>mechanics</em></h2>
+      <span class="section-num">02</span>
+      <span class="section-desc">How options flow becomes futures flow</span>
+    </div>
+    <p class="lead">Every options trade forces a specific futures trade. The direction is not a guess. It is determined by the option's delta and the dealer's obligation to stay flat. Learn the two base cases and everything else follows.</p>
+
+    <div class="hedge-table-wrap" style="margin-bottom:20px;">
+      <table class="hedge-table">
+        <thead>
+          <tr><th>Client trade</th><th>MM position</th><th>MM's delta exposure</th><th>MM's futures hedge</th><th>Market effect</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="key">Buys a call</span></td>
+            <td>Short call</td>
+            <td>Negative (loses on rally)</td>
+            <td><span class="buy">Buys NQ futures</span></td>
+            <td>Upward pressure on NQ</td>
+          </tr>
+          <tr>
+            <td><span class="key">Buys a put</span></td>
+            <td>Short put</td>
+            <td>Positive (loses on decline)</td>
+            <td><span class="sell">Sells NQ futures</span></td>
+            <td>Downward pressure on NQ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card red-top">
+        <div class="badge red">Call hedging</div>
+        <h3>Client buys call → MM buys NQ</h3>
+        <p>The MM sold the call. As NDX rises, the call gains value and the MM's short position loses money. To neutralise this, the MM buys NQ futures. The higher the call's delta (closer to in-the-money), the more futures required. Deep in-the-money calls require almost full-notional hedging.</p>
+        <ul>
+          <li>At-the-money call has delta ~0.50 → moderate hedge</li>
+          <li>Deep ITM call has delta ~0.95 → near full-size hedge</li>
+          <li>The hedge buying is visible as buying pressure on your NQ chart</li>
+        </ul>
+      </div>
+      <div class="card red-top">
+        <div class="badge red">Put hedging</div>
+        <h3>Client buys put → MM sells NQ</h3>
+        <p>The MM sold the put. As NDX falls, the put gains value and the MM loses on the short position. To neutralise, the MM sells NQ futures. During panics, when many funds simultaneously buy puts, many MMs simultaneously sell NQ, amplifying the very decline the institutions were hedging against.</p>
+        <ul>
+          <li>At-the-money put has delta ~−0.50 → meaningful sell hedge</li>
+          <li>Panic flow: simultaneous put-buying → simultaneous NQ selling</li>
+          <li>The sell pressure accelerates the decline it was meant to insure against</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px;">
+      <div class="callout-label">The systemic irony</div>
+      <p>Institutional put-buying during a panic forces MM futures selling that amplifies the decline. The hedge creates part of the move it is protecting against. This is the structural reason equity sell-offs tend to be faster and sharper than rallies. The mechanism has a formal name: <strong>negative-gamma cascade</strong>.</p>
+    </div>
+  </section>
+
+  <!-- ── 03: GAMMA'S TREADMILL ── -->
+  <section class="section" id="treadmill">
+    <div class="section-head">
+      <h2>Gamma's <em>treadmill</em></h2>
+      <span class="section-num">03</span>
+      <span class="section-desc">The static hedge stops being correct the moment price moves</span>
+    </div>
+    <p class="lead">Setting the initial hedge is step one. The problem: every price move changes the option's delta, which means the hedge size is immediately wrong. The MM must continuously re-hedge. This is the treadmill: the more price moves, the faster they have to run.</p>
+
+    <div class="regime-grid">
+      <div class="regime-panel">
+        <div class="regime-title neg">Negative gamma regime (typical)</div>
+        <div class="regime-row"><span class="regime-key">Who holds net long options</span><span class="regime-val">Clients</span></div>
+        <div class="regime-row"><span class="regime-key">Dealer gamma</span><span class="regime-val neg">Negative</span></div>
+        <div class="regime-row"><span class="regime-key">On a rally</span><span class="regime-val neg">MM buys more → amplifies rally</span></div>
+        <div class="regime-row"><span class="regime-key">On a sell-off</span><span class="regime-val neg">MM sells more → accelerates drop</span></div>
+        <div class="regime-row"><span class="regime-key">Volatility effect</span><span class="regime-val">Higher vol, trending</span></div>
+        <div class="regime-row"><span class="regime-key">Session character</span><span class="regime-val">Directional, follow-through</span></div>
+      </div>
+      <div class="regime-panel">
+        <div class="regime-title pos">Positive gamma regime (less common)</div>
+        <div class="regime-row"><span class="regime-key">Who holds net long options</span><span class="regime-val">Dealer</span></div>
+        <div class="regime-row"><span class="regime-key">Dealer gamma</span><span class="regime-val pos">Positive</span></div>
+        <div class="regime-row"><span class="regime-key">On a rally</span><span class="regime-val pos">MM sells into rally → dampens it</span></div>
+        <div class="regime-row"><span class="regime-key">On a sell-off</span><span class="regime-val pos">MM buys dip → supports price</span></div>
+        <div class="regime-row"><span class="regime-key">Volatility effect</span><span class="regime-val">Lower vol, mean-reverting</span></div>
+        <div class="regime-row"><span class="regime-key">Session character</span><span class="regime-val">Choppy, range-bound</span></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">The gamma flip</div>
+      <p>The level where the dealer's net gamma flips from negative to positive is the single most important price reference in this framework. Below the flip: dealer amplifies moves (negative gamma, trending). Above it: dealer dampens moves (positive gamma, mean-reversion). This level changes daily and is the first thing to identify on the GEX map.</p>
+    </div>
+
+    <div class="callout green" style="margin-top:10px;">
+      <div class="callout-label">GEX defined</div>
+      <p><strong>Gamma Exposure (GEX)</strong> is a map of how much hedging the MM will be forced to do at each price level per 1% move of the underlying. It is a forecast of forced flow, level by level. Not a forecast of direction. The trigger still comes from order flow. The regime comes from GEX.</p>
+    </div>
+  </section>
+
+  <!-- ── 04: THE FOUR GREEKS ── -->
+  <section class="section" id="greeks">
+    <div class="section-head">
+      <h2>The four <em>Greeks</em> that drive hedging</h2>
+      <span class="section-num">04</span>
+      <span class="section-desc">Each one is a way the delta-zero rule can be broken</span>
+    </div>
+    <p class="lead">The MM must keep their book's net delta at zero daily. The four Greeks below are every way that delta can silently drift. Each drift requires a futures hedge adjustment. Learn what moves delta, and you know when the dealer is forced to trade.</p>
+
+    <div class="grid-2">
+      <div class="card red-top">
+        <div class="badge red">Delta</div>
+        <h3>The exposure the dealer must zero out</h3>
+        <p>Delta is the option's current directional exposure, a number between −1 and +1. A call at-the-money has delta ~0.50: for every $1 NDX rises, the call gains $0.50. The MM sums every option in their book and must neutralise that total via futures. <strong>Delta is the score. Zero is the target. Every night.</strong></p>
+        <ul>
+          <li>Call options: positive delta (0 to +1)</li>
+          <li>Put options: negative delta (−1 to 0)</li>
+          <li>At-the-money: ~±0.50; deep ITM: ~±1.0; far OTM: ~0</li>
+        </ul>
+      </div>
+      <div class="card red-top">
+        <div class="badge red">Gamma</div>
+        <h3>How fast the hedge needs to change</h3>
+        <p>Gamma is delta's rate of change per $1 of underlying move. High gamma: every small price move forces a large hedge adjustment. Low gamma: the hedge barely needs adjusting. The treadmill from the previous section. Gamma is always highest <strong>near the strike, near expiry</strong>. That is why 0DTE options are so explosive.</p>
+        <ul>
+          <li>Dealer negative gamma → hedging amplifies price moves</li>
+          <li>Dealer positive gamma → hedging dampens price moves</li>
+          <li>Gamma peaks at the strike and near expiry. 0DTE is the extreme case.</li>
+        </ul>
+      </div>
+      <div class="card blue-top">
+        <div class="badge blue">Vanna</div>
+        <h3>Volatility shifts force the hedge</h3>
+        <p>Vanna measures how delta changes when implied volatility moves. A VIX spike raises implied vol → all OTM options become "more likely" to finish in the money → their delta increases. The MM's book suddenly has more delta than it did, even though price has not moved. <strong>Vanna is what links VIX events to NQ futures flow with no price catalyst.</strong></p>
+        <ul>
+          <li>VIX spike → OTM puts gain delta → MM must sell more NQ</li>
+          <li>VIX drop → options lose delta → forced buying to rebalance</li>
+          <li>Explains sharp NQ moves on vol prints with no apparent price trigger</li>
+        </ul>
+      </div>
+      <div class="card gold-top">
+        <div class="badge gold">Charm</div>
+        <h3>Time itself forces the hedge</h3>
+        <p>Charm measures how delta drifts as time passes, independent of price. ITM options drift toward delta ±1. OTM options drift toward delta 0. The clock moves delta even on a completely flat day. Charm accelerates aggressively in the final 2–3 hours before expiry, with peak impact in the <strong>1:30–4:30 PM window</strong> for 0DTE options.</p>
+        <ul>
+          <li>Afternoon charm forces futures adjustments even without price moves</li>
+          <li>Creates mechanical late-day drift and reversals near closing strikes</li>
+          <li>The reason the last hour of a 0DTE session can be violent without new catalysts</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:2px;">
+      <div class="callout-label">Why these four and not Theta or Vega?</div>
+      <p>Theta and Vega affect the <em>price</em> of options. They show up in the MM's P&amp;L but do not directly move delta. Delta, Gamma, Vanna, and Charm are tracked obsessively because each one is a distinct way the delta-zero mandate gets broken. Fix those four and the book is clean.</p>
+    </div>
+  </section>
+
+  <!-- ── 05: 0DTE REVOLUTION ── -->
+  <section class="section" id="zero-dte">
+    <div class="section-head">
+      <h2>The <em>0DTE</em> revolution</h2>
+      <span class="section-num">05</span>
+      <span class="section-desc">Why post-2022 markets behave differently</span>
+    </div>
+    <p class="lead">In 2022, the CBOE introduced daily SPX and NDX expirations. Same-day options (0DTE) now account for 59% of all options volume. That single structural change compressed the entire hedging cycle from weeks into hours, and concentrated gamma into much narrower price bands.</p>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="badge dim">Volume share</div>
+        <h3 style="font-size:40px;line-height:1;">59%</h3>
+        <p>of daily options volume is in contracts that will not exist tomorrow morning. The majority of all options-driven hedging flow is compressed into one 6.5-hour session.</p>
+      </div>
+      <div class="card">
+        <div class="badge dim">The F1 analogy</div>
+        <h3>350 km/h vs 80 km/h</h3>
+        <p>Monthly option hedging is 80 km/h: plenty of time to brake and ease through corners. 0DTE hedging is 350 km/h: the same corner requires immediate, aggressive, one-directional execution with no margin for correction.</p>
+      </div>
+      <div class="card">
+        <div class="badge dim">Gamma shape</div>
+        <h3>Spike-shaped gamma: narrow bands</h3>
+        <p>0DTE gamma is concentrated in a tiny price band around the strike. Monthly gamma spreads broadly across a wide price range. The 0DTE dealer has almost no time to ease into a hedge. Each move near a strike triggers violent, immediate hedging.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">What changed on your chart</div>
+      <p>If you traded NQ before 2022, you may have noticed sessions feel more concentrated: sharper moves at specific levels, more violent reversals, cleaner closes near round strikes. That is not your imagination. The rise of 0DTE compressed predictable hedging flow into narrower windows and tighter price bands. <strong>The post-0DTE world is structurally different from what preceded it.</strong></p>
+    </div>
+  </section>
+
+  <!-- ── 06: TIME OF DAY ── -->
+  <section class="section" id="time-of-day">
+    <div class="section-head">
+      <h2>Time-of-day <em>structure</em></h2>
+      <span class="section-num">06</span>
+      <span class="section-desc">Three distinct phases every session</span>
+    </div>
+    <p class="lead">The 0DTE session divides naturally into three phases, each dominated by a different Greek. The transition between phases is not a clock event. It is a shift in which force is driving dealer hedging. Knowing which phase you are in tells you whether to lean with the move or stand aside.</p>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-time">9:30 AM – 11:30 AM NY</div>
+        <div class="phase-name">Gamma phase</div>
+        <span class="phase-driver badge red">Price-driven</span>
+        <ul>
+          <li>Gamma is the dominant force: price moves force immediate re-hedging</li>
+          <li>Sessions in negative gamma trend strongly with follow-through</li>
+          <li>Lean with the direction established in the first hour</li>
+          <li>Avoid mean-reverting setups: the amplification mechanism works against fades</li>
+          <li>Highest hedging urgency of the day</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-time">11:30 AM – 1:30 PM NY</div>
+        <div class="phase-name">Transition</div>
+        <span class="phase-driver badge dim">Lower urgency</span>
+        <ul>
+          <li>Gamma hedging intensity drops (lunch lull)</li>
+          <li>Neither gamma nor charm dominates yet</li>
+          <li>Two-sided, lower conviction price action</li>
+          <li>Smaller size, tighter stops, or stand aside</li>
+          <li>Good time to re-read the GEX map for the afternoon</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="phase-time">1:30 PM – 4:30 PM NY</div>
+        <div class="phase-name">Charm/theta phase</div>
+        <span class="phase-driver badge gold">Time-driven</span>
+        <ul>
+          <li>Charm takes over: time itself forces delta adjustments</li>
+          <li>OTM options drift toward delta 0; ITM drift toward ±1</li>
+          <li>Mechanical pull toward closing strikes even without news</li>
+          <li>Late-session reversals common as gamma collapses near expiry</li>
+          <li>Last 30–60 min can be violent as 0DTE expiry mechanics peak</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 07: THE GEX MAP ── -->
+  <section class="section" id="gex-map">
+    <div class="section-head">
+      <h2>Reading the <em>GEX map</em></h2>
+      <span class="section-num">07</span>
+      <span class="section-desc">Level by level, what the dealer is forced to do</span>
+    </div>
+    <p class="lead">The GEX map shows how much hedging the dealer will be forced to do at each price level per 1% move of the underlying. It is not a price target. It is a forecast of how the dominant intraday participant will react to whatever price does. Match this with order-flow confirmation for the full picture.</p>
+
+    <div style="margin-bottom:20px;">
+      <div class="gex-level">
+        <div class="gex-dot" style="background:rgba(217,47,47,.7);"></div>
+        <div>
+          <div class="gex-level-title">Gamma flip: zero gamma (the most important level)</div>
+          <div class="gex-level-text">Where the dealer's net gamma changes sign. Below this level: negative gamma, dealer amplifies moves (trending). Above it: positive gamma, dealer dampens moves (mean-reverting). Price oscillating near the flip is indeterminate. Price breaking decisively through it is a regime change. Mark this before every session.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:rgba(74,222,128,.7);"></div>
+        <div>
+          <div class="gex-level-title">Call wall: heavy call open interest above market</div>
+          <div class="gex-level-text">When price approaches a call wall, the dealer is long large calls (clients wrote those upside calls). They have been selling NQ into the rally to stay flat (positive gamma). This mechanical selling creates a cap: price stalls or rejects. A clean break through a call wall with momentum is significant: it forces rapid dealer re-hedging in the same direction, accelerating the move.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:rgba(212,177,90,.7);"></div>
+        <div>
+          <div class="gex-level-title">Put wall: heavy put open interest below market</div>
+          <div class="gex-level-text">When price approaches a put wall, the dealer is short large puts (clients bought those puts as downside protection). The dealer has sold futures to hedge the negative gamma. As price bounces away from the put wall, those puts move back out of the money, delta shrinks, and the dealer buys back futures. That mechanical buying is what creates the support. The put wall acts as a floor until it breaks. When it breaks, it becomes a trap.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:rgba(155,176,200,.6);"></div>
+        <div>
+          <div class="gex-level-title">Positive GEX zone: price likely to pin and mean-revert</div>
+          <div class="gex-level-text">When net GEX is strongly positive at the current price, the dealer is long gamma. They sell rallies and buy dips mechanically. Price tends to oscillate within a range, vol compresses, and breakouts fail. High-IV crush setups work well here. Do not chase breakouts in positive GEX.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:rgba(217,47,47,.5);"></div>
+        <div>
+          <div class="gex-level-title">Negative GEX zone: price likely to trend and extend</div>
+          <div class="gex-level-text">When net GEX is strongly negative, the dealer is short gamma. They buy rallies and sell dips to rebalance, amplifying the move in progress. Breakouts extend further. Sell-offs accelerate. Mean-reversion setups have lower quality. Ride the move rather than fading it.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 08: CALENDAR EVENTS ── -->
+  <section class="section" id="calendar">
+    <div class="section-head">
+      <h2>Calendar <em>events</em></h2>
+      <span class="section-num">08</span>
+      <span class="section-desc">Predictable forced-flow dates: mark them now</span>
+    </div>
+    <p class="lead">Certain calendar dates concentrate institutional options flow into a narrow window, creating regime-different sessions. Normal edge shrinks; the dominant force is mechanical, not sentiment-driven. The rule for all of them: identify the direction in the first hour, then lean with it and hold longer than usual.</p>
+
+    <div style="background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);padding:22px;">
+      <div class="calendar-row">
+        <div class="cal-dates">
+          <div class="cal-date">Mar 31 · Jun 30</div>
+          <div class="cal-date">Sep 30 · Dec 31</div>
+        </div>
+        <div class="cal-body">
+          <div class="cal-title">JP Morgan quarterly collar: the "train" days</div>
+          <div class="cal-text">The JPMorgan Hedged Equity Fund (JHEQX) rolls a zero-cost collar on ~$20B+ of SPX exposure at every quarter-end. Dealers absorb all three legs (long put, short call, long underlying) and hedge via ES/SPX futures over several hours. The result is a one-directional trending session whose direction depends on where spot sits relative to the new collar strikes. <strong>Confirm direction in the first hour, do not mean-revert, "there's a train coming."</strong> Dozens of other funds run similar programs, multiplying the effect. Hold winners longer than usual. The flow is mechanical and may take a full day to complete.</div>
+        </div>
+      </div>
+      <div class="calendar-row">
+        <div class="cal-dates">
+          <div class="cal-date">3rd Friday</div>
+          <div class="cal-date">of every month</div>
+        </div>
+        <div class="cal-body">
+          <div class="cal-title">Monthly OPEX: existing hedges unwind or roll</div>
+          <div class="cal-text">Monthly options expire. Institutional hedges built up over the prior weeks are either allowed to expire, closed, or rolled to the next month. The unwinding of put hedges can create artificial upside pressure (short gamma positions released). The rolling creates new large flows in the next expiry cycle. GEX levels shift sharply after OPEX. Re-read the map for the following session.</div>
+        </div>
+      </div>
+      <div class="calendar-row">
+        <div class="cal-dates">
+          <div class="cal-date">3rd Friday of</div>
+          <div class="cal-date">Mar · Jun · Sep · Dec</div>
+        </div>
+        <div class="cal-body">
+          <div class="cal-title">Triple witching: the heaviest OPEX</div>
+          <div class="cal-text">Stock options, index options, and futures all expire simultaneously. Volume concentrates, GEX distortions are at their largest, and late-day pinning near major strikes is common. These sessions combine the dynamics of monthly OPEX with added futures-rollover mechanics. Treat them as a regime-different day and prefer smaller position sizes until the direction is confirmed and the close approaches.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 09: WITH ORDER FLOW ── -->
+  <section class="section" id="with-order-flow">
+    <div class="section-head">
+      <h2>Combining with <em>order flow</em></h2>
+      <span class="section-num">09</span>
+      <span class="section-desc">GEX is the weather. Order flow is the trigger.</span>
+    </div>
+    <p class="lead">GEX alone does not tell you when to enter. It tells you how the dealer will respond to whatever price does. That is the response function, not the signal. Order flow gives you the trigger: when size hits a level and price reacts in a specific way, you have both the context (regime) and the confirmation (execution). Neither alone is enough.</p>
+
+    <div class="callout green" style="margin-bottom:14px;">
+      <div class="callout-label">Regime × trigger, in two shapes</div>
+      <p>Negative gamma + a put wall giving way = continuation; the dealer's amplification carries the move. Positive gamma + exhaustion at the call wall = fade; the dealer is already selling every rally for you. Both shapes are prescribed as named setups in §12 — Waterfall and Pin — with their dealer mechanics and invalidations.</p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">The surfing analogy</div>
+      <p>Order-flow traders are surfers: they read the waves, position themselves, and ride. GEX is the weather report offshore. You can surf without it. But knowing whether it's a calm day (positive gamma, mean-reverting waves) or a storm (negative gamma, big trending swells) determines which waves to catch and which to avoid. Fabio teaches the surfing. Gamma exposure reads the weather.</p>
+    </div>
+  </section>
+
+  <!-- ── 10: MISTAKES ── -->
+  <section class="section" id="mistakes">
+    <div class="section-head">
+      <h2>How traders <em>misuse</em> this</h2>
+      <span class="section-num">10</span>
+      <span class="section-desc">Common errors with GEX-based thinking</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Trading GEX levels as exact price targets</h3>
+        <p>GEX levels are hedging concentration zones, not tick-precise support and resistance. The call wall is where dealer selling intensifies, not a guaranteed ceiling. Use GEX levels as zones that inform the read, then let order flow confirm the actual reaction at that level.</p>
+      </div>
+      <div class="card">
+        <h3>Ignoring which phase of the day you're in</h3>
+        <p>A fade setup at 10 AM in a negative-gamma regime is the wrong trade. The amplification mechanism is working against you. The same setup at 2 PM in the charm phase with a weakening put wall can be excellent. Phase awareness is not optional.</p>
+      </div>
+      <div class="card">
+        <h3>Fading the regime on calendar event days</h3>
+        <p>On quarter-end, OPEX, and triple-witching days, the directional flow is mechanical and institutional-scale. Normal mean-reversion edge shrinks. Selling into a JPM-collar-driven rally has a very bad structural expectation. Mark the calendar. Trade with the forced flow, not against it.</p>
+      </div>
+      <div class="card">
+        <h3>Treating all sessions as identical</h3>
+        <p>The GEX map changes daily as options positions expire and new positions open. A level that held yesterday may not exist today. Read the current day's GEX map. Yesterday's map is stale. After OPEX especially, the entire configuration resets.</p>
+      </div>
+      <div class="card">
+        <h3>Thinking GEX predicts direction</h3>
+        <p>GEX is a response function, not a directional forecast. It tells you how the dealer will react to whatever happens. It does not tell you whether the market will rally or decline. You still need a directional premise (from context, order flow, or structure) before using GEX to size and time the trade.</p>
+      </div>
+      <div class="card">
+        <h3>Using GEX without an order-flow trigger</h3>
+        <p>Buying at a put wall because "GEX says it should hold" is not a trade. It is a hope with a structural rationale attached. The floor is only real if the order flow at that level confirms it. Wait for the print, the pace, and the price response before executing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 11: CHECKLIST ── -->
+  <section class="section" id="checklist">
+    <div class="section-head">
+      <h2>Execution <em>checklist</em></h2>
+      <span class="section-num">11</span>
+      <span class="section-desc">Before acting on any GEX-influenced read</span>
+    </div>
+    <div class="grid-2">
+      <div class="check-group">
+        <h3>Pre-session preparation</h3>
+        <ul>
+          <li>Identify the gamma flip level for today's session</li>
+          <li>Note the nearest call wall above and put wall below</li>
+          <li>Determine whether current price sits in positive or negative GEX territory</li>
+          <li>Check if today is a calendar event (quarter-end, OPEX, triple witching)</li>
+          <li>Mark the three time-phase transitions on your chart</li>
+          <li>Know which phase of the 0DTE cycle will dominate when you plan to trade</li>
+        </ul>
+      </div>
+      <div class="check-group">
+        <h3>At the trade level</h3>
+        <ul>
+          <li>Is GEX context aligned with the trade direction (regime confirmation)?</li>
+          <li>Is there order-flow confirmation at the level, not just a GEX zone?</li>
+          <li>Am I in the correct phase of the day for this type of setup?</li>
+          <li>If near a call or put wall: is it holding or breaking? Know which one before acting.</li>
+          <li>On a calendar event day: am I aligned with the mechanical flow, not fading it?</li>
+          <li>Stop defined beyond the GEX level, not inside the hedging zone</li>
+        </ul>
+      </div>
+      <div class="check-group">
+        <h3>Reasons to stand down</h3>
+        <ul>
+          <li>Price is straddling the gamma flip with no clear breakout direction</li>
+          <li>Session is in the 11:30–1:30 transition (low conviction phase)</li>
+          <li>Calendar event day with direction not confirmed after the first hour</li>
+          <li>GEX map is unclear (levels very close together, major expiry just happened)</li>
+          <li>No order-flow trigger: trading the GEX level alone</li>
+          <li>You have not read today's GEX configuration, only yesterday's map</li>
+        </ul>
+      </div>
+      <div class="check-group">
+        <h3>Pre-trade sequence</h3>
+        <ul>
+          <li>Where is price vs zero gamma? That sets the default bias before anything else.</li>
+          <li>Nearest call wall above, nearest put wall below: those are the operative range.</li>
+          <li>State view at the current strike: teal magnet (pin shape), purple vacuum (chase shape), or neither?</li>
+          <li>IV slope: which side is the cheap path? If it disagrees with the gamma read, stand down.</li>
+          <li>Order-flow trigger at the level itself, or no trade. The map alone is not a signal.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 12: GEXBOT CHEATSHEET ── -->
+  <section class="section" id="cheatsheet">
+    <div class="section-head">
+      <h2>GEXBOT <em>cheatsheet</em></h2>
+      <span class="section-num">12</span>
+      <span class="section-desc">Reading the chart, naming the setups, sizing to vol</span>
+    </div>
+    <p class="lead">Everything above is the model. This is the reading guide for the GEXBOT chart specifically: what each color means, the named setups that recur, and the vol gates that decide whether a level will even be respected. Co-authored with Tyler Kuhn. Use as a glance-card next to the screen, not as a substitute for the order-flow trigger.</p>
+
+    <!-- ── Chart legend: Classic vs State ── -->
+    <h3 style="font-family:var(--font-serif);font-size:20px;margin-bottom:12px;">Chart legend</h3>
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div>
+        <div class="badge gold">Classic view</div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--green);"></div>
+          <div>
+            <div class="gex-level-title">Green bars: call-dominated strikes</div>
+            <div class="gex-level-text">Aggregated call exposure at the strike, bought and sold combined.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--red3);"></div>
+          <div>
+            <div class="gex-level-title">Red bars: put-dominated strikes</div>
+            <div class="gex-level-text">Aggregated put exposure at the strike, bought and sold combined.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--gold);"></div>
+          <div>
+            <div class="gex-level-title">Yellow dash: zero-domination line</div>
+            <div class="gex-level-text">Where call domination minus put domination equals zero. Different from the gamma flip. This is exposure parity, not dealer-gamma sign-change.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--green);"></div>
+          <div>
+            <div class="gex-level-title">Green dashes: largest call strikes (OI &amp; Vol)</div>
+            <div class="gex-level-text">OI version is relevant pre-market through the first hour. Vol version takes over after the first hour as fresh positioning prints. Red dashes are the put equivalents.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--blue);"></div>
+          <div>
+            <div class="gex-level-title">Cyan: spot price</div>
+            <div class="gex-level-text">Where the underlying actually is right now. Distance to nearest wall is the operative number.</div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:14px;">
+          <div class="callout-label">Max-change GEX (classic only)</div>
+          <p>The 1 / 5 / 15 / 30-minute momentum panel. When the same strike lights up across multiple timeframes, positions are building fast at that level. Real-time confirmation that the level is being defended or attacked.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="badge purple">State view</div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--green);"></div>
+          <div>
+            <div class="gex-level-title">Teal bars: long gamma (magnet)</div>
+            <div class="gex-level-text">Strike attracts price, then pushes it away on arrival. The push-away is the higher-probability outcome. This is the pin mechanic from §07 rendered at the strike level.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--purple);"></div>
+          <div>
+            <div class="gex-level-title">Purple bars: short gamma</div>
+            <div class="gex-level-text">Can amplify, pin, or attract depending on flow. Behaves like an HVN, context-dependent. Use the regime (above/below the flip) to disambiguate.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--green);"></div>
+          <div>
+            <div class="gex-level-title">Green dots: call IV per strike</div>
+            <div class="gex-level-text">Further right on the panel = more expensive. Read the slope, not any single dot. Price tends to drift toward the cheaper IV.</div>
+          </div>
+        </div>
+        <div class="gex-level">
+          <div class="gex-dot" style="background:var(--red3);"></div>
+          <div>
+            <div class="gex-level-title">Red dots: put IV per strike</div>
+            <div class="gex-level-text">Same rule. Expensive puts above spot warn that downside is being paid for; cheap puts say protection is already exhausted.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── IV dots: path of least resistance ── -->
+    <h3 style="font-family:var(--font-serif);font-size:20px;margin-bottom:8px;">IV dots: path of least resistance</h3>
+    <p class="lead">A reading method that the §07 GEX map does not cover. Price drifts toward strikes where IV is cheap, because cheap IV means dealers and hedgers are not paying for protection in that direction. Four shapes to recognise:</p>
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="gex-level">
+        <div class="gex-dot" style="background:var(--green);"></div>
+        <div>
+          <div class="gex-level-title">Up easy</div>
+          <div class="gex-level-text">Call IV slopes away above spot. Upside is cheap. Path of least resistance is up.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:var(--red3);"></div>
+        <div>
+          <div class="gex-level-title">Down easy</div>
+          <div class="gex-level-text">Put IV slopes away below spot. Downside is cheap. Path of least resistance is down.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:var(--gold);"></div>
+        <div>
+          <div class="gex-level-title">Stuck in the middle</div>
+          <div class="gex-level-text">IV expensive on both sides, hills around spot. Both tails are paid for. Expect chop, fade extremes.</div>
+        </div>
+      </div>
+      <div class="gex-level">
+        <div class="gex-dot" style="background:var(--dim);"></div>
+        <div>
+          <div class="gex-level-title">No imbalance</div>
+          <div class="gex-level-text">Dots flat, no slope. IV gives no edge. Defer to regime and order flow alone.</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout green" style="margin-bottom:24px;">
+      <div class="callout-label">IV as confluence</div>
+      <p>Expensive put IV at a resistance level = short confluence. Expensive call IV at a support level = long confluence. Two maps agreeing is worth more than either alone.</p>
+    </div>
+
+    <!-- ── Named setups ── -->
+    <h3 style="font-family:var(--font-serif);font-size:20px;margin-bottom:8px;">Named setups</h3>
+    <p class="lead">Every setup still requires the order-flow trigger before execution &mdash; these are recognition templates, not entries. Run them in one order: <strong>regime &rarr; positioning &rarr; levels &rarr; scalp</strong>.</p>
+    <div class="callout green" style="margin-bottom:18px;">
+      <div class="callout-label">The workflow: regime &rarr; positioning &rarr; levels &rarr; scalp</div>
+      <p>Root: dealers hedge to delta-neutral, and the <em>sign</em> of gamma decides whether hedging <strong>fights</strong> the move (long &gamma; = dampen) or <strong>feeds</strong> it (short &gamma; = amplify). Step 1 reads that on the <strong>call/put (GEX) axis</strong>; steps 2&ndash;4 read the <strong>long/short (convexity) axis</strong> &mdash; where customers are long vs short vol.</p>
+      <p><strong>1 &middot; Regime &mdash; SPX classic (Gex Profile / zero gamma):</strong> above zero gamma = mean-revert day (fade extremes); below = trend day (ride moves). SPX is the deepest-hedged book, so its net sign is the cleanest regime read.</p>
+      <p><strong>2 &middot; Positioning &mdash; NDX Options Profile:</strong> who is long vs short vol at each strike &mdash; the raw customer distribution behind the levels.</p>
+      <p><strong>3 &middot; Levels &mdash; NDX Convexity Ladder:</strong> the gamma-weighted version of #2. <strong>Positive-convexity strikes are the bounces</strong> (trade one to the next); the largest <strong>negative-convexity</strong> strike is the target/magnet. <em>Why:</em> customers there are long vol; as price arrives they take profit, and the dealers who sold them those options unwind their futures hedge against the move, capping it (a falling-vol tendency &mdash; confirm with order flow).</p>
+      <p><strong>4 &middot; Scalps &mdash; QQQ Convexity Ladder:</strong> same read as NDX, but QQQ is retail-granular (no whale hides there), so scalp <em>every</em> positive-convexity node, not just the biggest.</p>
+      <p><strong>Two gates.</strong> <em>Regime</em> &mdash; take reversion only in a mean-revert (positive) regime; in a trend regime, follow the break. <em>Vol direction</em> &mdash; the convexity read is a <strong>falling-vol rule</strong> (positive convexity bounces); in <strong>rising vol it inverts</strong> (price glides through positive convexity and stalls at negative). Weight positive convexity over negative.</p>
+    </div>
+    <div class="callout gold" style="margin-bottom:24px;">
+      <div class="callout-label">Net GEX overlay (optional scalar)</div>
+      <p><strong>Level = the regime dial.</strong> Net GEX is the continuous version of the zero-gamma read: how <em>strongly</em> long-&gamma; (pinning) or short-&gamma; (trending) the complex is. Read it with the strike profile &mdash; high-positive spread across strikes = squeeze room; high-positive at one dominant strike = that strike is the reversion magnet.</p>
+      <p><strong>Intraday change = the flip early-warning.</strong> Within-day inventory carries ~half the 0DTE signal, so a start-of-day number is half-stale by lunch. Net GEX climbing more positive = pins tightening; eroding toward zero = regime decaying, breakout risk rising &mdash; the flip before price confirms it.</p>
+      <p><strong>Don't trade the day-over-day change directionally.</strong> "Positioning improving" is not a bullish signal &mdash; it backtests null-to-inverse. Use the change for regime strength and flips only.</p>
+      <p><strong>By instrument:</strong> SPX = primary regime dial (deepest book); NDX = the NQ-side cross-check; QQQ = retail lean, most useful as a divergence tell against SPX.</p>
+    </div>
+    <div class="check-group" style="margin-bottom:24px;">
+      <h3>The Convexity Ladder trade checklist</h3>
+      <ul>
+        <li><strong>Vol direction?</strong> VIX / index IV rising or falling? Falling = normal regime; rising = panic/event. Flat or unclear &rarr; treat as falling-vol, but demand confirmation and smaller size.</li>
+        <li><strong>Cross-check SPX zero gamma.</strong> Falling vol usually sits above zero gamma (mean-revert); rising vol below (trend). If the two disagree, trust the more extreme read and size down.</li>
+        <li><strong>Falling vol &rarr; default:</strong> fade into positive-convexity strikes (the bounces); treat negative-convexity strikes as glide-through targets, not fades.</li>
+        <li><strong>Rising vol &rarr; flip it:</strong> don't fade positive convexity (it glides through); negative-convexity strikes become the walls. Downgrade reversion, favor continuation, cut size.</li>
+        <li><strong>Right nodes only:</strong> NDX &mdash; the dominant +/&minus; strikes, never the middle. QQQ &mdash; every positive-convexity node.</li>
+        <li><strong>Mark the transition strikes</strong> (where positive convexity flips to negative) &mdash; they pivot in either regime.</li>
+        <li><strong>Fire on order flow, not the map.</strong> The ladder says <em>which</em> strike is live; absorption / trapped orders / value-area shift at the level says <em>when</em>. Weight positive convexity over negative.</li>
+      </ul>
+    </div>
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card green-top green">
+        <div class="badge green">Positive-convexity reversion &middot; "Pin"</div>
+        <h3>Fade into a positive-convexity strike</h3>
+        <p><strong>When:</strong> falling-vol / mean-revert regime; price reaches a positive-convexity strike (cyan/teal) &mdash; the dominant one on NDX, any of them on QQQ. Highest-conviction when it lines up with a dealer-GEX positive-gamma level (call wall / large-gamma strike) on the other axis.</p>
+        <p><strong>Mechanism:</strong> customers are long vol there; as price arrives they take profit, and the dealers who sold them those options cover and <strong>unwind their futures hedge against the move</strong> &mdash; that caps it. Reached by acceleration, not a wall repelling from afar.</p>
+        <ul>
+          <li>Edge: the reversion side you weight most &mdash; confirm with order flow, size up on dealer-GEX confluence</li>
+          <li>Stop: clean acceptance through the strike</li>
+          <li>Target: the next convexity node / prior magnet / VPOC</li>
+          <li>Out if: vol turns up (the read flips &mdash; positive convexity then glides through), or price accepts through on size with no new positive-convexity strike above</li>
+        </ul>
+      </div>
+      <div class="card red-top">
+        <div class="badge red">Negative-convexity continuation &middot; "Waterfall"</div>
+        <h3>Follow the glide toward the −convexity magnet</h3>
+        <p><strong>When:</strong> falling vol &mdash; a negative-convexity strike is a glide-through <em>target/magnet</em> (price is pulled to it and runs through, not a bounce); in a trend regime (below zero gamma) you ride the break toward it. <strong>Rising vol flips it:</strong> negative convexity becomes the wall (a reversion level) &mdash; don't chase then.</p>
+        <p><strong>Mechanism:</strong> customers there are short vol; in falling vol they're comfortable and don't defend, so price glides through. Below zero gamma the dealer is short gamma and amplifies the move.</p>
+        <ul>
+          <li>Edge: the continuation/target side &mdash; weaker and less reliable than positive-convexity reversion; use it as a target, not a fade</li>
+          <li>Stop: reclaim back above the broken level / node</li>
+          <li>Target: next negative-convexity node or major OI cluster</li>
+          <li>Out if: vol turns up (negative convexity becomes a wall), or price reclaims the level on size</li>
+        </ul>
+      </div>
+      <div class="card gold-top gold">
+        <div class="badge gold">Flip</div>
+        <h3>Regime change: follow the winner</h3>
+        <p><strong>When:</strong> price crosses zero gamma and <em>holds</em> the other side. Acceptance is the signal; the cross alone is not.</p>
+        <p><strong>Dealer is:</strong> mid-regime-change. The response function inverts at the cross. Suppression flips to amplification or the reverse.</p>
+        <ul>
+          <li>Above + holds → rally toward call wall, wait for aggression to enter</li>
+          <li>Below + holds → momentum short with the new regime as tailwind</li>
+          <li>Risk: rejection back across the flip = stand down, it was a poke</li>
+          <li>Out if: price returns through the flip inside the same hour (rejected acceptance)</li>
+        </ul>
+      </div>
+      <div class="card blue-top blue">
+        <div class="badge blue">IV confluence</div>
+        <h3>Stack the two maps</h3>
+        <p><strong>When:</strong> expensive puts at resistance, or expensive calls at support. IV structure agrees with the gamma level.</p>
+        <p><strong>Dealer is:</strong> paid up to defend the side that is expensive. Their positioning and the gamma map point the same way for once.</p>
+        <ul>
+          <li>Edge: two independent signals pointing the same way, probability stacks</li>
+          <li>Use as a sizing modifier, not a standalone trigger</li>
+          <li>Best on calendar-event days when one map can mislead</li>
+          <li>Out if: IV collapses without the level breaking (protection was unwound, the read is stale)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Two-leg play ── -->
+    <div class="callout" style="margin-bottom:24px;">
+      <div class="callout-label">Pin to break: the two-leg play</div>
+      <p>The cleanest day-trade chain is Pin into Waterfall, back to back. Price gets pushed off a teal magnet, drifts toward the next purple vacuum, and the vacuum either absorbs (take profit, the Pin paid) or fails (re-enter as Waterfall and target the next OI cluster beyond). One node, two trades. The order flow at the vacuum picks which leg is live, you do not have to guess in advance.</p>
+    </div>
+
+    <!-- ── VIX gates ── -->
+    <h3 style="font-family:var(--font-serif);font-size:20px;margin-bottom:8px;">VIX gates</h3>
+    <p class="lead">The vol regime decides whether levels will be respected at all. Higher VIX = lower respect for any structural level, regardless of how clean the GEX map looks.</p>
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="regime-panel">
+        <div class="regime-title pos">VIX &lt; 15</div>
+        <div class="regime-row"><span class="regime-key">Vol regime</span><span class="regime-val pos">Low</span></div>
+        <div class="regime-row"><span class="regime-key">Level respect</span><span class="regime-val">High</span></div>
+        <div class="regime-row"><span class="regime-key">Behavior</span><span class="regime-val">Compression, levels hold</span></div>
+      </div>
+      <div class="regime-panel">
+        <div class="regime-title" style="color:var(--gold);">VIX 15–24</div>
+        <div class="regime-row"><span class="regime-key">Vol regime</span><span class="regime-val" style="color:var(--gold);">Moderate</span></div>
+        <div class="regime-row"><span class="regime-key">Level respect</span><span class="regime-val">Mostly hold</span></div>
+        <div class="regime-row"><span class="regime-key">Behavior</span><span class="regime-val">Normal map applies</span></div>
+      </div>
+      <div class="regime-panel">
+        <div class="regime-title neg">VIX 25+</div>
+        <div class="regime-row"><span class="regime-key">Vol regime</span><span class="regime-val neg">High</span></div>
+        <div class="regime-row"><span class="regime-key">Level respect</span><span class="regime-val neg">Low, levels break</span></div>
+        <div class="regime-row"><span class="regime-key">Behavior</span><span class="regime-val">Size down, widen stops</span></div>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="callout-label">The feedback loop</div>
+      <p><strong>VIX up</strong> → puts expensive → dealers shorter gamma → vol amplifies → VIX up. <strong>VIX down</strong> → options cheap → dealers longer gamma → vol suppressed → VIX down. The regime is self-reinforcing in both directions until a calendar event or shock breaks it.</p>
+    </div>
+
+    <!-- ── Go/no-go matrix ── -->
+    <h3 style="font-family:var(--font-serif);font-size:20px;margin:24px 0 8px;">Reversal · continuation · no-trade</h3>
+    <p class="lead">The compressed go/no-go. All four conditions in a column must read true before the column applies.</p>
+    <div class="grid-3">
+      <div class="regime-panel">
+        <div class="regime-title pos">Reversal</div>
+        <ul style="list-style:none;font-size:13px;color:var(--muted);line-height:1.7;">
+          <li>› At a wall, above zero gamma</li>
+          <li>› Teal bars at the level</li>
+          <li>› IV slope against the move</li>
+          <li>› Order flow fading into the level</li>
+        </ul>
+      </div>
+      <div class="regime-panel">
+        <div class="regime-title" style="color:var(--purple);">Continuation</div>
+        <ul style="list-style:none;font-size:13px;color:var(--muted);line-height:1.7;">
+          <li>› Broke a level, below zero gamma</li>
+          <li>› Purple bars ahead in the path</li>
+          <li>› IV slope with the move</li>
+          <li>› Order flow chasing the break</li>
+        </ul>
+      </div>
+      <div class="regime-panel">
+        <div class="regime-title neg">No trade</div>
+        <ul style="list-style:none;font-size:13px;color:var(--muted);line-height:1.7;">
+          <li>› Straddling zero gamma</li>
+          <li>› No IV slope, no confluence</li>
+          <li>› Conflicting flow at the level</li>
+          <li>› VIX 25+ with stale map</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout green" style="margin-top:18px;">
+      <div class="callout-label">The rule</div>
+      <p>Regime → IV slope → order flow → trade with the forced flow. If any of the first three disagree, you are not reading the same map as the dealer.</p>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <strong>The bottom line:</strong> institutional option flow is forced and chronic. Market-maker hedging of that flow is structurally obligated and mechanically predictable. The GEX map is the closest thing retail traders have to reading the dealer's obligation in real time. It does not tell you which way the market will go. It tells you how the dominant intraday participant will respond to wherever it goes. Get that response function right, add an order-flow trigger for timing, and you are aligned with the dominant flow.
+  </div>
+</main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Gamma Exposure | BSS Academy":"伽玛曝光| BSS学院","Module 03 &middot; Gamma":"模块 03·伽玛","Exposure":"接触","Foundations":"基础","Convexity Masterclass":"凸性大师班","Neural GEX Recognition":"神经GEX识别","Phase 1 · Reading the Market · Module 03":"第一阶段·解读市场·模块 03","Gamma":"伽玛","The dealer is not betting. They are complying.":"庄家不下注。他们正在遵守。","Seventy to eighty percent of intraday NQ and ES flow is market makers hedging institutional options. Not sentiment, not retail, not patterns. Understanding this forced, predictable flow gives you the weather report before the waves form. This module explains why the dealer must trade, in what direction, and how to read the map they leave behind.":"日内 NQ 和 ES 流量的 70% 到 80% 是做市商对冲机构期权。不是情绪，不是零售，不是模式。了解这种强制的、可预测的流动可以让您在波浪形成之前获得天气预报。本模块解释了庄家为什么必须交易、朝什么方向交易以及如何阅读他们留下的地图。","The mechanics":"力学","GEX map":"GEX地图","Checklist":"清单","Core principle":"核心原则","\"The dominant intraday actor is responding to a forced input, in a known direction, with regulatory urgency.\"":"“日内占主导地位的参与者正在以已知的方向、以监管的紧迫性对强制输入做出反应。”","This is not a view on direction. It is a forecast of the dealer's response function. Combine it with order-flow triggers for a complete picture.":"这不是对方向的看法。它是对经销商响应函数的预测。将其与订单流触发器结合起来以获得完整的画面。","Causal chain":"因果链","Hedging mechanics":"对冲机制","Gamma's treadmill":"伽玛跑步机","The four Greeks":"四个希腊人","0DTE revolution":"0DTE革命","Time of day":"一天中的时间","Calendar events":"日历事件","With order flow":"有订单流","Mistakes":"错误","GEXBOT cheatsheet":"GEXBOT 备忘单","The":"这","causal chain":"因果链","Why intraday moves are more predictable than you think":"为什么盘中走势比您想象的更容易预测","Technical indicators describe past prices. Gamma exposure describes the forced obligations of the largest intraday participant. The difference is causal upstream: you can know, before a move happens, that the dealer will have to trade in a specific direction. That is not pattern-matching. It is reading the compliance obligation.":"技术指标描述了过去的价格。伽玛暴露描述了最大盘中参与者的强制义务。差异是上游因果关系：您可以知道，在走势发生之前，交易商必须朝特定方向进行交易。这不是模式匹配。它正在阅读合规义务。","Institutions are forced to buy options":"机构被迫购买期权","Pension funds, insurers, and asset managers hold billions in equities. They cannot sell during a scare: too slow, too expensive, too tax-inefficient. Instead they buy puts as portfolio insurance. This flow is":"养老基金、保险公司和资产管理公司持有数十亿美元的股票。他们无法在恐慌期间出售：太慢、太贵、税收效率太低。相反，他们购买看跌期权作为投资组合保险。这个流程是","chronic, forced, and predictable":"慢性的、被迫的、可预测的",". Not market-timed speculation. The same premiums get bought every month, quarter after quarter, regardless of outlook.":"。不是市场定时投机。无论前景如何，每个月、每个季度都会购买相同的保费。","Market makers are forced to accept those trades":"做市商被迫接受这些交易","Designated market makers (Citadel, Susquehanna, Jane Street, Optiver, IMC, Wolverine) are contractually obligated to post two-sided quotes. They cannot refuse. Their inventory (the \"warehouse\") fills up with one-sided exposure. A single event can leave them short millions of puts against a fraction of that in offsetting longs.":"根据合同规定，指定做市商（Citadel、Susquehanna、Jane Street、Optiver、IMC、Wolverine）有义务发布双边报价。他们无法拒绝。他们的库存（“仓库”）充满了单方面的暴露。一个事件可能会让他们空头数以百万计的看跌期权，而抵消多头期权的一小部分。","MMs are forced to hedge that inventory in futures":"做市商被迫在期货中对冲库存","Risk management obligation: the book's net directional exposure (delta) must be approximately zero at the close, every day. Failure to hedge exposes the firm to uncapped directional loss. The hedge instrument is NQ or ES futures, because those futures track the same underlying used in the options pricing formula. The link is mechanical, not coincidental.":"风险管理义务：每天收盘时，账簿的净定向风险（Delta）必须大约为零。未能对冲会使公司面临无上限的方向性损失。对冲工具是 NQ 或 ES 期货，因为这些期货跟踪期权定价公式中使用的相同标的物。这种联系是机械的，并非巧合。","That futures flow shows up on your chart":"期货流量显示在您的图表上","When a pension fund buys NDX puts, the MM eventually sells NQ futures. When institutions buy calls, the MM buys NQ futures. These are not opinions. They are forced executions with known direction and size. You trade the same instrument the dealer uses to hedge. Their compliance is visible in real time.":"当养老基金购买 NDX 看跌期权时，MM 最终会出售 NQ 期货。当机构购买看涨期权时，做市商购买 NQ 期货。这些不是意见。它们是具有已知方向和规模的强制处决。您交易的工具与交易商用于对冲的工具相同。他们的合规性是实时可见的。","The key reframe":"关键重构","Moving averages, RSI, and MACD describe what price has already done, repackaged into a new shape. Gamma exposure describes what a forced participant":"移动平均线、RSI 和 MACD 描述了价格已经发生的变化，并重新包装成新的形状。伽玛曝光描述了强迫参与者的情况","must do next":"接下来必须做",". Those are categorically different inputs. Retail is a small fraction of intraday volume. The dominant flow is institutions and their hedging activity. Read the dominant flow.":"。这些是完全不同的输入。零售量仅占盘中交易量的一小部分。主要的流动是机构及其对冲活动。阅读主导流程。","The hedging":"对冲","mechanics":"力学","How options flow becomes futures flow":"期权流如何变成期货流","Every options trade forces a specific futures trade. The direction is not a guess. It is determined by the option's delta and the dealer's obligation to stay flat. Learn the two base cases and everything else follows.":"每笔期权交易都会强制进行特定的期货交易。方向不是猜测。它由期权的 Delta 和经销商保持不变的义务决定。了解两个基本案例，其他一切都会随之而来。","Client trade":"客户交易","MM position":"MM位置","MM's delta exposure":"MM的Delta曝光","MM's futures hedge":"MM的期货对冲","Market effect":"市场效应","Buys a call":"购买电话","Short call":"空头看涨期权","Negative (loses on rally)":"负面（反弹时失利）","Buys NQ futures":"购买 NQ 期货","Upward pressure on NQ":"NQ面临上行压力","Buys a put":"买入看跌期权","Short put":"卖空看跌期权","Positive (loses on decline)":"积极（下跌时亏损）","Sells NQ futures":"出售 NQ 期货","Downward pressure on NQ":"NQ面临下行压力","Call hedging":"看涨期权对冲","Client buys call → MM buys NQ":"客户买入看涨期权 → MM 买入 NQ","The MM sold the call. As NDX rises, the call gains value and the MM's short position loses money. To neutralise this, the MM buys NQ futures. The higher the call's delta (closer to in-the-money), the more futures required. Deep in-the-money calls require almost full-notional hedging.":"MM 卖出了看涨期权。随着 NDX 上涨，看涨期权价值增加，而做市商的空头头寸亏损。为了抵消这一影响，MM 购买 NQ 期货。看涨期权的Delta越高（越接近价内），所需的期货就越多。深度实值看涨期权需要几乎全部名义对冲。","At-the-money call has delta ~0.50 → moderate hedge":"平值看涨期权的 Delta 值约为 0.50 → 适度对冲","Deep ITM call has delta ~0.95 → near full-size hedge":"深度 ITM 看涨期权的 Delta 值约为 0.95 → 接近全尺寸对冲","The hedge buying is visible as buying pressure on your NQ chart":"对冲买盘在您的 NQ 图表上作为买压可见","Put hedging":"看跌套期保值","Client buys put → MM sells NQ":"客户买入看跌期权 → MM 卖出 NQ","The MM sold the put. As NDX falls, the put gains value and the MM loses on the short position. To neutralise, the MM sells NQ futures. During panics, when many funds simultaneously buy puts, many MMs simultaneously sell NQ, amplifying the very decline the institutions were hedging against.":"MM 卖出看跌期权。当 NDX 下跌时，看跌期权获得价值，而做市商则因空头头寸而遭受损失。为了抵消，MM 卖出 NQ 期货。在恐慌期间，当许多基金同时买入看跌期权时，许多做市商同时卖出 NQ，从而放大了机构对冲的跌幅。","At-the-money put has delta ~−0.50 → meaningful sell hedge":"平值看跌期权的 Delta 值约为−0.50 → 有意义的卖出对冲","Panic flow: simultaneous put-buying → simultaneous NQ selling":"恐慌流：同时买入看跌期权 → 同时卖出 NQ","The sell pressure accelerates the decline it was meant to insure against":"抛售压力加速了其本应防范的下跌","The systemic irony":"系统性的讽刺","Institutional put-buying during a panic forces MM futures selling that amplifies the decline. The hedge creates part of the move it is protecting against. This is the structural reason equity sell-offs tend to be faster and sharper than rallies. The mechanism has a formal name:":"恐慌期间机构买入看跌期权迫使MM期货卖出，从而放大了跌幅。对冲创造了它所防范的部分走势。这是股票抛售往往比反弹更快、更剧烈的结构性原因。该机制有一个正式名称：","negative-gamma cascade":"负伽马级联","Gamma's":"伽玛的","treadmill":"跑步机","The static hedge stops being correct the moment price moves":"一旦价格变动，静态对冲就不再正确","Setting the initial hedge is step one. The problem: every price move changes the option's delta, which means the hedge size is immediately wrong. The MM must continuously re-hedge. This is the treadmill: the more price moves, the faster they have to run.":"设置初始对冲是第一步。问题是：每次价格变动都会改变期权的Delta，这意味着对冲规模立即是错误的。 MM必须不断地重新对冲。这就是跑步机：价格变动越多，它们就必须跑得越快。","Negative gamma regime (typical)":"负伽马状态（典型）","Who holds net long options":"谁持有净多头期权","Clients":"客户","Dealer gamma":"经销商伽玛","Negative":"消极的","On a rally":"在集会上","MM buys more → amplifies rally":"MM买入更多→放大反弹","On a sell-off":"在抛售中","MM sells more → accelerates drop":"MM卖得更多→加速下跌","Volatility effect":"波动效应","Higher vol, trending":"成交量较高，趋势明显","Session character":"会话字符","Directional, follow-through":"定向、跟进","Positive gamma regime (less common)":"正伽马状态（不太常见）","Dealer":"经销商","Positive":"积极的","MM sells into rally → dampens it":"MM 逢高卖出 → 抑制反弹","MM buys dip → supports price":"MM逢低买入→支撑价格","Lower vol, mean-reverting":"较低的体积，均值回归","Choppy, range-bound":"波涛汹涌，范围有限","The gamma flip":"伽马翻转","The level where the dealer's net gamma flips from negative to positive is the single most important price reference in this framework. Below the flip: dealer amplifies moves (negative gamma, trending). Above it: dealer dampens moves (positive gamma, mean-reversion). This level changes daily and is the first thing to identify on the GEX map.":"交易商的净伽玛值从负值变为正值的水平是该框架中最重要的价格参考。翻转下方：庄家放大走势（负伽玛，趋势）。其上方：庄家抑制走势（正伽玛，均值回归）。该级别每天都会变化，是 GEX 地图上首先要识别的内容。","GEX defined":"GEX 定义","Gamma Exposure (GEX)":"伽马曝光 (GEX)","is a map of how much hedging the MM will be forced to do at each price level per 1% move of the underlying. It is a forecast of forced flow, level by level. Not a forecast of direction. The trigger still comes from order flow. The regime comes from GEX.":"是一张图表，显示了基础设施每 1% 的变动，MM 将被迫在每个价格水平上进行多少对冲。这是逐级强制流动的预测。不是方向的预测。触发因素仍然来自订单流。该制度来自GEX。","The four":"四个","Greeks":"希腊人","that drive hedging":"推动对冲","Each one is a way the delta-zero rule can be broken":"每一个都是打破零增量规则的一种方式","The MM must keep their book's net delta at zero daily. The four Greeks below are every way that delta can silently drift. Each drift requires a futures hedge adjustment. Learn what moves delta, and you know when the dealer is forced to trade.":"MM 每天必须将其账簿的净增量保持为零。下面的四个希腊人是 Delta 可以默默漂流的一切方式。每次漂移都需要期货对冲调整。了解什么会影响 Delta，您就知道庄家何时被迫进行交易。","Delta":"三角洲","The exposure the dealer must zero out":"交易商必须将风险归零","Delta is the option's current directional exposure, a number between −1 and +1. A call at-the-money has delta ~0.50: for every $1 NDX rises, the call gains $0.50. The MM sums every option in their book and must neutralise that total via futures.":"Delta 是期权当前的定向暴露，一个介于 -1 和 +1 之间的数字。平价看涨期权的 Delta 值约为 0.50：NDX 每上涨 1 美元，看涨期权就会上涨 0.50 美元。 MM 将其账簿中的每个选项相加，并且必须通过期货抵消该总数。","Delta is the score. Zero is the target. Every night.":"Delta 是分数。零是目标。每个晚上。","Call options: positive delta (0 to +1)":"看涨期权：正 delta（0 至 +1）","Put options: negative delta (−1 to 0)":"看跌期权：负 delta（−1 到 0）","At-the-money: ~±0.50; deep ITM: ~±1.0; far OTM: ~0":"平价：~±0.50；深ITM：~±1.0；远 OTM：~0","How fast the hedge needs to change":"对冲需要多快改变","Gamma is delta's rate of change per $1 of underlying move. High gamma: every small price move forces a large hedge adjustment. Low gamma: the hedge barely needs adjusting. The treadmill from the previous section. Gamma is always highest":"Gamma 是每 1 美元的基础变动 Delta 的变化率。高伽玛：每一个小的价格变动都会迫使大规模的对冲调整。低伽马值：对冲几乎不需要调整。上一节的跑步机。伽玛值始终最高","near the strike, near expiry":"临近罢工，临近到期",". That is why 0DTE options are so explosive.":"。这就是 0DTE 选项如此具有爆炸性的原因。","Dealer negative gamma → hedging amplifies price moves":"交易商负伽玛→对冲放大价格波动","Dealer positive gamma → hedging dampens price moves":"交易商正伽玛 → 对冲抑制价格波动","Gamma peaks at the strike and near expiry. 0DTE is the extreme case.":"伽玛在行使价和临近到期时达到峰值。 0DTE 是极端情况。","Vanna":"瓦纳","Volatility shifts force the hedge":"波动性变化迫使对冲","Vanna measures how delta changes when implied volatility moves. A VIX spike raises implied vol → all OTM options become \"more likely\" to finish in the money → their delta increases. The MM's book suddenly has more delta than it did, even though price has not moved.":"Vanna 衡量当隐含波动率发生变化时 Delta 如何变化。 VIX 飙升会提高隐含波动率 → 所有 OTM 期权“更有可能”以实值形式结束 → 其 Delta 值增加。尽管价格没有变动，MM 的账簿突然出现了比原来更多的 Delta。","Vanna is what links VIX events to NQ futures flow with no price catalyst.":"Vanna 将 VIX 事件与 NQ 期货流联系起来，没有价格催化剂。","VIX spike → OTM puts gain delta → MM must sell more NQ":"VIX 飙升 → OTM 看涨增益 Delta → MM 必须卖出更多 NQ","VIX drop → options lose delta → forced buying to rebalance":"VIX 下跌 → 期权失去 Delta → 强制买入以重新平衡","Explains sharp NQ moves on vol prints with no apparent price trigger":"解释了在没有明显的价格触发因素的情况下，NQ 的大幅波动","Charm":"魅力","Time itself forces the hedge":"时间本身迫使对冲","Charm measures how delta drifts as time passes, independent of price. ITM options drift toward delta ±1. OTM options drift toward delta 0. The clock moves delta even on a completely flat day. Charm accelerates aggressively in the final 2–3 hours before expiry, with peak impact in the":"Charm 衡量 Delta 如何随着时间的推移而变化，与价格无关。 ITM 选项向 delta ±1 漂移。 OTM 期权向 Delta 0 漂移。即使在完全平坦的日子，时钟也会移动 Delta。 Charm 在到期前的最后 2-3 小时内急剧加速，在","1:30–4:30 PM window":"下午 1:30–4:30 时段","for 0DTE options.":"对于 0DTE 选项。","Afternoon charm forces futures adjustments even without price moves":"即使价格没有波动，午后的魅力也会迫使期货调整","Creates mechanical late-day drift and reversals near closing strikes":"在收盘价附近产生机械性的尾盘漂移和反转","The reason the last hour of a 0DTE session can be violent without new catalysts":"如果没有新的催化剂，0DTE 会话的最后一个小时可能会很暴力的原因","Why these four and not Theta or Vega?":"为什么是这四个而不是 Theta 或 Vega？","Theta and Vega affect the":"Theta 和 Vega 影响","price":"价格","of options. They show up in the MM's P&amp;L but do not directly move delta. Delta, Gamma, Vanna, and Charm are tracked obsessively because each one is a distinct way the delta-zero mandate gets broken. Fix those four and the book is clean.":"的选项。它们出现在MM的损益表中，但不直接移动Delta。 Delta、Gamma、Vanna 和 Charm 受到了密切关注，因为每一个都是破坏零增量任务的独特方式。解决了这四个问题，书就干净了。","revolution":"革命","Why post-2022 markets behave differently":"为什么 2022 年后市场表现不同","In 2022, the CBOE introduced daily SPX and NDX expirations. Same-day options (0DTE) now account for 59% of all options volume. That single structural change compressed the entire hedging cycle from weeks into hours, and concentrated gamma into much narrower price bands.":"2022 年，CBOE 引入了每日 SPX 和 NDX 到期日。当日期权 (0DTE) 目前占所有期权交易量的 59%。这种单一的结构性变化将整个对冲周期从数周压缩为数小时，并将伽马集中到更窄的价格区间。","Volume share":"销量份额","of daily options volume is in contracts that will not exist tomorrow morning. The majority of all options-driven hedging flow is compressed into one 6.5-hour session.":"每日期权交易量的合约明天早上将不存在。大多数期权驱动的对冲流程都被压缩为一个 6.5 小时的交易时段。","The F1 analogy":"F1 类比","350 km/h vs 80 km/h":"350 公里/小时与 80 公里/小时","Monthly option hedging is 80 km/h: plenty of time to brake and ease through corners. 0DTE hedging is 350 km/h: the same corner requires immediate, aggressive, one-directional execution with no margin for correction.":"每月期权对冲速度为 80 公里/小时：有足够的时间制动和轻松通过弯道。 0DTE 对冲速度为 350 公里/小时：同一弯道需要立即、激进、单向执行，没有修正余地。","Gamma shape":"伽马形状","Spike-shaped gamma: narrow bands":"尖峰状伽玛：窄带","0DTE gamma is concentrated in a tiny price band around the strike. Monthly gamma spreads broadly across a wide price range. The 0DTE dealer has almost no time to ease into a hedge. Each move near a strike triggers violent, immediate hedging.":"0DTE 伽马集中在罢工周围的一个微小价格带内。每月伽马值在很宽的价格范围内分布广泛。 0DTE 交易商几乎没有时间轻松进行对冲。每一次接近罢工的举动都会立即引发猛烈的对冲。","What changed on your chart":"您的图表发生了什么变化","If you traded NQ before 2022, you may have noticed sessions feel more concentrated: sharper moves at specific levels, more violent reversals, cleaner closes near round strikes. That is not your imagination. The rise of 0DTE compressed predictable hedging flow into narrower windows and tighter price bands.":"如果您在 2022 年之前交易过 NQ，您可能会注意到交易时段感觉更加集中：特定水平上的波动更加剧烈、反转更加剧烈、接近回合罢工时更干净的收盘。那不是你的想象。 0DTE 的兴起将可预测的对冲流量压缩到更窄的窗口和更紧的价格区间。","The post-0DTE world is structurally different from what preceded it.":"后 0DTE 世界在结构上与之前的世界有所不同。","Time-of-day":"一天中的时间","structure":"结构","Three distinct phases every session":"每个会议分为三个不同的阶段","The 0DTE session divides naturally into three phases, each dominated by a different Greek. The transition between phases is not a clock event. It is a shift in which force is driving dealer hedging. Knowing which phase you are in tells you whether to lean with the move or stand aside.":"0DTE 会议自然分为三个阶段，每个阶段由不同的希腊人主导。阶段之间的转换不是时钟事件。这是推动经销商对冲的力量的转变。了解自己处于哪个阶段可以告诉您是要向前倾斜还是靠边站。","9:30 AM – 11:30 AM NY":"纽约上午 9:30 – 11:30","Gamma phase":"伽马相","Price-driven":"价格驱动","Gamma is the dominant force: price moves force immediate re-hedging":"伽玛是主导力量：价格变动迫使立即重新对冲","Sessions in negative gamma trend strongly with follow-through":"交易时段处于强烈的负伽玛趋势，并有后续行动","Lean with the direction established in the first hour":"按照第一个小时确定的方向倾斜","Avoid mean-reverting setups: the amplification mechanism works against fades":"避免均值恢复设置：放大机制可防止衰落","Highest hedging urgency of the day":"当天最高的对冲紧迫性","11:30 AM – 1:30 PM NY":"纽约上午 11:30 – 下午 1:30","Transition":"过渡","Lower urgency":"降低紧迫性","Gamma hedging intensity drops (lunch lull)":"伽玛对冲强度下降（午餐间歇期）","Neither gamma nor charm dominates yet":"伽玛和魅力都还没有占主导地位","Two-sided, lower conviction price action":"双边、较低信念价格走势","Smaller size, tighter stops, or stand aside":"尺寸更小，止损更紧，或者靠边站","Good time to re-read the GEX map for the afternoon":"下午重读 GEX 地图的好时机","1:30 PM – 4:30 PM NY":"纽约下午 1:30 – 4:30","Charm/theta phase":"魅惑/θ相位","Time-driven":"时间驱动","Charm takes over: time itself forces delta adjustments":"魅力接管：时间本身迫使增量调整","OTM options drift toward delta 0; ITM drift toward ±1":"OTM 期权向 Delta 0 漂移； ITM 向 ±1 漂移","Mechanical pull toward closing strikes even without news":"即使没有消息，机械性的拉动也会导致结束罢工","Late-session reversals common as gamma collapses near expiry":"随着伽玛临近到期，尾盘反转很常见","Last 30–60 min can be violent as 0DTE expiry mechanics peak":"最后 30-60 分钟可能会很暴力，因为 0DTE 过期机制达到峰值","Reading the":"正在阅读","Level by level, what the dealer is forced to do":"逐级逼迫庄家做什么","The GEX map shows how much hedging the dealer will be forced to do at each price level per 1% move of the underlying. It is not a price target. It is a forecast of how the dominant intraday participant will react to whatever price does. Match this with order-flow confirmation for the full picture.":"GEX 地图显示了标的物每 1% 的变动，交易商将被迫在每个价格水平上进行多少对冲。这不是价格目标。它是对盘中主要参与者对无论价格如何变化将如何反应的预测。将其与订单流确认相匹配以了解全貌。","Gamma flip: zero gamma (the most important level)":"Gamma翻转：零gamma（最重要的级别）","Where the dealer's net gamma changes sign. Below this level: negative gamma, dealer amplifies moves (trending). Above it: positive gamma, dealer dampens moves (mean-reverting). Price oscillating near the flip is indeterminate. Price breaking decisively through it is a regime change. Mark this before every session.":"庄家的净伽马改变符号的地方。低于该水平：负伽玛，庄家放大走势（趋势）。其上方：正伽玛，庄家抑制走势（均值回归）。价格在翻转附近振荡是不确定的。价格果断突破它是政权更迭。在每次会议之前标记这一点。","Call wall: heavy call open interest above market":"看涨墙：大量看涨未平仓合约高于市场","When price approaches a call wall, the dealer is long large calls (clients wrote those upside calls). They have been selling NQ into the rally to stay flat (positive gamma). This mechanical selling creates a cap: price stalls or rejects. A clean break through a call wall with momentum is significant: it forces rapid dealer re-hedging in the same direction, accelerating the move.":"当价格接近看涨期权墙时，交易商会做多大看涨期权（客户写出那些上行看涨期权）。他们一直在反弹中抛售 NQ 以保持持平（正伽玛）。这种机械销售创造了一个上限：价格停滞或拒绝。凭借势头彻底突破看涨墙意义重大：它迫使交易商迅速朝同一方向重新对冲，从而加速走势。","Put wall: heavy put open interest below market":"看跌墙：大量看跌未平仓合约低于市场水平","When price approaches a put wall, the dealer is short large puts (clients bought those puts as downside protection). The dealer has sold futures to hedge the negative gamma. As price bounces away from the put wall, those puts move back out of the money, delta shrinks, and the dealer buys back futures. That mechanical buying is what creates the support. The put wall acts as a floor until it breaks. When it breaks, it becomes a trap.":"当价格接近看跌期权墙时，交易商做空大量看跌期权（客户购买这些看跌期权作为下行保护）。交易商已出售期货以对冲负伽马值。当价格从看跌期权墙反弹时，这些看跌期权又从价内移出，Delta 缩小，交易商回购期货。机械购买创造了支撑。放置墙在破裂之前充当地板。当它破裂时，它就成为一个陷阱。","Positive GEX zone: price likely to pin and mean-revert":"积极的 GEX 区域：价格可能会固定并均值回归","When net GEX is strongly positive at the current price, the dealer is long gamma. They sell rallies and buy dips mechanically. Price tends to oscillate within a range, vol compresses, and breakouts fail. High-IV crush setups work well here. Do not chase breakouts in positive GEX.":"当 GEX 净值在当前价格呈强烈正值时，交易商做多伽玛。他们机械地逢高卖出，逢低买入。价格往往在一定范围内波动，成交量压缩，突破失败。高 IV 挤压设置在这里效果很好。不要追逐积极的 GEX 的突破。","Negative GEX zone: price likely to trend and extend":"GEX 负区：价格可能趋势并延伸","When net GEX is strongly negative, the dealer is short gamma. They buy rallies and sell dips to rebalance, amplifying the move in progress. Breakouts extend further. Sell-offs accelerate. Mean-reversion setups have lower quality. Ride the move rather than fading it.":"当GEX净值强烈为负时，交易商会做空伽玛。他们逢高买入，逢低卖出以实现重新平衡，从而放大正在进行的走势。突破进一步扩大。抛售加速。均值回归设置的质量较低。顺势而为而不是淡出它。","Calendar":"日历","events":"事件","Predictable forced-flow dates: mark them now":"可预测的强制流动日期：立即标记","Certain calendar dates concentrate institutional options flow into a narrow window, creating regime-different sessions. Normal edge shrinks; the dominant force is mechanical, not sentiment-driven. The rule for all of them: identify the direction in the first hour, then lean with it and hold longer than usual.":"某些日历日期将机构选择集中到一个狭窄的窗口中，从而创建了不同制度的会议。正常边缘收缩；主导力量是机械的，而不是情感驱动的。对他们所有人的规则是：在第一个小时内确定方向，然后顺着方向倾斜，并比平常保持更长时间。","Mar 31 · Jun 30":"3 月 31 日 · 6 月 30 日","Sep 30 · Dec 31":"9 月 30 日 · 12 月 31 日","JP Morgan quarterly collar: the \"train\" days":"摩根大通季度领：“火车”时代","The JPMorgan Hedged Equity Fund (JHEQX) rolls a zero-cost collar on ~$20B+ of SPX exposure at every quarter-end. Dealers absorb all three legs (long put, short call, long underlying) and hedge via ES/SPX futures over several hours. The result is a one-directional trending session whose direction depends on where spot sits relative to the new collar strikes.":"摩根大通对冲股票基金 (JHEQX) 在每个季度末对约 20B+ 美元的 SPX 敞口实行零成本限制。交易商吸收所有三个分支（看跌期权多头、看涨期权空头、标的资产多头），并在几个小时内通过 ES/SPX 期货进行对冲。结果是一个单向趋势时段，其方向取决于现货相对于新领线的位置。","Confirm direction in the first hour, do not mean-revert, \"there's a train coming.\"":"在第一个小时内确认方向，不要意思回复“有火车来了”。","Dozens of other funds run similar programs, multiplying the effect. Hold winners longer than usual. The flow is mechanical and may take a full day to complete.":"数十个其他基金也开展了类似的项目，使效果倍增。比平常更长时间地持有获胜者。该流程是机械式的，可能需要一整天才能完成。","3rd Friday":"第三个星期五","of every month":"每个月的","Monthly OPEX: existing hedges unwind or roll":"每月运营支出：现有对冲解除或滚动","Monthly options expire. Institutional hedges built up over the prior weeks are either allowed to expire, closed, or rolled to the next month. The unwinding of put hedges can create artificial upside pressure (short gamma positions released). The rolling creates new large flows in the next expiry cycle. GEX levels shift sharply after OPEX. Re-read the map for the following session.":"每月期权到期。过去几周建立的机构对冲要么允许到期、关闭，要么滚动到下个月。看跌对冲的平仓可能会人为造成上行压力（释放空头伽马头寸）。滚动会在下一个到期周期中创建新的大流量。 GEX 水平在 OPEX 之后急剧变化。重新阅读下一次会议的地图。","3rd Friday of":"第三个星期五","Mar · Jun · Sep · Dec":"三月·六月·九月·十二月","Triple witching: the heaviest OPEX":"三重魔咒：最重的运营支出","Stock options, index options, and futures all expire simultaneously. Volume concentrates, GEX distortions are at their largest, and late-day pinning near major strikes is common. These sessions combine the dynamics of monthly OPEX with added futures-rollover mechanics. Treat them as a regime-different day and prefer smaller position sizes until the direction is confirmed and the close approaches.":"股票期权、指数期权和期货均同时到期。成交量集中，GEX 扭曲达到最大，尾盘在主要罢工附近钉住的情况很常见。这些会议将每月运营支出的动态与附加的期货展期机制结合起来。将它们视为不同制度的一天，并倾向于较小的头寸规模，直到方向得到确认且接近收盘价。","Combining with":"结合","order flow":"订单流","GEX is the weather. Order flow is the trigger.":"GEX 是天气。订单流是触发器。","GEX alone does not tell you when to enter. It tells you how the dealer will respond to whatever price does. That is the response function, not the signal. Order flow gives you the trigger: when size hits a level and price reacts in a specific way, you have both the context (regime) and the confirmation (execution). Neither alone is enough.":"GEX 本身并不能告诉您何时进入。它告诉您经销商将如何应对任何价格变化。这是响应函数，而不是信号。订单流为您提供触发器：当规模达到一定水平且价格以特定方式反应时，您同时拥有上下文（制度）和确认（执行）。两者都不够。","Regime × trigger, in two shapes":"制度 × 触发器，有两种形状","Negative gamma + a put wall giving way = continuation; the dealer's amplification carries the move. Positive gamma + exhaustion at the call wall = fade; the dealer is already selling every rally for you. Both shapes are prescribed as named setups in §12 — Waterfall and Pin — with their dealer mechanics and invalidations.":"负伽玛+让路的墙=延续；庄家的放大效应带动了走势。正伽玛 + 呼叫墙耗尽 = 淡出；庄家已经在为你卖出每一次反弹。这两种形状都被规定为第 12 节（瀑布和针）中的命名设置及其经销商机制和失效。","The surfing analogy":"冲浪的比喻","Order-flow traders are surfers: they read the waves, position themselves, and ride. GEX is the weather report offshore. You can surf without it. But knowing whether it's a calm day (positive gamma, mean-reverting waves) or a storm (negative gamma, big trending swells) determines which waves to catch and which to avoid. Fabio teaches the surfing. Gamma exposure reads the weather.":"订单流交易者是冲浪者：他们解读波浪、定位自己并冲浪。 GEX 是近海天气预报。没有它你也可以冲浪。但知道今天是平静的一天（正伽马、均值回归波）还是暴风雨（负伽马、大趋势海浪）决定了要捕捉哪些波浪以及要避免哪些波浪。法比奥教授冲浪。伽马曝光可以读取天气。","How traders":"交易者如何","misuse":"滥用","this":"这","Common errors with GEX-based thinking":"基于 GEX 的思维的常见错误","Trading GEX levels as exact price targets":"将 GEX 水平作为准确的价格目标进行交易","GEX levels are hedging concentration zones, not tick-precise support and resistance. The call wall is where dealer selling intensifies, not a guaranteed ceiling. Use GEX levels as zones that inform the read, then let order flow confirm the actual reaction at that level.":"GEX 水平是对冲集中区域，而不是精确的支撑位和阻力位。跟注墙是经销商抛售加剧的地方，而不是保证上限。使用 GEX 级别作为通知读取的区域，然后让订单流确认该级别的实际反应。","Ignoring which phase of the day you're in":"忽略你正处于一天中的哪个阶段","A fade setup at 10 AM in a negative-gamma regime is the wrong trade. The amplification mechanism is working against you. The same setup at 2 PM in the charm phase with a weakening put wall can be excellent. Phase awareness is not optional.":"在负伽玛值范围内于上午 10 点进行淡入淡出设置是错误的交易。放大机制对你不利。下午 2 点魅力阶段的相同设置以及弱化的放置墙可能会非常好。相位意识不是可选的。","Fading the regime on calendar event days":"在日历活动日淡出制度","On quarter-end, OPEX, and triple-witching days, the directional flow is mechanical and institutional-scale. Normal mean-reversion edge shrinks. Selling into a JPM-collar-driven rally has a very bad structural expectation. Mark the calendar. Trade with the forced flow, not against it.":"在季末、运营支出和三重巫术日，定向流动是机械的和机构规模的。正常均值回归边缘缩小。在摩根大通领涨的情况下卖出，结构性预期非常糟糕。标记日历。顺应潮流进行交易，而不是逆流而行。","Treating all sessions as identical":"将所有会话视为相同","The GEX map changes daily as options positions expire and new positions open. A level that held yesterday may not exist today. Read the current day's GEX map. Yesterday's map is stale. After OPEX especially, the entire configuration resets.":"随着期权头寸到期和新头寸开立，GEX 地图每天都会发生变化。昨天保持的水平今天可能不存在。阅读当天的 GEX 地图。昨天的地图已经过时了。特别是在 OPEX 之后，整个配置都会重置。","Thinking GEX predicts direction":"思考GEX预测方向","GEX is a response function, not a directional forecast. It tells you how the dealer will react to whatever happens. It does not tell you whether the market will rally or decline. You still need a directional premise (from context, order flow, or structure) before using GEX to size and time the trade.":"GEX 是响应函数，而不是方向性预测。它告诉您经销商对发生的任何情况将如何反应。它不会告诉您市场是否会上涨或下跌。在使用 GEX 确定交易规模和时间之前，您仍然需要一个方向前提（来自上下文、订单流或结构）。","Using GEX without an order-flow trigger":"在没有订单流触发器的情况下使用 GEX","Buying at a put wall because \"GEX says it should hold\" is not a trade. It is a hope with a structural rationale attached. The floor is only real if the order flow at that level confirms it. Wait for the print, the pace, and the price response before executing.":"因为“GEX 认为应该持有”而在看跌期权墙上买入并不是交易。这是一个带有结构性原理的希望。仅当该级别的订单流确认时，下限才是真实的。在执行之前等待打印、速度和价格响应。","Execution":"执行","checklist":"清单","Before acting on any GEX-influenced read":"在对任何受 GEX 影响的读物采取行动之前","Pre-session preparation":"会前准备","Identify the gamma flip level for today's session":"确定今天交易时段的伽马翻转水平","Note the nearest call wall above and put wall below":"注意上面最近的呼叫墙并将墙放在下面","Determine whether current price sits in positive or negative GEX territory":"确定当前价格是处于正值还是负值 GEX 区域","Check if today is a calendar event (quarter-end, OPEX, triple witching)":"检查今天是否是日历事件（季度末、OPEX、三重巫术）","Mark the three time-phase transitions on your chart":"在图表上标记三个时间阶段的转变","Know which phase of the 0DTE cycle will dominate when you plan to trade":"当您计划交易时，了解 0DTE 周期的哪个阶段将占主导地位","At the trade level":"在贸易层面","Is GEX context aligned with the trade direction (regime confirmation)?":"GEX 背景是否与交易方向一致（制度确认）？","Is there order-flow confirmation at the level, not just a GEX zone?":"是否有订单流确认，而不仅仅是 GEX 区域？","Am I in the correct phase of the day for this type of setup?":"我是否处于一天中适合此类设置的正确阶段？","If near a call or put wall: is it holding or breaking? Know which one before acting.":"如果靠近看涨或看跌墙：它是持有还是突破？行动前先知道是哪一个。","On a calendar event day: am I aligned with the mechanical flow, not fading it?":"在日历活动日：我是否与机械流程保持一致，而不是让它褪色？","Stop defined beyond the GEX level, not inside the hedging zone":"止损定义在 GEX 水平之外，不在对冲区域内","Reasons to stand down":"下台的理由","Price is straddling the gamma flip with no clear breakout direction":"价格正跨越伽马翻转，没有明确的突破方向","Session is in the 11:30–1:30 transition (low conviction phase)":"会议处于 11:30–1:30 过渡阶段（低信念阶段）","Calendar event day with direction not confirmed after the first hour":"日历活动日，第一个小时后方向未确认","GEX map is unclear (levels very close together, major expiry just happened)":"GEX 地图不清楚（水平非常接近，主要到期刚刚发生）","No order-flow trigger: trading the GEX level alone":"无订单流触发：仅在 GEX 级别进行交易","You have not read today's GEX configuration, only yesterday's map":"你还没有看过今天的GEX配置，只看了昨天的图","Pre-trade sequence":"交易前顺序","Where is price vs zero gamma? That sets the default bias before anything else.":"价格与零伽玛在哪里？这首先设置了默认偏差。","Nearest call wall above, nearest put wall below: those are the operative range.":"上面最近的看涨墙，下面最近的看跌墙：这些是操作范围。","State view at the current strike: teal magnet (pin shape), purple vacuum (chase shape), or neither?":"当前罢工的状态视图：青色磁铁（针形）、紫色真空（追逐形），还是两者都不是？","IV slope: which side is the cheap path? If it disagrees with the gamma read, stand down.":"IV 坡度：哪边是便宜的路径？如果与伽玛读数不一致，请停止。","Order-flow trigger at the level itself, or no trade. The map alone is not a signal.":"订单流在该水平本身触发，或者没有交易。地图本身并不是一个信号。","cheatsheet":"备忘单","Reading the chart, naming the setups, sizing to vol":"阅读图表、命名设置、调整容量","Everything above is the model. This is the reading guide for the GEXBOT chart specifically: what each color means, the named setups that recur, and the vol gates that decide whether a level will even be respected. Co-authored with Tyler Kuhn. Use as a glance-card next to the screen, not as a substitute for the order-flow trigger.":"上面的一切都是模型。这是 GEXBOT 图表的具体阅读指南：每种颜色的含义、重复出现的命名设置以及决定某个级别是否受到尊重的卷门。与泰勒·库恩合着。用作屏幕旁边的扫视卡，而不是替代订单流触发器。","Chart legend":"图表图例","Classic view":"经典景观","Green bars: call-dominated strikes":"绿条：以跟注为主的罢工","Aggregated call exposure at the strike, bought and sold combined.":"行使价时买入和卖出的总看涨风险敞口。","Red bars: put-dominated strikes":"红条：看跌期权主导的罢工","Aggregated put exposure at the strike, bought and sold combined.":"行使价的合计看跌期权敞口，买入和卖出的总和。","Yellow dash: zero-domination line":"黄色破折号：零统治线","Where call domination minus put domination equals zero. Different from the gamma flip. This is exposure parity, not dealer-gamma sign-change.":"其中看涨期权支配权减去看跌期权支配权等于零。与伽玛翻转不同。这是曝光平价，而不是经销商伽玛符号变化。","Green dashes: largest call strikes (OI &amp; Vol)":"绿色破折号：最大的呼叫罢工（OI 和 Vol）","OI version is relevant pre-market through the first hour. Vol version takes over after the first hour as fresh positioning prints. Red dashes are the put equivalents.":"OI 版本在盘前第一个小时内都是相关的。第一个小时后，卷版作为新的定位印刷品出现。红色破折号是看跌期权的等价物。","Cyan: spot price":"青色：现货价格","Where the underlying actually is right now. Distance to nearest wall is the operative number.":"底层现在实际上在哪里。到最近墙壁的距离是操作编号。","Max-change GEX (classic only)":"最大变化 GEX（仅限经典）","The 1 / 5 / 15 / 30-minute momentum panel. When the same strike lights up across multiple timeframes, positions are building fast at that level. Real-time confirmation that the level is being defended or attacked.":"1 / 5 / 15 / 30 分钟动量面板。当相同的罢工在多个时间范围内出现时，头寸就会在该水平上快速建立。实时确认关卡处于防御或攻击状态。","State view":"状态视图","Teal bars: long gamma (magnet)":"青色条：长伽马（磁铁）","Strike attracts price, then pushes it away on arrival. The push-away is the higher-probability outcome. This is the pin mechanic from §07 rendered at the strike level.":"罢工会吸引价格，然后在价格到达时将其推开。推开是概率较高的结果。这是§07 中在罢工级别呈现的销机制。","Purple bars: short gamma":"紫色条：短伽玛","Can amplify, pin, or attract depending on flow. Behaves like an HVN, context-dependent. Use the regime (above/below the flip) to disambiguate.":"可以根据流量进行放大、固定或吸引。行为类似于 HVN，依赖于上下文。使用制度（翻转上方/下方）来消除歧义。","Green dots: call IV per strike":"绿点：每次罢工调用 IV","Further right on the panel = more expensive. Read the slope, not any single dot. Price tends to drift toward the cheaper IV.":"面板上越靠右 = 更贵。读取斜率，而不是任何单个点。价格往往会向更便宜的 IV 靠拢。","Red dots: put IV per strike":"红点：每次攻击放置 IV","Same rule. Expensive puts above spot warn that downside is being paid for; cheap puts say protection is already exhausted.":"同样的规则。高于现货价格的昂贵看跌期权警告称，下行空间正在付出代价；便宜的看跌期权表示保护已经用尽。","IV dots: path of least resistance":"IV 点：阻力最小的路径","A reading method that the §07 GEX map does not cover. Price drifts toward strikes where IV is cheap, because cheap IV means dealers and hedgers are not paying for protection in that direction. Four shapes to recognise:":"§07 GEX 地图未涵盖的读取方法。价格向 IV 便宜的行使价漂移，因为 IV 便宜意味着交易商和套期保值者不会为该方向的保护付费。四种可识别的形状：","Up easy":"起来容易","Call IV slopes away above spot. Upside is cheap. Path of least resistance is up.":"电话 IV 向上方倾斜。上行空间很便宜。阻力最小的路径是向上。","Down easy":"轻松下来","Put IV slopes away below spot. Downside is cheap. Path of least resistance is down.":"将 IV 斜坡置于远离地点下方的位置。缺点就是便宜。阻力最小的路径是向下。","Stuck in the middle":"卡在中间","IV expensive on both sides, hills around spot. Both tails are paid for. Expect chop, fade extremes.":"IV 两边贵，景点周围有山。两条尾巴都是付费的。预计会出现削波、褪色的极端情况。","No imbalance":"无不平衡","Dots flat, no slope. IV gives no edge. Defer to regime and order flow alone.":"点平，无斜度。 IV 没有优势。仅服从政权和秩序流。","IV as confluence":"IV 为汇合点","Expensive put IV at a resistance level = short confluence. Expensive call IV at a support level = long confluence. Two maps agreeing is worth more than either alone.":"昂贵的将 IV 置于阻力位 = 空头汇合。支撑位上昂贵的第四次买入 = 长期汇合。两张地图达成一致比单独一张地图更有价值。","Named setups":"命名设置","Every setup still requires the order-flow trigger before execution &mdash; these are recognition templates, not entries. Run them in one order:":"每个设置在执行之前仍然需要订单流触发器 - 这些是识别模板，而不是条目。按一个顺序运行它们：","regime &rarr; positioning &rarr; levels &rarr; scalp":"状态→定位→水平→头皮","The workflow: regime &rarr; positioning &rarr; levels &rarr; scalp":"工作流程：状态→定位→水平→头皮","Root: dealers hedge to delta-neutral, and the":"根源：交易商对冲 Delta 中性，并且","sign":"符号","of gamma decides whether hedging":"gamma的值决定是否对冲","fights":"打架","the move (long &gamma; = dampen) or":"移动（长 γ = 抑制）或","feeds":"饲料","it (short &gamma; = amplify). Step 1 reads that on the":"它（短γ=放大）。第 1 步在","call/put (GEX) axis":"看涨/看跌 (GEX) 轴","; steps 2&ndash;4 read the":";步骤 2-4 阅读","long/short (convexity) axis":"长/短（凸）轴","&mdash; where customers are long vs short vol.":"— 客户是多头还是空头。","1 &middot; Regime &mdash; SPX classic (Gex Profile / zero gamma):":"1 · 制度 — SPX 经典（Gex 配置文件/零伽玛）：","above zero gamma = mean-revert day (fade extremes); below = trend day (ride moves). SPX is the deepest-hedged book, so its net sign is the cleanest regime read.":"高于零伽玛 = 均值恢复日（褪色极端）；下面=趋势日（乘势变动）。 SPX是对冲最深的书，因此它的网状标志是最干净的政权读物。","2 &middot; Positioning &mdash; NDX Options Profile:":"2·定位——NDX期权简介：","who is long vs short vol at each strike &mdash; the raw customer distribution behind the levels.":"每次罢工时谁是多头还是空头——水平背后的原始客户分布。","3 &middot; Levels &mdash; NDX Convexity Ladder:":"3 · 级别 — NDX 凸梯：","the gamma-weighted version of #2.":"#2 的伽玛加权版本。","Positive-convexity strikes are the bounces":"正凸罢工就是反弹","(trade one to the next); the largest":"（将一个交换到下一个）；最大","negative-convexity":"负凸性","strike is the target/magnet.":"Strike 是目标/磁铁。","Why:":"为什么：","customers there are long vol; as price arrives they take profit, and the dealers who sold them those options unwind their futures hedge against the move, capping it (a falling-vol tendency &mdash; confirm with order flow).":"客户有长卷；当价格到达时，他们获利了结，而向他们出售这些期权的交易商则解除了针对价格波动的期货对冲，从而限制了价格的波动（波动率下降趋势——与订单流确认）。","4 &middot; Scalps &mdash; QQQ Convexity Ladder:":"4·头皮——QQQ凸梯：","same read as NDX, but QQQ is retail-granular (no whale hides there), so scalp":"与 NDX 相同，但 QQQ 是零售粒度的（那里没有鲸鱼隐藏），所以头皮","every":"每一个","positive-convexity node, not just the biggest.":"正凸节点，而不仅仅是最大的。","Two gates.":"两个门。","Regime":"政权","&mdash; take reversion only in a mean-revert (positive) regime; in a trend regime, follow the break.":"——仅在均值回归（正）状态下进行回归；在趋势状态下，跟随突破。","Vol direction":"成交量方向","&mdash; the convexity read is a":"— 读取的凸度是","falling-vol rule":"成交量下降规则","(positive convexity bounces); in":"（正凸性反弹）；在","rising vol it inverts":"上升的成交量反转","(price glides through positive convexity and stalls at negative). Weight positive convexity over negative.":"（价格滑过正凸性并在负凸性处停滞）。权重正凸性优于负凸性。","Net GEX overlay (optional scalar)":"Net GEX 覆盖（可选标量）","Level = the regime dial.":"级别=政权表盘。","Net GEX is the continuous version of the zero-gamma read: how":"Net GEX 是零伽玛读取的连续版本：如何","strongly":"强烈地","long-&gamma; (pinning) or short-&gamma; (trending) the complex is. Read it with the strike profile &mdash; high-positive spread across strikes = squeeze room; high-positive at one dominant strike = that strike is the reversion magnet.":"复合物是长-γ（固定）或短-γ（趋势）。结合罢工概况来解读——各罢工之间的高正价差 = 挤压空间；一次主导打击为高正值 = 该打击是反转磁铁。","Intraday change = the flip early-warning.":"盘中变化=反转预警。","Within-day inventory carries ~half the 0DTE signal, so a start-of-day number is half-stale by lunch. Net GEX climbing more positive = pins tightening; eroding toward zero = regime decaying, breakout risk rising &mdash; the flip before price confirms it.":"当天库存携带大约一半的 0DTE 信号，因此当天开始的数字到午餐时就已经过时了。 Net GEX 爬升更积极 = 销钉收紧；向零侵蚀=政权衰落，突破风险上升——价格确认之前的翻转。","Don't trade the day-over-day change directionally.":"不要根据每日的变化进行定向交易。","\"Positioning improving\" is not a bullish signal &mdash; it backtests null-to-inverse. Use the change for regime strength and flips only.":"“定位改善”并不是一个看涨信号——它是对零点到逆点的回测。仅将变化用于政权强度和翻转。","By instrument:":"按仪器：","SPX = primary regime dial (deepest book); NDX = the NQ-side cross-check; QQQ = retail lean, most useful as a divergence tell against SPX.":"SPX = 主要政权表盘（最深的书）； NDX=NQ侧交叉检查； QQQ = 零售精益，最适合作为针对 SPX 的背离信号。","The Convexity Ladder trade checklist":"凸梯交易清单","Vol direction?":"成交量方向？","VIX / index IV rising or falling? Falling = normal regime; rising = panic/event. Flat or unclear &rarr; treat as falling-vol, but demand confirmation and smaller size.":"VIX/指数IV上升还是下降？跌倒=正常状态；上升=恐慌/事件。持平或不明朗→视为成交量下跌，但需要确认和较小的规模。","Cross-check SPX zero gamma.":"交叉检查 SPX 零伽玛。","Falling vol usually sits above zero gamma (mean-revert); rising vol below (trend). If the two disagree, trust the more extreme read and size down.":"下跌的成交量通常位于零伽玛（均值回复）之上；波动率上升至低于（趋势）。如果两者不同意，请相信更极端的解读并缩小规模。","Falling vol &rarr; default:":"下降量 → 默认值：","fade into positive-convexity strikes (the bounces); treat negative-convexity strikes as glide-through targets, not fades.":"逐渐进入正凸罢工（反弹）；将负凸性打击视为滑过目标，而不是淡出。","Rising vol &rarr; flip it:":"成交量上升 → 翻转：","don't fade positive convexity (it glides through); negative-convexity strikes become the walls. Downgrade reversion, favor continuation, cut size.":"不要使正凸性消失（它会滑过）；负凸面的撞击变成了墙壁。降级回归，继续支持，削减规模。","Right nodes only:":"仅右节点：","NDX &mdash; the dominant +/&minus; strikes, never the middle. QQQ &mdash; every positive-convexity node.":"NDX——占主导地位的+/-罢工，而不是中间。 QQQ — 每个正凸节点。","Mark the transition strikes":"标记过渡罢工","(where positive convexity flips to negative) &mdash; they pivot in either regime.":"（正凸性翻转为负凸性）——它们在任一状态下都枢轴转动。","Fire on order flow, not the map.":"着眼于订单流，而不是地图。","The ladder says":"梯子说","which":"哪个","strike is live; absorption / trapped orders / value-area shift at the level says":"罢工正在进行中；吸收/被困订单/价值区域转移水平说","when":"什么时候",". Weight positive convexity over negative.":"。权重正凸性优于负凸性。","Positive-convexity reversion &middot; \"Pin\"":"正凸回归·“Pin”","Fade into a positive-convexity strike":"淡入正凸罢工","When:":"什么时候：","falling-vol / mean-revert regime; price reaches a positive-convexity strike (cyan/teal) &mdash; the dominant one on NDX, any of them on QQQ. Highest-conviction when it lines up with a dealer-GEX positive-gamma level (call wall / large-gamma strike) on the other axis.":"成交量下降/均值回归机制；价格达到正凸性罢工（青色/青色）——NDX 上的主导罢工，QQQ 上的任何一个。当它与另一轴上的经销商 GEX 正伽玛水平（呼叫墙/大伽玛罢工）对齐时，具有最高的信念。","Mechanism:":"机制：","customers are long vol there; as price arrives they take profit, and the dealers who sold them those options cover and":"客户在那里做多；当价格到达时，他们获利，而向他们出售这些期权的交易商则涵盖和","unwind their futures hedge against the move":"解除期货对冲","&mdash; that caps it. Reached by acceleration, not a wall repelling from afar.":"- 这就是上限。通过加速到达，而不是远处的墙壁排斥。","Edge: the reversion side you weight most &mdash; confirm with order flow, size up on dealer-GEX confluence":"边缘：您最重视的回归面 - 通过订单流确认，评估经销商-GEX 汇合","Stop: clean acceptance through the strike":"停止：通过罢工彻底接受","Target: the next convexity node / prior magnet / VPOC":"目标：下一个凸节点/前一个磁铁/VPOC","Out if: vol turns up (the read flips &mdash; positive convexity then glides through), or price accepts through on size with no new positive-convexity strike above":"如果：成交量上升（读数翻转——正凸性然后滑过），或者价格接受大小且上方没有新的正凸性打击","Negative-convexity continuation &middot; \"Waterfall\"":"负凸延拓·“瀑布”","Follow the glide toward the −convexity magnet":"跟随滑向-凸面磁铁","falling vol &mdash; a negative-convexity strike is a glide-through":"下降的成交量 — 负凸性罢工是滑行","target/magnet":"目标/磁铁","(price is pulled to it and runs through, not a bounce); in a trend regime (below zero gamma) you ride the break toward it.":"（价格被拉向并贯穿，而不是反弹）；在趋势状态（低于零伽玛）中，你会朝着它的方向突破。","Rising vol flips it:":"上升的成交量会翻转它：","negative convexity becomes the wall (a reversion level) &mdash; don't chase then.":"负凸度变成了墙（回归水平）——那么就不要追逐。","customers there are short vol; in falling vol they're comfortable and don't defend, so price glides through. Below zero gamma the dealer is short gamma and amplifies the move.":"客户有空头卷；当成交量下跌时，他们感到舒服并且不会防守，因此价格会滑落。低于零伽马值时，庄家做空伽马值并放大走势。","Edge: the continuation/target side &mdash; weaker and less reliable than positive-convexity reversion; use it as a target, not a fade":"边：延续/目标边——比正凸回归更弱且可靠性更低；使用它作为目标，而不是淡出","Stop: reclaim back above the broken level / node":"停止：回收到损坏的级别/节点之上","Target: next negative-convexity node or major OI cluster":"目标：下一个负凸节点或主要 OI 簇","Out if: vol turns up (negative convexity becomes a wall), or price reclaims the level on size":"如果：成交量上升（负凸性变成一堵墙），或者价格恢复规模水平","Flip":"翻动","Regime change: follow the winner":"政权更迭：追随胜利者","price crosses zero gamma and":"价格跨越零伽玛并且","holds":"持有","the other side. Acceptance is the signal; the cross alone is not.":"另一边。接受是信号；单独的十字架不是。","Dealer is:":"经销商是：","mid-regime-change. The response function inverts at the cross. Suppression flips to amplification or the reverse.":"中期政权更迭。响应函数在交叉处反转。抑制翻转为放大或相反。","Above + holds → rally toward call wall, wait for aggression to enter":"上方+持有→向呼叫墙集结，等待进攻进入","Below + holds → momentum short with the new regime as tailwind":"下方+持有→动能空头，新制度为顺风","Risk: rejection back across the flip = stand down, it was a poke":"风险：翻盖被拒绝=停下来，这是一个戳","Out if: price returns through the flip inside the same hour (rejected acceptance)":"Out if：价格在同一小时内通过翻转返回（拒绝接受）","IV confluence":"四汇合","Stack the two maps":"将两张地图叠起来","expensive puts at resistance, or expensive calls at support. IV structure agrees with the gamma level.":"阻力位价格昂贵，或者支撑位价格昂贵。 IV结构与伽马能级一致。","paid up to defend the side that is expensive. Their positioning and the gamma map point the same way for once.":"为保卫昂贵的一方付出了代价。它们的定位和伽玛图一次指向相同的方向。","Edge: two independent signals pointing the same way, probability stacks":"边缘：指向相同方向的两个独立信号，概率堆栈","Use as a sizing modifier, not a standalone trigger":"用作大小调节器，而不是独立的触发器","Best on calendar-event days when one map can mislead":"最好在日历活动日，因为一张地图可能会产生误导","Out if: IV collapses without the level breaking (protection was unwound, the read is stale)":"出如果：IV 崩溃但未破坏级别（保护已解除，读取已过时）","Pin to break: the two-leg play":"打破销钉：两腿比赛","The cleanest day-trade chain is Pin into Waterfall, back to back. Price gets pushed off a teal magnet, drifts toward the next purple vacuum, and the vacuum either absorbs (take profit, the Pin paid) or fails (re-enter as Waterfall and target the next OI cluster beyond). One node, two trades. The order flow at the vacuum picks which leg is live, you do not have to guess in advance.":"最干净的日间交易链是 Pin into Waterfall，背对背。价格被推离青色磁铁，漂移到下一个紫色真空，真空要么吸收（获利，Pin 支付）要么失败（重新进入瀑布并瞄准下一个 OI 集群）。一个节点，两笔交易。真空订单流会挑选哪条腿是实时的，您不必提前猜测。","VIX gates":"VIX 门","The vol regime decides whether levels will be respected at all. Higher VIX = lower respect for any structural level, regardless of how clean the GEX map looks.":"vol 制度决定了级别是否会受到尊重。较高的 VIX = 对任何结构层面的尊重较低，无论 GEX 地图看起来多么干净。","VIX &lt; 15":"波动率指数 < 15","Vol regime":"卷制度","Low":"低的","Level respect":"级别尊重","High":"高的","Behavior":"行为","Compression, levels hold":"压缩，水平保持","VIX 15–24":"波动率指数 15–24","Moderate":"缓和","Mostly hold":"大多持有","Normal map applies":"法线贴图适用","VIX 25+":"波动率指数 25+","Low, levels break":"低，水平突破","Size down, widen stops":"缩小尺寸，加宽止损","The feedback loop":"反馈循环","VIX up":"波动率指数上升","→ puts expensive → dealers shorter gamma → vol amplifies → VIX up.":"→ 买入价格昂贵 → 交易商缩短伽玛值 → 成交量放大 → VIX 上升。","VIX down":"波动率指数下跌","→ options cheap → dealers longer gamma → vol suppressed → VIX down. The regime is self-reinforcing in both directions until a calendar event or shock breaks it.":"→ 期权便宜 → 交易商延长伽玛值 → 波动率受到抑制 → VIX 下跌。该政权在两个方向上自我强化，直到日历事件或冲击打破它。","Reversal · continuation · no-trade":"逆转·延续·无交易","The compressed go/no-go. All four conditions in a column must read true before the column applies.":"压缩的通过/不通过。在应用该列之前，该列中的所有四个条件都必须为 true。","Reversal":"逆转","› At a wall, above zero gamma":"› 在墙壁上，伽玛值高于零","› Teal bars at the level":"› 水平青色酒吧","› IV slope against the move":"› IV 相对移动的斜率","› Order flow fading into the level":"› 订单流淡入关卡","Continuation":"延续","› Broke a level, below zero gamma":"› 突破了一个水平，低于零伽玛","› Purple bars ahead in the path":"› 前方道路上有紫色横条","› IV slope with the move":"› 移动时的 IV 斜率","› Order flow chasing the break":"› 订单流追逐突破","No trade":"没有交易","› Straddling zero gamma":"› 跨越零伽玛","› No IV slope, no confluence":"› 无 IV 斜率，无汇合","› Conflicting flow at the level":"› 层级冲突","› VIX 25+ with stale map":"› VIX 25+ 带有陈旧的地图","The rule":"规则","Regime → IV slope → order flow → trade with the forced flow. If any of the first three disagree, you are not reading the same map as the dealer.":"制度→IV斜率→订单流→强制流交易。如果前三者中的任何一个不同意，那么您所阅读的地图就与庄家不同。","The bottom line:":"底线：","institutional option flow is forced and chronic. Market-maker hedging of that flow is structurally obligated and mechanically predictable. The GEX map is the closest thing retail traders have to reading the dealer's obligation in real time. It does not tell you which way the market will go. It tells you how the dominant intraday participant will respond to wherever it goes. Get that response function right, add an order-flow trigger for timing, and you are aligned with the dominant flow.":"制度选择流是被迫的、长期的。做市商对该流量的对冲在结构上是有义务的，并且在机械上是可预测的。 GEX 地图是零售交易者实时了解经销商义务的最接近的工具。它不会告诉您市场将走向何方。它告诉您盘中的主要参与者将如何应对它的走向。正确设置响应函数，添加订单流触发器以进行计时，然后您就可以与主导流程保持一致。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

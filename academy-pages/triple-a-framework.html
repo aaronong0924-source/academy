@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/triple-a-framework/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVB AAA Model | Blood, Sweat &amp; Scalps</title>
+  <meta name="description" content="The Triple AAA Framework: IVB defines direction, location defines permission, and order flow confirms execution." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: #2a2a2a;
+      --border-2: #383838;
+      --text: #e8e5de;
+      --text-2: #b8b8b8;
+      --muted: #6e6e6e;
+      --dim: #444444;
+      --accent: #a00000;
+      --accent-hover: #c00000;
+      --accent-dim: rgba(160, 0, 0, 0.14);
+      --accent-border: rgba(160, 0, 0, 0.45);
+      --green: #4ade80;
+      --gold: #d4b15a;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .suite-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 6px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: rgba(6, 6, 6, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    .suite-nav-shell { width: 100%; position: relative; }
+    .suite-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 14px;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .suite-nav-toggle::-webkit-details-marker { display: none; }
+    .suite-nav-toggle::after { content: '▾'; font-size: 10px; transition: transform .2s; }
+    .suite-nav-shell[open] .suite-nav-toggle::after { transform: rotate(180deg); }
+    .suite-nav-panel {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .suite-nav-links, .suite-nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .suite-nav-link, .suite-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      transition: all .2s;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+    .suite-nav-link.active {
+      color: var(--text);
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(160,0,0,0.18), transparent 38%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 120px;
+      background: linear-gradient(to top, rgba(6,6,6,1), transparent);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 52px 24px 42px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      align-items: end;
+      position: relative;
+      z-index: 1;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      padding: 4px 8px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 7vw, 76px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero-sub {
+      display: none;
+    }
+    .hero-copy p {
+      max-width: 720px;
+      color: var(--text-2);
+      font-size: 15px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      color: var(--text);
+    }
+    .btn:hover { background: rgba(160,0,0,.22); }
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--border-2);
+      color: var(--text-2);
+    }
+    .hero-panel {
+      background: rgba(17,17,17,.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .hero-panel-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .principle-quote {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .principle-quote em { color: var(--accent); font-style: italic; }
+    .permission-note {
+      font-size: 13px;
+      color: var(--text-2);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .shell {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+    }
+    .anchor-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .anchor-nav a {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+    .anchor-nav a:hover { color: var(--text); border-color: var(--accent-border); }
+    .main-example {
+      margin: 0 0 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.24);
+    }
+    .main-example-media {
+      display: block;
+      width: 100%;
+      max-height: 560px;
+      object-fit: cover;
+      object-position: center;
+      background: #0b0b0b;
+    }
+    .main-example-caption {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 13px;
+    }
+    .main-example-caption strong {
+      color: var(--text);
+    }
+
+    .section {
+      margin-bottom: 48px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 3px 7px;
+      border: 1px solid var(--accent-border);
+      border-radius: 4px;
+      background: var(--accent-dim);
+    }
+    .section-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .grid-3, .grid-2 {
+      display: grid;
+      gap: 16px;
+    }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent 72%);
+      opacity: .7;
+    }
+    .card-number {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      color: var(--dim);
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .card p, .card li {
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    .card.compact {
+      padding: 18px;
+    }
+    .card.compact h3 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+    .card.compact p,
+    .card.compact li {
+      font-size: 13px;
+    }
+    .card ul { list-style: none; margin-top: 10px; }
+    .card li {
+      padding-left: 16px;
+      position: relative;
+      margin-top: 8px;
+    }
+    .card li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .rule-box {
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      margin-top: 14px;
+    }
+    .rule-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pattern-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pattern-media {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      background: #0b0b0b;
+      border-bottom: 1px solid var(--border);
+    }
+    .pattern-body {
+      padding: 16px 18px 18px;
+    }
+    .pattern-kicker {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .pattern-card h3 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .pattern-card p,
+    .pattern-card li {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .pattern-card ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+    .pattern-card li {
+      position: relative;
+      padding-left: 14px;
+      margin-top: 7px;
+    }
+    .pattern-card li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .signal-list {
+      display: grid;
+      gap: 12px;
+    }
+    .signal-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+    .signal-row:first-child { border-top: 0; padding-top: 0; }
+    .signal-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .signal-val { color: var(--text-2); font-size: 14px; }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+    }
+    .check-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .check-group h3 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .check-group ul { list-style: none; }
+    .check-group li {
+      padding: 9px 0 9px 22px;
+      position: relative;
+      color: var(--text-2);
+      border-top: 1px solid rgba(255,255,255,.04);
+      font-size: 14px;
+    }
+    .check-group li:first-child { border-top: 0; padding-top: 0; }
+    .check-group li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .footer-note {
+      margin-top: 32px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1));
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    .footer-note strong { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .hero-inner, .grid-3, .grid-2, .pattern-grid { grid-template-columns: 1fr; }
+      .section-desc { margin-left: 0; }
+      .signal-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 640px) {
+      .suite-nav { padding: 6px 10px; }
+      .suite-nav-toggle { display: inline-flex; }
+      .suite-nav-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(12,12,14,.98);
+        box-shadow: 0 18px 48px rgba(0,0,0,.45);
+      }
+      .suite-nav-shell[open] .suite-nav-panel { display: grid; }
+      .suite-nav-panel .suite-nav-links,
+      .suite-nav-panel .suite-nav-actions { display: grid; }
+      .suite-nav-panel .suite-nav-link,
+      .suite-nav-panel .suite-nav-btn { width: 100%; justify-content: flex-start; }
+      .hero-inner { padding: 42px 18px 34px; }
+      .shell { padding: 20px 18px 56px; }
+    }
+    @media (min-width: 641px) {
+      .suite-nav-toggle { display: none; }
+      .suite-nav-panel { display: flex !important; position: static; padding: 0; border: 0; background: transparent; box-shadow: none; }
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .suite-nav{border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .tab-btn{border-color:rgba(0,0,0,.08);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .phase-step{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">IVB AAA Model · Order Flow Framework</div>
+        <h1>The Triple <em>AAA</em> Framework</h1>
+        <p>
+          The IVB defines direction, location defines permission, and order flow confirms whether the auction is actually changing hands. The break signal is simple: price closes outside the IVB range, then execution starts hunting for the right entry.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#framework">Open framework</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Operating principle</div>
+        <div class="principle-quote">
+          Every valid AAA entry expresses the same tell: <em>absorption</em> on one side, <em>aggression</em> on the other, then a failed auction and a transfer of control.
+        </div>
+        <div class="permission-note">
+          The IVB does not tell you where to enter. It tells you which direction is valid. Location grants permission. Order flow confirms the trade.
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="main-example">
+      <img class="main-example-media" src="./assets/triple-aaa-main-example.avif" alt="Main Triple AAA trade example" />
+      <div class="main-example-caption"><strong>Main Triple AAA trade example:</strong> IVB defines direction first, location earns permission second, and order flow confirms the actual trigger.</div>
+    </div>
+
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#framework">Framework</a>
+      <a href="#bias">Bias Filter</a>
+      <a href="#setups">Setups</a>
+      <a href="#triggers">Triggers</a>
+      <a href="#patterns">Patterns</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+
+    <section class="section" id="framework">
+      <div class="section-head">
+        <h2>Three-layer execution logic</h2>
+        <span class="section-label">Core</span>
+        <span class="section-desc">Direction, permission, confirmation</span>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-number">01</div>
+          <h3>Direction</h3>
+          <p>The 30-minute IVB defines direction. Before it prints, preference is mean reversion unless structure clearly shifts toward expansion.</p>
+          <ul>
+            <li>Above IVB high after a 30-minute close, trend longs only.</li>
+            <li>Below IVB low after a 30-minute close, trend shorts only.</li>
+            <li>Inside IVB, mean reversion only or stand aside.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-number">02</div>
+          <h3>Location & permission</h3>
+          <p>Location decides whether the auction is offering continuation or rotation. Only then does the setup earn permission.</p>
+          <ul>
+            <li>Trend: IVB break and retest.</li>
+            <li>Trend: deep retrace or deep effort variants.</li>
+            <li>Mean reversion: fade value area extremes at VAH or VAL.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-number">03</div>
+          <h3>Order flow confirmation</h3>
+          <p>Execution happens only when order flow confirms the location. Context alone is never the trade.</p>
+          <ul>
+            <li>Candle framing.</li>
+            <li>Deep trades, absorb-retrace-continue.</li>
+            <li>40-range deep effort for NQ.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="bias">
+      <div class="section-head">
+        <h2>Bias filter</h2>
+        <span class="section-label">Tier 01</span>
+        <span class="section-desc">The range, the vote, the gate</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>The IVB is the day’s gate</h3>
+          <p>
+            The Initial Volume Breakout is the range printed during the first 30 minutes of the session. It is the market’s first vote on fair value for the day. The break signal is a 30-minute close outside that range. That defines direction, not entry.
+          </p>
+          <div class="rule-box">
+            <div class="rule-label">Trend setups</div>
+            IVB break and retest or Triple A continuation setups only fire in the direction of the IVB break. No counter-trend trend trades.
+          </div>
+          <div class="rule-box">
+            <div class="rule-label">Pre-IVB</div>
+            Before the IVB prints, prefer mean reversion. Fade the edges while directional bias is still unknown.
+          </div>
+        </article>
+        <article class="card">
+          <h3>Directional permissions</h3>
+          <div class="signal-list">
+            <div class="signal-row">
+              <div class="signal-key">Range window</div>
+              <div class="signal-val">First 30 minutes of RTH.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Break signal</div>
+              <div class="signal-val">30-minute close outside the IVB range.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Above high</div>
+              <div class="signal-val">Longs only for trend-following setups.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Below low</div>
+              <div class="signal-val">Shorts only for trend-following setups.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Inside / pre</div>
+              <div class="signal-val">Mean reversion preferred, tighter risk, lower ambition.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="setups">
+      <div class="section-head">
+        <h2>Setup modules</h2>
+        <span class="section-label">Tier 02</span>
+        <span class="section-desc">Permission by location</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Mean reverting at VAH / VAL</h3>
+          <p>Fade the edges of the value area when the auction rejects acceptance. Delta reveals who is losing, then who is about to be run over.</p>
+          <ul>
+            <li><strong>At VAH short:</strong> absorbed buy, then sell aggression.</li>
+            <li><strong>At VAL long:</strong> absorbed sell, then buy aggression.</li>
+            <li>Trigger on delta outlier, wick, absorption, and flip print.</li>
+            <li>Target back to POC first, opposite value edge second.</li>
+          </ul>
+          <div class="rule-box">
+            <div class="rule-label">Guardrail</div>
+            Mean reversion is the only setup permitted against IVB bias. Hard cap of 2 stop-losses, then session over.
+          </div>
+        </article>
+        <article class="card">
+          <h3>Trend following with Triple AAA</h3>
+          <p>The break gives direction, not entry. Continuation patterns convert that directional vote into a tradable execution sequence when the retrace reaches the right location.</p>
+          <ul>
+            <li><strong>IVB break and retest:</strong> break, retest, absorption hold, aggression resumes.</li>
+            <li><strong>Deep retrace:</strong> price extends, retraces to value, sellers or buyers get absorbed, then the reload fires.</li>
+            <li><strong>Deep effort:</strong> heavy effort fails to reverse the auction, and the supported side regains control.</li>
+            <li>Alignment first, absorption second, aggression third.</li>
+            <li>Confluence improves probability, not certainty.</li>
+          </ul>
+          <div class="rule-box">
+            <div class="rule-label">Highest R:R condition</div>
+            The best continuation trade is usually the one that shakes out weak hands on the retrace, then runs back with trapped inventory fueling the move.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="triggers">
+      <div class="section-head">
+        <h2>Trigger & confirmation stack</h2>
+        <span class="section-label">Tier 03</span>
+        <span class="section-desc">Location tells where, trigger tells when</span>
+      </div>
+      <div class="grid-3">
+        <article class="card compact">
+          <h3>Candle framing</h3>
+          <p>Watch delta percentage on the forming candle and read the profile. If candle framing changes and delta flips, the reversal signal is often already underway.</p>
+        </article>
+        <article class="card compact">
+          <h3>Deep trades</h3>
+          <p>Break, absorb, retrace, continue. A key level breaks, the opposite side gets absorbed on the retest, then the original side resumes with intent.</p>
+        </article>
+        <article class="card compact">
+          <h3>Deep effort, NQ</h3>
+          <p>Sellers fail to move the auction lower, the deep effort zone supports, and continuation can launch from that defended price instead of from a clean pullback.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="patterns">
+      <div class="section-head">
+        <h2>Neural pattern recognition</h2>
+        <span class="section-label">Pattern Library</span>
+        <span class="section-desc">What the tape keeps repeating</span>
+      </div>
+      <div class="pattern-grid">
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/absorption-top-wick.png" alt="Absorption at the top wick with long upper wick" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Absorption</div>
+            <h3>Buyers absorbed at the wick high</h3>
+            <p>Long upper wick, buyers show effort, but price cannot auction higher. That is effort without reward and usually a failed auction.</p>
+            <ul>
+              <li>Look for trapped buyers right into resistance or VAH.</li>
+              <li>Best when the next print shows refusal to accept above the high.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/absorption-bottom-wick.png" alt="Absorption at the bottom wick with long lower wick" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Absorption</div>
+            <h3>Sellers absorbed at the wick low</h3>
+            <p>Long lower wick, sell pressure cannot move the auction lower, and the offer holds. Another failed auction, this time at the bottom.</p>
+            <ul>
+              <li>Best at VAL, POC reclaim, or defended support.</li>
+              <li>Ideal when the next candle cannot continue lower.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/absorption-aggression.png" alt="Absorption followed by sell aggression confirmation" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Absorption + aggression</div>
+            <h3>High absorbed, purple sell aggression confirms</h3>
+            <p>Price tests higher, gets absorbed at the high, then purple sell aggression confirms that control has flipped. That is your short trigger, not just a warning.</p>
+            <ul>
+              <li>Use when the high is visibly rejected and the response is immediate.</li>
+              <li>The aggression print is confirmation, not decoration.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/delta-flip.png" alt="Delta flip with change in candle value area framing" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Delta flip</div>
+            <h3>Value framing changes, delta flips</h3>
+            <p>The value area framing of the candle changes, delta flips, and the side that was in control loses the auction. That shift is often the reversal signal. Reads from the last three candles: bid 22 × ask 25 (Δ +3), then bid 19 × ask 30 (Δ +11), then bid 42 × ask 40 (Δ -2).</p>
+            <ul>
+              <li>Best when the flip happens at an edge, not in dead middle chop.</li>
+              <li>Pair with wick rejection or aggression for cleaner timing.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/deep-effort.png" alt="Deep effort support zone on NQ" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Deep effort</div>
+            <h3>Sellers push hard and still cannot break lower</h3>
+            <p>Deep effort matters when sellers expend real energy and still fail to move the auction lower. The defended zone becomes support for the next AAA continuation.</p>
+            <ul>
+              <li>High value when the failure happens after IVB-aligned continuation context.</li>
+              <li>Use the zone, not a giant empty box, as the decision area.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img class="pattern-media" src="./assets/large-buy-delta.png" alt="Large buy delta at a key price level" />
+          <div class="pattern-body">
+            <div class="pattern-kicker">Location quality</div>
+            <h3>Large buy delta at a key level</h3>
+            <p>A lot of buyer interest printing at a key price level is one of the best locations for AAA setups. Size matters more when it appears exactly where the auction should defend.</p>
+            <ul>
+              <li>Best at retests, defended value edges, or deep effort support.</li>
+              <li>Big delta away from a key level is noise. Big delta at location is information.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <h2>Daily execution checklist</h2>
+        <span class="section-label">Workflow</span>
+        <span class="section-desc">Know the tells before they print</span>
+      </div>
+      <div class="checklist">
+        <div class="check-group">
+          <h3>Pre-session</h3>
+          <ul>
+            <li>Use the IVB indicator.</li>
+            <li>Mark prior day VAH, VAL, and POC.</li>
+            <li>Footprint and delta feed live.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Bias & location</h3>
+          <ul>
+            <li>Has the 30-minute close broken outside IVB.</li>
+            <li>If not, mean reversion only with tighter risk.</li>
+            <li>At VAH or VAL, is there a delta outlier and rejection.</li>
+            <li>For trend, is the setup IVB-aligned with retest, deep retrace, or deep effort support.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Trigger & guardrails</h3>
+          <ul>
+            <li>Candle framing confirms with 40-range delta context.</li>
+            <li>Deep trade shows absorb, retrace, continue logic.</li>
+            <li>Neural pattern recognition: absorption, aggression, delta flip, or deep effort must be obvious.</li>
+            <li>Deep effort zone is visible and not already exhausted.</li>
+            <li>Mean reversion stops after 2 stop-losses.</li>
+            <li>No counter-trend trend setups, ever.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>One line:</strong> the IVB defines direction, location grants permission, order flow confirms. Skip any of the three and the trade becomes a guess.
+      </div>
+    </section>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:15 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"IVB AAA Model | Blood, Sweat &amp; Scalps":"IVB AAA 型号 |血液、汗水和头皮","IVB AAA Model · Order Flow Framework":"IVB AAA模型·订单流框架","The Triple":"三重","Framework":"框架","The IVB defines direction, location defines permission, and order flow confirms whether the auction is actually changing hands. The break signal is simple: price closes outside the IVB range, then execution starts hunting for the right entry.":"IVB 定义方向，位置定义权限，订单流确认拍卖是否真正易手。突破信号很简单：价格收于 IVB 范围之外，然后执行开始寻找正确的入场点。","Open framework":"开放框架","Operating principle":"工作原理","Every valid AAA entry expresses the same tell:":"每个有效的 AAA 条目都表达相同的含义：","absorption":"吸收","on one side,":"一方面，","aggression":"侵略","on the other, then a failed auction and a transfer of control.":"另一方面，拍卖失败，控制权转移。","The IVB does not tell you where to enter. It tells you which direction is valid. Location grants permission. Order flow confirms the trade.":"IVB 不会告诉您在哪里输入。它告诉您哪个方向是有效的。位置授予许可。订单流确认交易。","Main Triple AAA trade example:":"主要 Triple AAA 交易示例：","IVB defines direction first, location earns permission second, and order flow confirms the actual trigger.":"IVB 首先定义方向，其次位置获得许可，订单流确认实际触发。","Bias Filter":"偏置滤波器","Setups":"设置","Triggers":"触发器","Patterns":"图案","Checklist":"清单","Three-layer execution logic":"三层执行逻辑","Core":"核","Direction, permission, confirmation":"指示、许可、确认","Direction":"方向","The 30-minute IVB defines direction. Before it prints, preference is mean reversion unless structure clearly shifts toward expansion.":"30 分钟的 IVB 定义了方向。在它打印之前，偏好是均值回归，除非结构明显转向扩张。","Above IVB high after a 30-minute close, trend longs only.":"高于 30 分钟收盘价后的 IVB 高点，仅做趋势多头。","Below IVB low after a 30-minute close, trend shorts only.":"30 分钟收盘后低于 IVB 低点，仅做趋势空头。","Inside IVB, mean reversion only or stand aside.":"在 IVB 内，仅表示回归或搁置。","Location & permission":"地点及许可","Location decides whether the auction is offering continuation or rotation. Only then does the setup earn permission.":"地点决定拍卖是否提供连续或轮换。只有这样，该设置才能获得许可。","Trend: IVB break and retest.":"趋势：IVB突破并重新测试。","Trend: deep retrace or deep effort variants.":"趋势：深度回撤或深度努力变体。","Mean reversion: fade value area extremes at VAH or VAL.":"均值回归：VAH 或 VAL 处的褪色值区域极值。","Order flow confirmation":"订单流程确认","Execution happens only when order flow confirms the location. Context alone is never the trade.":"仅当订单流确认位置时才会执行。单独的背景从来都不是交易。","Candle framing.":"蜡烛框架。","Deep trades, absorb-retrace-continue.":"深度交易，吸收-回调-继续。","40-range deep effort for NQ.":"NQ 的 40 范围深度努力。","Bias filter":"偏置滤波器","Tier 01":"01 级","The range, the vote, the gate":"范围、投票、门","The IVB is the day’s gate":"IVB 是当天的大门","The Initial Volume Breakout is the range printed during the first 30 minutes of the session. It is the market’s first vote on fair value for the day. The break signal is a 30-minute close outside that range. That defines direction, not entry.":"初始成交量突破是交易时段前 30 分钟内出现的范围。这是当天市场首次对公允价值进行投票。突破信号是 30 分钟收盘价超出该范围。这定义了方向，而不是入口。","Trend setups":"趋势设置","IVB break and retest or Triple A continuation setups only fire in the direction of the IVB break. No counter-trend trend trades.":"IVB 中断和重新测试或 Triple A 延续设置仅在 IVB 中断方向触发。没有反趋势的趋势交易。","Pre-IVB":"预IVB","Before the IVB prints, prefer mean reversion. Fade the edges while directional bias is still unknown.":"在 IVB 打印之前，首选均值回归。在方向偏差仍然未知的情况下淡化边缘。","Directional permissions":"定向权限","Range window":"范围窗口","First 30 minutes of RTH.":"返航的前 30 分钟。","Break signal":"中断信号","30-minute close outside the IVB range.":"30 分钟收盘价位于 IVB 范围之外。","Above high":"高于高处","Longs only for trend-following setups.":"仅做多趋势跟踪设置。","Below low":"低于低点","Shorts only for trend-following setups.":"短裤仅适用于追随趋势的设置。","Inside / pre":"内/前","Mean reversion preferred, tighter risk, lower ambition.":"首选均值回归，风险更严格，野心更低。","Setup modules":"设置模块","Tier 02":"02 级","Permission by location":"按地点许可","Mean reverting at VAH / VAL":"VAH / VAL 均值恢复","Fade the edges of the value area when the auction rejects acceptance. Delta reveals who is losing, then who is about to be run over.":"当拍卖拒绝接受时，淡化价值区域的边缘。达美航空揭示了谁正在失败，然后谁将被碾压。","At VAH short:":"VAH 短路时：","absorbed buy, then sell aggression.":"吸收买入，然后进攻卖出。","At VAL long:":"在 VAL 长处：","absorbed sell, then buy aggression.":"吸收卖出，然后激进买入。","Trigger on delta outlier, wick, absorption, and flip print.":"触发 Delta 离群值、芯线、吸收和翻转打印。","Target back to POC first, opposite value edge second.":"首先目标回到 POC，其次是相反的价值边缘。","Guardrail":"护栏","Mean reversion is the only setup permitted against IVB bias. Hard cap of 2 stop-losses, then session over.":"均值回归是唯一允许对抗 IVB 偏差的设置。 2 次止损的硬上限，然后交易结束。","Trend following with Triple AAA":"跟随 Triple AAA 趋势","The break gives direction, not entry. Continuation patterns convert that directional vote into a tradable execution sequence when the retrace reaches the right location.":"突破给出了方向，而不是进入。当回溯到达正确位置时，延续模式会将定向投票转换为可交易的执行序列。","IVB break and retest:":"IVB中断并重新测试：","break, retest, absorption hold, aggression resumes.":"休息、重新测试、专注保持、攻击恢复。","Deep retrace:":"深度回溯：","price extends, retraces to value, sellers or buyers get absorbed, then the reload fires.":"价格延伸，回落至价值，卖家或买家被吸收，然后重新加载。","Deep effort:":"深度努力：","heavy effort fails to reverse the auction, and the supported side regains control.":"费尽心思未能扭转拍卖，受支持的一方重新获得控制权。","Alignment first, absorption second, aggression third.":"排列第一，吸收第二，攻击第三。","Confluence improves probability, not certainty.":"融合提高了概率，而不是确定性。","Highest R:R condition":"最高 R:R 条件","The best continuation trade is usually the one that shakes out weak hands on the retrace, then runs back with trapped inventory fueling the move.":"最好的持续交易通常是在回撤中甩掉弱手，然后利用被困库存推动这一走势。","Trigger & confirmation stack":"触发和确认堆栈","Tier 03":"03 级","Location tells where, trigger tells when":"位置告诉我们在哪里，触发器告诉我们何时","Candle framing":"蜡烛框架","Watch delta percentage on the forming candle and read the profile. If candle framing changes and delta flips, the reversal signal is often already underway.":"观察正在形成的蜡烛的增量百分比并阅读剖面图。如果蜡烛图框架发生变化且 Delta 值翻转，则反转信号通常已经出现。","Deep trades":"深度交易","Break, absorb, retrace, continue. A key level breaks, the opposite side gets absorbed on the retest, then the original side resumes with intent.":"打破、吸收、回溯、继续。关键水平突破后，对方会全神贯注于重新测试，然后原来的一方会有意恢复。","Deep effort, NQ":"深度努力，NQ","Sellers fail to move the auction lower, the deep effort zone supports, and continuation can launch from that defended price instead of from a clean pullback.":"卖家未能降低拍卖价格，深度努力区域支撑，并且可以从该受保护的价格而不是从彻底的回调中启动延续。","Neural pattern recognition":"神经模式识别","Pattern Library":"模式库","What the tape keeps repeating":"磁带不断重复的内容","Absorption":"吸收","Buyers absorbed at the wick high":"买家被吸纳在灯芯高位","Long upper wick, buyers show effort, but price cannot auction higher. That is effort without reward and usually a failed auction.":"上影线较长，买家表现出努力，但价格无法拍卖更高。这是没有回报的努力，通常是失败的拍卖。","Look for trapped buyers right into resistance or VAH.":"寻找陷入阻力或 VAH 的受困买家。","Best when the next print shows refusal to accept above the high.":"当下一张打印显示拒绝接受高于高点时最好。","Sellers absorbed at the wick low":"卖家全神贯注于灯芯低点","Long lower wick, sell pressure cannot move the auction lower, and the offer holds. Another failed auction, this time at the bottom.":"长期较低的灯芯，抛售压力无法降低拍卖价格，并且报价保持不变。又一次失败的拍卖，这次是在底部。","Best at VAL, POC reclaim, or defended support.":"最擅长 VAL、POC 回收或防御支持。","Ideal when the next candle cannot continue lower.":"当下一根蜡烛无法继续走低时的理想选择。","Absorption + aggression":"吸收+攻击","High absorbed, purple sell aggression confirms":"高吸收，紫色卖出侵略证实","Price tests higher, gets absorbed at the high, then purple sell aggression confirms that control has flipped. That is your short trigger, not just a warning.":"价格测试走高，在高点被吸收，然后紫色卖出侵略确认控制已经翻转。这是你的短暂触发，而不仅仅是警告。","Use when the high is visibly rejected and the response is immediate.":"当高潮明显被拒绝并且反应立即时使用。","The aggression print is confirmation, not decoration.":"侵略性的印花是确认，而不是装饰。","Delta flip":"三角洲翻转","Value framing changes, delta flips":"价值框架变化、增量翻转","The value area framing of the candle changes, delta flips, and the side that was in control loses the auction. That shift is often the reversal signal. Reads from the last three candles: bid 22 × ask 25 (Δ +3), then bid 19 × ask 30 (Δ +11), then bid 42 × ask 40 (Δ -2).":"蜡烛的价值区域框架发生变化，Delta 翻转，控制的一方会输掉拍卖。这种转变通常是反转信号。从最后三根蜡烛读取：买价 22 × 卖价 25 (Δ +3)，然后买价 19 × 卖价 30 (Δ +11)，然后买价 42 × 卖价 40 (Δ -2)。","Best when the flip happens at an edge, not in dead middle chop.":"最好是当翻转发生在边缘时，而不是发生在中间的斩波处。","Pair with wick rejection or aggression for cleaner timing.":"与灯芯拒绝或攻击配对，以获得更清晰的时机。","Deep effort":"深耕细作","Sellers push hard and still cannot break lower":"卖家大力推压，但仍无法跌破","Deep effort matters when sellers expend real energy and still fail to move the auction lower. The defended zone becomes support for the next AAA continuation.":"当卖家花费了真正的精力但仍然无法降低拍卖价格时，深入的努力就很重要。防御区域成为下一个 AAA 延续的支撑。","High value when the failure happens after IVB-aligned continuation context.":"当失败发生在 IVB 对齐的延续上下文之后时，该值较高。","Use the zone, not a giant empty box, as the decision area.":"使用该区域，而不是一个巨大的空盒子，作为决策区域。","Location quality":"位置品质","Large buy delta at a key level":"在关键水平上进行大量买入增量","A lot of buyer interest printing at a key price level is one of the best locations for AAA setups. Size matters more when it appears exactly where the auction should defend.":"许多买家对关键价格水平的印刷感兴趣，是 AAA 设置的最佳地点之一。当规模恰好出现在拍卖应该捍卫的地方时，规模就更重要了。","Best at retests, defended value edges, or deep effort support.":"最擅长重新测试、捍卫价值优势或深度努力支持。","Big delta away from a key level is noise. Big delta at location is information.":"远离关键水平的大增量是噪音。位置上的大三角洲就是信息。","Daily execution checklist":"每日执行清单","Workflow":"工作流程","Know the tells before they print":"在打印之前了解其中的内容","Pre-session":"会前","Use the IVB indicator.":"使用 IVB 指标。","Mark prior day VAH, VAL, and POC.":"标记前一天的 VAH、VAL 和 POC。","Footprint and delta feed live.":"足迹和增量实时反馈。","Bias & location":"偏差和位置","Has the 30-minute close broken outside IVB.":"IVB 外已突破 30 分钟收盘价。","If not, mean reversion only with tighter risk.":"如果不是，则仅在风险更严格的情况下才进行均值回归。","At VAH or VAL, is there a delta outlier and rejection.":"在 VAH 或 VAL 处，是否存在 Delta 异常值和拒绝值。","For trend, is the setup IVB-aligned with retest, deep retrace, or deep effort support.":"对于趋势，IVB 的设置是否与重新测试、深度回溯或深度努力支持保持一致。","Trigger & guardrails":"触发器和护栏","Candle framing confirms with 40-range delta context.":"蜡烛图框架与 40 范围的 Delta 背景相符。","Deep trade shows absorb, retrace, continue logic.":"深度贸易展览吸收、回溯、延续逻辑。","Neural pattern recognition: absorption, aggression, delta flip, or deep effort must be obvious.":"神经模式识别：吸收、攻击、三角翻转或深度努力必须是明显的。","Deep effort zone is visible and not already exhausted.":"深度努力区是可见的并且尚未耗尽。","Mean reversion stops after 2 stop-losses.":"均值回归在 2 次止损后停止。","No counter-trend trend setups, ever.":"永远没有反趋势的趋势设置。","One line:":"一行：","the IVB defines direction, location grants permission, order flow confirms. Skip any of the three and the trade becomes a guess.":"IVB 定义方向、位置授予许可、订单流确认。跳过这三者中的任何一个，交易就变成了猜测。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

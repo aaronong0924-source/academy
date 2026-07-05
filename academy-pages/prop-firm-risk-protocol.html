@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/prop-firm-risk-protocol/">
+<meta charset="UTF-8">
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Prop Firm Risk Protocol | Blood, Sweat &amp; Scalps</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060606;
+  --bg-elevated: #111111;
+  --bg-card: #1A1A1A;
+  --surface: #111111;
+  --text: #E8E5DE;
+  --text-secondary: #B8B8B8;
+  --text-dim: #6E6E6E;
+  --text-faint: #444444;
+  --red: #A00000;
+  --red-glow: #C00000;
+  --red-dim: rgba(160,0,0,0.14);
+  --red-border: rgba(160,0,0,0.45);
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --border: #2A2A2A;
+  --border-light: #383838;
+  --line: #222222;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 300;
+  line-height: 1.8;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+.page {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 56px 64px 100px;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 56px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.page-footer-abs {
+  position: absolute;
+  bottom: 36px;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* TYPOGRAPHY */
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 300;
+  font-size: 82px;
+  line-height: 1.0;
+  letter-spacing: -2px;
+  color: var(--text);
+}
+h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 22px;
+}
+h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+h4 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+  display: block;
+  font-weight: 500;
+}
+.section-label-dim { color: var(--text-dim); }
+
+.section-number {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-faint);
+  letter-spacing: 4px;
+  margin-bottom: 6px;
+  display: block;
+  font-style: italic;
+}
+
+p { margin-bottom: 18px; font-weight: 300; }
+.text-muted { color: var(--text-secondary); }
+.text-red { color: var(--red-glow); }
+strong { font-weight: 600; }
+em { font-style: italic; color: var(--text-secondary); }
+.section { margin-bottom: 56px; }
+.section:last-child { margin-bottom: 0; }
+
+/* TITLE PAGE */
+.title-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: 40px;
+}
+.title-page h1 {
+  font-size: 92px;
+  line-height: 0.94;
+  margin-bottom: 32px;
+  letter-spacing: -3px;
+}
+.title-page h1 .red { color: var(--red-glow); }
+
+.title-subtitle {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  max-width: 540px;
+  line-height: 1.75;
+  margin-bottom: 40px;
+}
+
+.title-quote {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--red);
+  padding-left: 24px;
+  margin: 0 0 44px;
+  max-width: 540px;
+}
+
+.premium-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 1px solid var(--red-border);
+  padding: 7px 16px;
+  margin-bottom: 24px;
+  background: var(--red-dim);
+}
+
+/* TITLE PILLARS */
+.pillars-visual {
+  display: flex;
+  gap: 1px;
+  margin: 36px 0 48px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.pillar-v {
+  flex: 1;
+  background: var(--bg);
+  padding: 28px 22px;
+  text-align: center;
+  position: relative;
+}
+.pillar-v::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+}
+.pillar-v-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 44px;
+  font-weight: 300;
+  color: var(--red);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.pillar-v-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.pillar-v-desc {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.title-footer-abs {
+  position: absolute;
+  bottom: 40px;
+  left: 64px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* CARDS */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 28px;
+  margin-bottom: 18px;
+}
+.card-dark { background: var(--bg-elevated); }
+.card-red { border-left: 3px solid var(--red); }
+
+/* QUOTE BLOCK */
+.quote-block {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 23px;
+  line-height: 1.5;
+  color: var(--text);
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 36px 0;
+  text-align: center;
+}
+.quote-block .attr {
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 14px;
+  display: block;
+}
+
+/* CONSTRAINT STACK (4 cells) */
+.constraint-stack {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 28px 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.constraint-cell {
+  background: var(--bg);
+  padding: 24px 22px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.constraint-cell::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+  opacity: .85;
+}
+.constraint-cell-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.constraint-cell-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.constraint-cell-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* RISK GAUGE — illustrative firm-vs-internal limits */
+.risk-gauges { display: flex; flex-direction: column; gap: 18px; margin: 24px 0 8px; }
+.risk-gauge {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+}
+.risk-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.risk-gauge-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.risk-gauge-rationale {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+.risk-gauge-bar {
+  position: relative;
+  height: 14px;
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: visible;
+}
+.risk-gauge-buffer {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  background: repeating-linear-gradient(90deg,
+    rgba(74,222,128,0.10) 0,
+    rgba(74,222,128,0.10) 6px,
+    rgba(74,222,128,0.18) 6px,
+    rgba(74,222,128,0.18) 12px);
+  border-right: 1px solid rgba(74,222,128,0.55);
+}
+.risk-gauge-danger {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(160,0,0,0.0), rgba(160,0,0,0.65));
+}
+.risk-gauge-tick {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--text);
+}
+.risk-gauge-tick.firm  { background: var(--red-glow); }
+.risk-gauge-tick.internal { background: var(--green); }
+.risk-gauge-tick .tick-lbl {
+  position: absolute;
+  top: -16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+.risk-gauge-tick.firm .tick-lbl { color: var(--red-glow); }
+.risk-gauge-tick.internal .tick-lbl { color: var(--green); }
+.risk-gauge-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+.risk-gauge-foot .vlabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.risk-gauge-foot .vdot {
+  width: 8px; height: 8px; display: inline-block; border-radius: 50%;
+}
+.vdot.firm { background: var(--red-glow); }
+.vdot.internal { background: var(--green); }
+
+/* SURVIVAL EDGE EQUATION */
+.equation {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  padding: 28px 30px;
+  margin: 28px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.equation-label {
+  font-size: 9px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+}
+.equation-body {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.65;
+  color: var(--text);
+  font-weight: 400;
+}
+.equation-body .num, .equation-body .den { display: inline; }
+.equation-body .frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  margin: 0 6px;
+  font-size: 16px;
+}
+.equation-body .frac .num {
+  border-bottom: 1px solid var(--text);
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+}
+.equation-note {
+  margin-top: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-style: normal;
+  color: var(--text-dim);
+}
+
+/* DATA TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  font-size: 14px;
+}
+.data-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  font-weight: 400;
+}
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+}
+.data-table td.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table .num { color: var(--text); }
+.data-table .firm-val { color: var(--red-glow); }
+.data-table .internal-val { color: var(--green); }
+.data-table td.rationale { color: var(--text-dim); font-size: 13px; line-height: 1.55; }
+
+/* GUARDRAIL LIST */
+.guardrail-list { list-style: none; margin: 22px 0; }
+.guardrail-list li {
+  padding: 16px 22px;
+  border-left: 2px solid var(--red);
+  margin-bottom: 10px;
+  background: var(--red-dim);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.guardrail-list li strong { color: var(--text); }
+
+/* NON-NEGOTIABLE CALLOUT */
+.callout-nono {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  border: 1px solid var(--red-border);
+  background:
+    repeating-linear-gradient(135deg, rgba(160,0,0,0.05) 0 12px, transparent 12px 24px),
+    var(--bg-elevated);
+  padding: 22px 26px;
+  margin: 26px 0;
+}
+.callout-nono .marker {
+  flex: 0 0 auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--red-glow);
+  text-transform: uppercase;
+  border: 1px solid var(--red-border);
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.4);
+  margin-top: 2px;
+}
+.callout-nono p { margin: 0; color: var(--text); font-weight: 400; }
+
+/* STAGE LADDER (convex risk deployment) */
+.stage-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 28px 0 14px;
+}
+.stage-cell {
+  background: var(--bg);
+  padding: 26px 22px;
+  position: relative;
+}
+.stage-cell-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.stage-cell-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+.stage-cell-risk {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid var(--red-border);
+  background: var(--red-dim);
+  letter-spacing: 1px;
+}
+.stage-cell-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px;}
+.stage-cell-cond {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255,255,255,0.07);
+}
+
+/* CONVEX RISK CHART */
+.convex-chart {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 26px;
+  margin: 26px 0 14px;
+}
+.convex-chart svg { width: 100%; height: 240px; display: block; }
+.convex-chart-legend {
+  margin-top: 12px;
+  display: flex;
+  gap: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+.convex-chart-legend .leg { display: inline-flex; align-items: center; gap: 6px; }
+.convex-chart-legend .swatch { width: 22px; height: 2px; }
+.swatch-bss { background: var(--red); }
+.swatch-naive { background: var(--text-dim); border-top: 1px dashed var(--text-dim); height: 0; border-bottom: 0; }
+
+/* ENTRY FRAMEWORK FUNNEL */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 22px 0;
+}
+.funnel-step {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 18px;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 16px 22px;
+  position: relative;
+}
+.funnel-step + .funnel-step::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 38px;
+  width: 4px; height: 8px;
+  background: var(--red);
+  opacity: .8;
+}
+.funnel-step-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--red);
+  text-transform: uppercase;
+  border-right: 1px solid var(--border);
+  padding-right: 18px;
+}
+.funnel-step-body strong { font-size: 14px; color: var(--text); display: block; margin-bottom: 4px; }
+.funnel-step-body span { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+
+/* DAILY CONTROLS TABLE */
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.2fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 22px 0;
+}
+.controls-cell {
+  background: var(--bg);
+  padding: 20px 22px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.controls-cell.head {
+  background: var(--bg-elevated);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.controls-cell .ctrl-name { font-weight: 600; color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px;}
+.controls-cell .ctrl-rule {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--red-glow);
+}
+
+/* STATE MACHINE */
+.state-machine {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.state-node {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--state-color, var(--text-dim));
+  padding: 18px 16px;
+  text-align: center;
+}
+.state-node.neutral  { --state-color: var(--text-dim); }
+.state-node.aligned  { --state-color: var(--green); }
+.state-node.redstable{ --state-color: var(--amber); }
+.state-node.unstable { --state-color: var(--red); }
+.state-node-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--state-color);
+  margin-bottom: 8px;
+}
+.state-node-rule { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
+
+/* MODE COMPARE TABLE */
+.compare-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 24px 0;
+}
+.compare-cell {
+  background: var(--bg);
+  padding: 16px 20px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.compare-cell.head {
+  background: var(--bg-elevated);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.compare-cell.head.eval { color: var(--amber); }
+.compare-cell.head.funded { color: var(--green); }
+.compare-cell .dim-label { color: var(--text); font-weight: 500; }
+
+/* SCALING LADDER */
+.scaling-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 22px 0;
+}
+.ladder-row {
+  display: grid;
+  grid-template-columns: 1.4fr 2fr 1.1fr;
+  background: var(--bg);
+  padding: 18px 22px;
+  align-items: center;
+  font-size: 13.5px;
+  position: relative;
+}
+.ladder-row.head {
+  background: var(--bg-elevated);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.ladder-row .step-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+.ladder-row .step-cond {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.ladder-row .step-risk {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--red-glow);
+  text-align: right;
+  letter-spacing: 1px;
+}
+.ladder-row.downshift {
+  background: rgba(160,0,0,0.05);
+  border-top: 1px solid var(--red-border);
+}
+.ladder-row.downshift .step-name { color: var(--red-glow); font-style: italic; font-weight: 400; }
+.ladder-row.downshift .step-risk { color: var(--red-glow); }
+
+/* METRICS GRID */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 24px 0;
+}
+.metric-card {
+  background: var(--bg);
+  padding: 22px;
+}
+.metric-card .m-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+.metric-card .m-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.metric-card .m-desc {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.metric-card .m-formula {
+  display: block;
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255,255,255,0.07);
+}
+
+/* SESSION PLAYBOOK */
+.playbook-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 24px 0 14px;
+  position: relative;
+}
+.playbook-step {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 22px 20px;
+  position: relative;
+}
+.playbook-step + .playbook-step { border-left: none; }
+.playbook-step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+.playbook-step-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.playbook-step ul { list-style: none; margin: 0; padding: 0; }
+.playbook-step ul li {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  padding: 5px 0 5px 14px;
+  position: relative;
+}
+.playbook-step ul li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12px;
+  width: 6px; height: 1px;
+  background: var(--red);
+}
+
+/* SHUTDOWN PROTOCOL */
+.shutdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 22px 0;
+}
+.shutdown-cell {
+  background: var(--bg);
+  padding: 22px;
+  border-top: 3px solid var(--red);
+}
+.shutdown-cell .s-when {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.shutdown-cell .s-action {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+.shutdown-cell .s-why { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+
+/* SUMMARY GRID */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin: 28px 0;
+}
+.summary-cell {
+  background: var(--bg);
+  padding: 24px 26px;
+}
+.summary-cell .s-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--text-faint);
+  margin-bottom: 6px;
+}
+.summary-cell .s-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.summary-cell .s-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.summary-full { grid-column: 1 / -1; }
+
+/* CLOSING DOCTRINE */
+.doctrine {
+  text-align: center;
+  padding: 56px 24px;
+  margin: 32px 0 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.doctrine .doctrine-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 24px;
+  display: block;
+}
+.doctrine .doctrine-line {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 32px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--text);
+  font-weight: 400;
+}
+.doctrine .doctrine-line + .doctrine-line { margin-top: 8px; }
+.doctrine .doctrine-line .red { color: var(--red-glow); font-weight: 500; }
+.doctrine .doctrine-foot {
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.75;
+  font-style: normal;
+  font-family: 'Inter', sans-serif;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .constraint-stack { grid-template-columns: repeat(2, 1fr); }
+  .stage-ladder { grid-template-columns: 1fr; }
+  .controls-grid, .compare-cols { grid-template-columns: 1fr; }
+  .compare-cell.head { border-top: 1px solid var(--border); }
+  .compare-cell.head:first-child { border-top: none; }
+  .state-machine { grid-template-columns: repeat(2, 1fr); }
+  .metrics-grid { grid-template-columns: 1fr; }
+  .playbook-flow { grid-template-columns: 1fr; }
+  .playbook-step + .playbook-step { border-left: 1px solid var(--border); border-top: none; }
+  .shutdown-grid { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .ladder-row { grid-template-columns: 1fr; gap: 6px; }
+  .ladder-row .step-risk { text-align: left; }
+  .funnel-step { grid-template-columns: 1fr; gap: 6px; }
+  .funnel-step-label { border-right: none; padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .page { padding: 36px 24px 90px; }
+  h1 { font-size: 48px; }
+  .title-page h1 { font-size: 56px; }
+  h2 { font-size: 32px; }
+  .pillars-visual { flex-direction: column; }
+  .page-footer-abs { left: 24px; right: 24px; }
+  .doctrine .doctrine-line { font-size: 24px; }
+}
+
+body::after {
+ content: '← Back to main site';
+ position: fixed;
+ top: 18px;
+ right: 18px;
+ z-index: 10001;
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 11px;
+ letter-spacing: .08em;
+ text-transform: uppercase;
+ color: var(--text-secondary);
+ border: 1px solid var(--border-light);
+ background: rgba(17,17,17,.88);
+ padding: 10px 14px;
+ border-radius: 999px;
+ backdrop-filter: blur(8px);
+ pointer-events: none;
+}
+.back-link {
+ position: fixed;
+ top: 18px;
+ right: 18px;
+ z-index: 10002;
+ width: 170px;
+ height: 38px;
+ border-radius: 999px;
+}
+.back-link:focus-visible {
+ outline: 2px solid var(--red-glow);
+ outline-offset: 3px;
+}
+::selection {
+ background: var(--red-dim);
+ color: var(--text);
+}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"]{
+  --bg:#F7F4EF;--bg-elevated:#FFFFFF;--bg-card:#F0EDE8;--surface:#FFFFFF;
+  --text:#1C1A18;--text-secondary:#46433F;--text-dim:#6F6B62;--text-faint:#7C786F;
+  --border:#D6D2CA;--border-light:#C2BEB6;
+  --red:#A00000;--red-glow:#C00000;--red-dim:rgba(160,0,0,.08);--red-border:rgba(160,0,0,.38);
+  --green:#16a34a;--amber:#b45309;
+}
+html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .suite-nav-toggle,
+html[data-theme="light"] .suite-nav-link,
+html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+html[data-theme="light"] .stage-cell-cond{border-top-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .metric-card .m-formula{border-top-color:rgba(0,0,0,.08)}
+
+    /* ── Premium polish (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .gl-row, .signal-row,
+    .rule-box, .callout, .principle-box, .pillar, .pillar-v, .map-step,
+    .summary-cell, .matrix-cell, .risk-gauge, .ritual-card, .source-card,
+    .brief-stat, .hday-cell, .stats-row, .exp-card {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover, .pillar:hover, .pillar-v:hover,
+    .summary-cell:hover, .ritual-card:hover, .source-card:hover,
+    .exp-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .footer-note a, .footer-note a:visited,
+    .source-link, .source-link:visited { color: inherit; }
+    .source-card, .card, .image-card, .playbook, .check-group,
+    .pattern-card, .actor, .img-card, .example-card, .ritual-card,
+    .matrix-cell, .summary-cell, .pillar-v {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+
+  </style>
+</head>
+<body>
+<a class="back-link" href="/" aria-label="Back to main site"></a>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 01 — TITLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page title-page">
+  <div class="page-header">
+    <span class="label">Private Operating Manual</span>
+    <span class="label">March 2026 Edition</span>
+  </div>
+
+  <span class="premium-badge">The Prop Firm Risk Protocol</span>
+
+  <h1>The Prop&nbsp;Firm<br><span class="red">Risk</span> Protocol</h1>
+
+  <p class="title-subtitle">
+    Risk geometry, staged scaling, and drawdown containment for evaluation and funded-account longevity. A prop account is a constrained survival system &mdash; reach the target while keeping drawdown velocity, breach probability, and behavioural variance structurally low.
+  </p>
+
+  <div class="title-quote">
+    "Survive, validate, press, and protect the path."
+  </div>
+
+  <div class="pillars-visual">
+    <div class="pillar-v">
+      <div class="pillar-v-num">I</div>
+      <div class="pillar-v-title">Survive</div>
+      <div class="pillar-v-desc">Trade far inside the box.<br>Hard limits never get tested.</div>
+    </div>
+    <div class="pillar-v">
+      <div class="pillar-v-num">II</div>
+      <div class="pillar-v-title">Validate</div>
+      <div class="pillar-v-desc">Probe first. The market<br>earns the right to size.</div>
+    </div>
+    <div class="pillar-v">
+      <div class="pillar-v-num">III</div>
+      <div class="pillar-v-title">Press</div>
+      <div class="pillar-v-desc">Only once open PnL<br>finances the structure.</div>
+    </div>
+    <div class="pillar-v">
+      <div class="pillar-v-num">IV</div>
+      <div class="pillar-v-title">Protect</div>
+      <div class="pillar-v-desc">Funded capital is for<br>extraction. Not spectacle.</div>
+    </div>
+  </div>
+
+  <div class="title-footer-abs">
+    Designed for repeatable payouts &mdash; not dramatic screenshots
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 02 — OPERATING PREMISE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">01 &middot; Operating Premise</span>
+    <span class="label">Path Quality &gt; Upside</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Foundation</span>
+    <h2>A prop account is a rule-bound survival system.</h2>
+
+    <p>
+      The trader is not solving for maximum upside; the trader is solving for <strong>path quality</strong>. The job is reaching the firm target before internal drawdown, daily loss clustering, or behavioural drift become terminal.
+    </p>
+
+    <p>
+      A smooth equity line compounds opportunity. A volatile equity line compounds pressure. Payout longevity belongs to the trader who keeps adverse excursions small, reduces decision frequency, and presses only when the market has already paid for the right to be pressed.
+    </p>
+
+    <div class="card card-red">
+      <h4 class="text-red">Core objective</h4>
+      <p style="margin-bottom: 0;">
+        Maximise the probability of reaching the target <em>before</em> touching internal limits. The practical edge is not bravado &mdash; it is low drawdown velocity, clean invalidation, and controlled exposure sequencing.
+      </p>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-label">02 &middot; The Constraint Stack</span>
+    <h2>Four interlocking constraints.</h2>
+    <p class="text-muted">
+      Every prop model sits inside these four layers. Most account failures are simply collisions with one or more of them &mdash; usually behavioural, not market.
+    </p>
+
+    <div class="constraint-stack">
+      <div class="constraint-cell">
+        <div class="constraint-cell-num">I</div>
+        <div class="constraint-cell-title">Official Firm Rules</div>
+        <div class="constraint-cell-desc">Daily drawdown, trailing drawdown, consistency clauses, news restrictions, payout conditions.</div>
+      </div>
+      <div class="constraint-cell">
+        <div class="constraint-cell-num">II</div>
+        <div class="constraint-cell-title">Market Variance</div>
+        <div class="constraint-cell-desc">Slippage, event volatility, changing liquidity, regime drift.</div>
+      </div>
+      <div class="constraint-cell">
+        <div class="constraint-cell-num">III</div>
+        <div class="constraint-cell-title">Execution Variance</div>
+        <div class="constraint-cell-desc">Late entries, over-trading, poor scratches, impulsive resizing.</div>
+      </div>
+      <div class="constraint-cell">
+        <div class="constraint-cell-num">IV</div>
+        <div class="constraint-cell-title">Psychological Variance</div>
+        <div class="constraint-cell-desc">After-loss aggression, green-day greed, the urge to recover too quickly.</div>
+      </div>
+    </div>
+
+    <div class="callout-nono">
+      <span class="marker">Protocol rule</span>
+      <p>Trade well inside the firm&rsquo;s limits. Never operate on the walls of the box. External rules are hard boundaries &mdash; <strong>internal rules are where real professionals live</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 03 — INTERNAL RISK ARCHITECTURE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">03 &middot; Internal Risk Architecture</span>
+    <span class="label">Buffers and Survival Edge</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Risk Geometry</span>
+    <h2>The official drawdown limit is not your risk budget. It is the emergency barrier.</h2>
+    <p>
+      The protocol converts each firm constraint into an <strong>internal limit</strong> that absorbs slippage, noise, and bad sequencing. An account survives because the trader never needs to discover where the official edge actually is.
+    </p>
+
+    <div class="risk-gauges">
+
+      <div class="risk-gauge">
+        <div class="risk-gauge-head">
+          <span class="risk-gauge-name">Daily Loss</span>
+          <span class="risk-gauge-rationale">Buffer for slippage, errors, and psychological noise.</span>
+        </div>
+        <div class="risk-gauge-bar">
+          <div class="risk-gauge-buffer" style="width:30%;"></div>
+          <div class="risk-gauge-danger"  style="width:60%;"></div>
+          <div class="risk-gauge-tick internal" style="left:30%;"><span class="tick-lbl">Internal $1.5K</span></div>
+          <div class="risk-gauge-tick firm"     style="left:100%;"><span class="tick-lbl">Firm $5K</span></div>
+        </div>
+        <div class="risk-gauge-foot">
+          <span class="vlabel"><span class="vdot internal"></span>Where you operate</span>
+          <span class="vlabel"><span class="vdot firm"></span>Where you fail</span>
+        </div>
+      </div>
+
+      <div class="risk-gauge">
+        <div class="risk-gauge-head">
+          <span class="risk-gauge-name">Max Overall Drawdown</span>
+          <span class="risk-gauge-rationale">Survivable distance from terminal failure.</span>
+        </div>
+        <div class="risk-gauge-bar">
+          <div class="risk-gauge-buffer" style="width:35%;"></div>
+          <div class="risk-gauge-danger"  style="width:60%;"></div>
+          <div class="risk-gauge-tick internal" style="left:35%;"><span class="tick-lbl">Internal $3.5K</span></div>
+          <div class="risk-gauge-tick firm"     style="left:100%;"><span class="tick-lbl">Firm $10K</span></div>
+        </div>
+        <div class="risk-gauge-foot">
+          <span class="vlabel"><span class="vdot internal"></span>Where you operate</span>
+          <span class="vlabel"><span class="vdot firm"></span>Where you fail</span>
+        </div>
+      </div>
+
+      <div class="risk-gauge">
+        <div class="risk-gauge-head">
+          <span class="risk-gauge-name">Per-Trade Base Risk</span>
+          <span class="risk-gauge-rationale">Single-event damage kept structurally small.</span>
+        </div>
+        <div class="risk-gauge-bar">
+          <div class="risk-gauge-buffer" style="width:15%;"></div>
+          <div class="risk-gauge-danger"  style="width:60%;"></div>
+          <div class="risk-gauge-tick internal" style="left:15%;"><span class="tick-lbl">0.10&ndash;0.15%</span></div>
+          <div class="risk-gauge-tick firm"     style="left:100%;"><span class="tick-lbl">Not specified</span></div>
+        </div>
+        <div class="risk-gauge-foot">
+          <span class="vlabel"><span class="vdot internal"></span>Protocol band</span>
+          <span class="vlabel"><span class="vdot firm"></span>Open territory</span>
+        </div>
+      </div>
+
+      <div class="risk-gauge">
+        <div class="risk-gauge-head">
+          <span class="risk-gauge-name">Weekly Loss Cap</span>
+          <span class="risk-gauge-rationale">Prevents slow-motion account deterioration.</span>
+        </div>
+        <div class="risk-gauge-bar">
+          <div class="risk-gauge-buffer" style="width:25%;"></div>
+          <div class="risk-gauge-danger"  style="width:60%;"></div>
+          <div class="risk-gauge-tick internal" style="left:25%;"><span class="tick-lbl">2.0&ndash;2.5%</span></div>
+          <div class="risk-gauge-tick firm"     style="left:100%;"><span class="tick-lbl">Rarely imposed</span></div>
+        </div>
+        <div class="risk-gauge-foot">
+          <span class="vlabel"><span class="vdot internal"></span>Protocol cap</span>
+          <span class="vlabel"><span class="vdot firm"></span>No firm wall</span>
+        </div>
+      </div>
+
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:30%">Constraint</th>
+          <th style="width:18%">Firm Limit</th>
+          <th style="width:22%">Internal Limit</th>
+          <th>Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Daily loss</td><td class="mono firm-val">$5,000</td><td class="mono internal-val">$1,000&ndash;$1,500</td><td class="rationale">Leaves a substantial buffer for slippage, errors, and psychological noise.</td></tr>
+        <tr><td>Max overall drawdown</td><td class="mono firm-val">$10,000</td><td class="mono internal-val">$3,000&ndash;$4,000</td><td class="rationale">Creates survivable distance from terminal failure.</td></tr>
+        <tr><td>Per-trade base risk</td><td class="mono firm-val">Not specified</td><td class="mono internal-val">0.10%&ndash;0.15%</td><td class="rationale">Keeps single-event damage structurally small.</td></tr>
+        <tr><td>Weekly loss cap</td><td class="mono firm-val">Rarely imposed</td><td class="mono internal-val">2.0%&ndash;2.5%</td><td class="rationale">Prevents slow-motion account deterioration.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="equation">
+      <div class="equation-label">Survival Edge Equation</div>
+      <div class="equation-body">
+        Survival edge &nbsp;=&nbsp;
+        <span class="frac">
+          <span class="num">expected daily gain &times; consistency</span>
+          <span class="den">drawdown velocity &times; behavioural instability</span>
+        </span>
+      </div>
+      <div class="equation-note">
+        The numerator is what you build. The denominator is what destroys you. The protocol shrinks the denominator first.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 04 — SETUP DESIGN -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">04 &middot; Setup Design</span>
+    <span class="label">Why High Win Rate Matters Here</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Edge Economics</span>
+    <h2>Prop constraints change the math.</h2>
+    <p>
+      For private capital, some traders tolerate a lower hit rate if payoff asymmetry is large. Prop is different. Long losing streaks create too much equity turbulence, too much self-doubt, and too much temptation to overcorrect.
+    </p>
+    <p>
+      A durable prop model sits where <strong>win rate is comfortably above break-even</strong> and the average loss is tightly governed. You are not optimising for the biggest possible expectancy &mdash; you are optimising for the smoothest viable one.
+    </p>
+
+    <div class="quote-block">
+      &ldquo;Stable realised payoffs, not theoretical screenshots.&rdquo;
+      <span class="attr">Protocol Doctrine &middot; &sect; 04</span>
+    </div>
+
+    <div class="card card-red">
+      <h4 class="text-red">Preferred setup families</h4>
+      <p style="margin-bottom: 8px;">Pullback continuation. Failed breakout reversal. Exhaustion mean reversion at clean structural extremes.</p>
+    </div>
+    <div class="card">
+      <h4>Mandatory filters</h4>
+      <p style="margin-bottom: 0;">Regime clarity. Precise location. Immediate confirmation. A narrow, falsifiable invalidation thesis.</p>
+    </div>
+    <div class="card">
+      <h4>No-trade conditions</h4>
+      <p style="margin-bottom: 0;">Ambiguous mid-range action. Poor tempo. Cross-asset disagreement. Any environment that requires <em>hope</em> rather than <em>evidence</em>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 05 — RISK GEOMETRY & EXPOSURE SEQUENCING -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">05 &middot; Risk Geometry</span>
+    <span class="label">Convex Exposure Sequencing</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Staged Scaling</span>
+    <h2>Earn the right to be larger.</h2>
+    <p>
+      Initial size is deliberately modest. The trader earns the right to scale only after the trade begins to validate. This avoids the classic retail error of carrying <strong>maximum size at the moment of maximum uncertainty</strong>.
+    </p>
+
+    <div class="convex-chart">
+      <svg viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="convexFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%"  stop-color="#A00000" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="#A00000" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- axes -->
+        <line x1="60" y1="200" x2="780" y2="200" stroke="#2A2A2A" stroke-width="1"/>
+        <line x1="60" y1="20"  x2="60"  y2="200" stroke="#2A2A2A" stroke-width="1"/>
+
+        <!-- grid -->
+        <line x1="60" y1="60"  x2="780" y2="60"  stroke="#1a1a1a" stroke-width="1"/>
+        <line x1="60" y1="100" x2="780" y2="100" stroke="#1a1a1a" stroke-width="1"/>
+        <line x1="60" y1="140" x2="780" y2="140" stroke="#1a1a1a" stroke-width="1"/>
+
+        <!-- axis labels -->
+        <text x="60"  y="225" font-family="JetBrains Mono" font-size="10" fill="#6E6E6E" letter-spacing="1">ENTRY</text>
+        <text x="298" y="225" font-family="JetBrains Mono" font-size="10" fill="#6E6E6E" letter-spacing="1">CONFIRMATION</text>
+        <text x="558" y="225" font-family="JetBrains Mono" font-size="10" fill="#6E6E6E" letter-spacing="1">PAID ADD</text>
+        <text x="720" y="225" font-family="JetBrains Mono" font-size="10" fill="#6E6E6E" letter-spacing="1">EXIT</text>
+        <text x="20"  y="200" font-family="JetBrains Mono" font-size="9"  fill="#6E6E6E" letter-spacing="1" transform="rotate(-90 20 200)">RISK</text>
+
+        <!-- naive curve (flat retail-style) -->
+        <path d="M 60,80 L 780,80" stroke="#6E6E6E" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+        <text x="640" y="74" font-family="JetBrains Mono" font-size="9" fill="#6E6E6E" letter-spacing="1">RETAIL FLAT</text>
+
+        <!-- convex curve filled area -->
+        <path d="M 60,170 C 200,168 260,150 300,128 C 380,90 480,60 560,42 L 720,30 L 720,200 L 60,200 Z" fill="url(#convexFill)"/>
+        <!-- convex curve line -->
+        <path d="M 60,170 C 200,168 260,150 300,128 C 380,90 480,60 560,42 L 720,30" stroke="#A00000" stroke-width="2.2" fill="none"/>
+
+        <!-- stage markers -->
+        <circle cx="100" cy="170" r="4" fill="#A00000"/>
+        <text x="110" y="166" font-family="Playfair Display" font-size="12" fill="#E8E5DE" font-style="italic">Probe 0.10&ndash;0.15%</text>
+
+        <circle cx="320" cy="120" r="4" fill="#A00000"/>
+        <text x="330" y="116" font-family="Playfair Display" font-size="12" fill="#E8E5DE" font-style="italic">Confirmation 0.20&ndash;0.30%</text>
+
+        <circle cx="600" cy="42" r="4" fill="#A00000"/>
+        <text x="610" y="38" font-family="Playfair Display" font-size="12" fill="#E8E5DE" font-style="italic">Paid add 0.35&ndash;0.50%</text>
+      </svg>
+
+      <div class="convex-chart-legend">
+        <span class="leg"><span class="swatch swatch-bss"></span>Protocol &middot; convex deployment</span>
+        <span class="leg"><span class="swatch swatch-naive"></span>Retail flat &middot; max size at max uncertainty</span>
+      </div>
+    </div>
+
+    <div class="stage-ladder">
+      <div class="stage-cell">
+        <div class="stage-cell-num">STAGE 01</div>
+        <div class="stage-cell-title">Probe</div>
+        <div class="stage-cell-risk">0.10&ndash;0.15%</div>
+        <div class="stage-cell-desc">Test the thesis with minimal emotional load. Defined invalidation. Immediate-response expectation.</div>
+        <div class="stage-cell-cond">CLEAN SETUP &middot; NARROW INVALIDATION</div>
+      </div>
+      <div class="stage-cell">
+        <div class="stage-cell-num">STAGE 02</div>
+        <div class="stage-cell-title">Confirmation Add</div>
+        <div class="stage-cell-risk">0.20&ndash;0.30%</div>
+        <div class="stage-cell-desc">Increase exposure only after validation: acceptance through trigger, pullback hold, or strong flow.</div>
+        <div class="stage-cell-cond">VALIDATED &middot; STRUCTURE HOLDING</div>
+      </div>
+      <div class="stage-cell">
+        <div class="stage-cell-num">STAGE 03</div>
+        <div class="stage-cell-title">Paid Add</div>
+        <div class="stage-cell-risk">0.35&ndash;0.50% (eval) &middot; lower funded</div>
+        <div class="stage-cell-desc">Press only once open PnL finances the structure, stop geometry has improved, and extension is still plausible.</div>
+        <div class="stage-cell-cond">TRADE PAYS FOR ITSELF</div>
+      </div>
+    </div>
+
+    <div class="callout-nono">
+      <span class="marker">Non-negotiable</span>
+      <p><strong>Never average into a loser.</strong> You may re-enter after a fresh signal &mdash; you do not rescue the original mistake.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 06 — ENTRY FRAMEWORK -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">06 &middot; The Entry Framework</span>
+    <span class="label">Regime &middot; Location &middot; Trigger &middot; Invalidation &middot; Time</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Filters</span>
+    <h2>Five gates. Pass all five or pass.</h2>
+    <p class="text-muted">
+      Each filter eliminates a different failure mode. A setup that passes four is still a no-trade. The discipline is in the AND, not the OR.
+    </p>
+
+    <div class="funnel">
+      <div class="funnel-step">
+        <div class="funnel-step-label">Regime</div>
+        <div class="funnel-step-body">
+          <strong>Classify the day first.</strong>
+          <span>Trend, range, transition, or event-distorted. The same chart pattern behaves differently under each regime &mdash; the classification gates everything below it.</span>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Location</div>
+        <div class="funnel-step-body">
+          <strong>Trade where other participants are forced to care.</strong>
+          <span>Prior highs and lows, session extremes, VWAP displacement zones, failed auction areas, or a clearly defended pullback shelf.</span>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Trigger</div>
+        <div class="funnel-step-body">
+          <strong>Require evidence.</strong>
+          <span>Rejection, reclaim, absorption, failed break, acceleration, or a pullback hold that confirms participation &mdash; not assumption.</span>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Invalidation</div>
+        <div class="funnel-step-body">
+          <strong>Define exactly what disproves the trade.</strong>
+          <span>If the invalidation is fuzzy, the setup is not ready. Fuzzy stops are slow stops, and slow stops compound.</span>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Time stop</div>
+        <div class="funnel-step-body">
+          <strong>Absence of response is information.</strong>
+          <span>If the idea requires immediate response and does not receive it, scratch. Many full losses should have been scratches.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 07 — DAILY CONTROL LIMITS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">07 &middot; Daily Control Limits</span>
+    <span class="label">State Machine</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Control Layer</span>
+    <h2>Hard rules that survive your mood.</h2>
+    <p class="text-muted">
+      The hardest moment for any trader is the moment a rule actually costs them. These rules exist because they will be unpopular &mdash; <em>especially in the moment they apply</em>.
+    </p>
+
+    <div class="controls-grid">
+      <div class="controls-cell head">Control</div>
+      <div class="controls-cell head">Default Rule</div>
+      <div class="controls-cell head">Why It Exists</div>
+
+      <div class="controls-cell"><span class="ctrl-name">Maximum trade ideas</span></div>
+      <div class="controls-cell"><span class="ctrl-rule">3 per day</span></div>
+      <div class="controls-cell">Limits over-trading and repetitive emotional clicks on the same thesis.</div>
+
+      <div class="controls-cell"><span class="ctrl-name">Consecutive losses</span></div>
+      <div class="controls-cell"><span class="ctrl-rule">3 and done</span></div>
+      <div class="controls-cell">Prevents state deterioration. After three, your perception of the market is no longer the market.</div>
+
+      <div class="controls-cell"><span class="ctrl-name">After 2 losses</span></div>
+      <div class="controls-cell"><span class="ctrl-rule">Reduce size 25&ndash;50%</span></div>
+      <div class="controls-cell">Cuts drawdown velocity while protecting optionality if a real setup arrives.</div>
+
+      <div class="controls-cell"><span class="ctrl-name">After 2 red days</span></div>
+      <div class="controls-cell"><span class="ctrl-rule">Half size next session</span></div>
+      <div class="controls-cell">Acknowledges sequencing risk &mdash; not just single-trade risk.</div>
+
+      <div class="controls-cell"><span class="ctrl-name">Green-day rule</span></div>
+      <div class="controls-cell"><span class="ctrl-rule">Stop after target</span></div>
+      <div class="controls-cell">Most giveback occurs after the day was already won. Don&rsquo;t play a second match.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-label">State Machine</span>
+    <h2>Trade management reacts to sequence state.</h2>
+    <p class="text-muted">
+      Neutral, aligned, red-but-stable, and red-and-unstable are <strong>not the same operating environments</strong>. The protocol asks what state you are in before it asks what setup you see.
+    </p>
+
+    <div class="state-machine">
+      <div class="state-node neutral">
+        <div class="state-node-label">Neutral</div>
+        <div class="state-node-rule">Default base risk. Patient observation, no pressure to act.</div>
+      </div>
+      <div class="state-node aligned">
+        <div class="state-node-label">Aligned</div>
+        <div class="state-node-rule">Edge confirmed &middot; conditions stable. Scale on the ladder rules, not on mood.</div>
+      </div>
+      <div class="state-node redstable">
+        <div class="state-node-label">Red &middot; Stable</div>
+        <div class="state-node-rule">Losing but executing clean. Halve size, keep selectivity, no recovery trades.</div>
+      </div>
+      <div class="state-node unstable">
+        <div class="state-node-label">Red &middot; Unstable</div>
+        <div class="state-node-rule">Done. Close terminal. Tomorrow is the only setup that matters now.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 08 — EVALUATION vs FUNDED -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">08 &middot; Evaluation Mode vs Funded Mode</span>
+    <span class="label">Pass without Drama &middot; Withdraw without Drama</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Mode Switch</span>
+    <h2>Same protocol. Different objective function.</h2>
+    <p>
+      Passing a challenge and protecting a funded account are related but not identical problems. Evaluation mode can be slightly more assertive because the mandate is to clear a threshold. <strong>Funded mode is cash-flow extraction.</strong> Once funded, the account is a yield machine &mdash; not a personal scoreboard.
+    </p>
+
+    <div class="compare-cols">
+      <div class="compare-cell head">Dimension</div>
+      <div class="compare-cell head eval">Evaluation Mode</div>
+      <div class="compare-cell head funded">Funded Mode</div>
+
+      <div class="compare-cell"><span class="dim-label">Base risk</span></div>
+      <div class="compare-cell">0.10%&ndash;0.15%</div>
+      <div class="compare-cell">0.05%&ndash;0.10%</div>
+
+      <div class="compare-cell"><span class="dim-label">Daily objective</span></div>
+      <div class="compare-cell">Steady progress toward target</div>
+      <div class="compare-cell">Protect payout path &amp; preserve account</div>
+
+      <div class="compare-cell"><span class="dim-label">Scaling appetite</span></div>
+      <div class="compare-cell">Selective, but available</div>
+      <div class="compare-cell">Tighter, slower, more conditional</div>
+
+      <div class="compare-cell"><span class="dim-label">Shutdown bias</span></div>
+      <div class="compare-cell">Strict</div>
+      <div class="compare-cell">Even stricter</div>
+
+      <div class="compare-cell"><span class="dim-label">Mindset</span></div>
+      <div class="compare-cell">Pass without drama</div>
+      <div class="compare-cell">Withdraw without drama</div>
+    </div>
+
+    <div class="quote-block">
+      &ldquo;A funded prop trader should look almost <em>boring</em> from the outside.&rdquo;
+      <span class="attr">Mature Posture &middot; &sect; 12</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-label">09 &middot; Scaling Ladder</span>
+    <h2>Upsize slowly. Downsize immediately.</h2>
+    <p class="text-muted">
+      Risk scales on <strong>realised stability</strong>, not on mood. The downshift is automatic and instant. The upshift is patient and earned.
+    </p>
+
+    <div class="scaling-ladder">
+      <div class="ladder-row head">
+        <div>Milestone</div>
+        <div>Condition</div>
+        <div style="text-align:right">Base risk</div>
+      </div>
+
+      <div class="ladder-row">
+        <div class="step-name">Initial state</div>
+        <div class="step-cond">Start of challenge, or reset after review</div>
+        <div class="step-risk">$100 unit</div>
+      </div>
+
+      <div class="ladder-row">
+        <div class="step-name">Step 1</div>
+        <div class="step-cond">+$1,500 closed profit &middot; no 5-day drawdown &gt; $500</div>
+        <div class="step-risk">$125 unit</div>
+      </div>
+
+      <div class="ladder-row">
+        <div class="step-name">Step 2</div>
+        <div class="step-cond">+$3,000 &middot; behavioural score intact</div>
+        <div class="step-risk">$150 unit</div>
+      </div>
+
+      <div class="ladder-row">
+        <div class="step-name">Step 3</div>
+        <div class="step-cond">+$5,000 &middot; no abnormal MAE expansion</div>
+        <div class="step-risk">$175 unit</div>
+      </div>
+
+      <div class="ladder-row downshift">
+        <div class="step-name">Automatic downshift &darr;</div>
+        <div class="step-cond">3 red days in 5 sessions &middot; or any oversized mistake</div>
+        <div class="step-risk">Return to prior step</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 09 — METRICS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">10 &middot; Metrics That Actually Matter</span>
+    <span class="label">Process &gt; PnL</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Measurement</span>
+    <h2>You can only manage what you measure.</h2>
+    <p class="text-muted">
+      Gross PnL hides almost everything. The metrics below show whether the path is improving &mdash; even when the equity curve isn&rsquo;t.
+    </p>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="m-name">M.01</div>
+        <div class="m-title">Win Rate</div>
+        <div class="m-desc">Not vanity. A measure of how often the system avoids stressful losing clusters.</div>
+        <span class="m-formula">wins &divide; total trades</span>
+      </div>
+      <div class="metric-card">
+        <div class="m-name">M.02</div>
+        <div class="m-title">Avg Winner / Avg Loser</div>
+        <div class="m-desc">The protocol targets stable realised payoffs, not theoretical screenshots.</div>
+        <span class="m-formula">mean(win$) &middot; mean(loss$)</span>
+      </div>
+      <div class="metric-card">
+        <div class="m-name">M.03</div>
+        <div class="m-title">Expectancy</div>
+        <div class="m-desc">The single number that tells you whether the system, played long enough, will pay you.</div>
+        <span class="m-formula">E = (W &times; avgW) &minus; (L &times; avgL)</span>
+      </div>
+      <div class="metric-card">
+        <div class="m-name">M.04</div>
+        <div class="m-title">Drawdown Velocity</div>
+        <div class="m-desc">How quickly capital decays when the model is out of sync. The kill metric.</div>
+        <span class="m-formula">DD &divide; sessions to bottom</span>
+      </div>
+      <div class="metric-card">
+        <div class="m-name">M.05</div>
+        <div class="m-title">Recovery Factor</div>
+        <div class="m-desc">More meaningful than gross PnL inside a constrained account.</div>
+        <span class="m-formula">net profit &divide; max DD</span>
+      </div>
+      <div class="metric-card">
+        <div class="m-name">M.06</div>
+        <div class="m-title">MAE / MFE</div>
+        <div class="m-desc">Reveals whether entries are late, stops are loose, or exits are unnecessarily timid.</div>
+        <span class="m-formula">max adverse / favourable excursion</span>
+      </div>
+      <div class="metric-card summary-full" style="grid-column: 1 / -1;">
+        <div class="m-name">M.07 &middot; The breach buffer</div>
+        <div class="m-title">Breach Buffer Ratio</div>
+        <div class="m-desc">Distance from hard limits relative to the average losing day. Below 3&times; you are operating on the wall. Above 6&times; you are a professional.</div>
+        <span class="m-formula">(internal limit &minus; current DD) &divide; avg losing day</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 10 — SESSION PLAYBOOK & SHUTDOWN -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">11 &middot; Session Playbook</span>
+    <span class="label">12 &middot; Shutdown Protocol</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Session Ritual</span>
+    <h2>One day, four checkpoints.</h2>
+    <p class="text-muted">
+      A repeatable session has the same shape every day. The shape is what makes performance comparable across sessions.
+    </p>
+
+    <div class="playbook-flow">
+      <div class="playbook-step">
+        <div class="playbook-step-num">PRE &middot; 01</div>
+        <div class="playbook-step-title">Pre-Market</div>
+        <ul>
+          <li>Frame the likely regime.</li>
+          <li>Mark key levels and event risk.</li>
+          <li>Write the exact condition that keeps you out.</li>
+        </ul>
+      </div>
+      <div class="playbook-step">
+        <div class="playbook-step-num">OPEN &middot; 02</div>
+        <div class="playbook-step-title">At the Open</div>
+        <ul>
+          <li>Observe initiative, acceptance, and tempo.</li>
+          <li>Do not confuse movement with quality.</li>
+          <li>The first 30 minutes are a read, not a trade.</li>
+        </ul>
+      </div>
+      <div class="playbook-step">
+        <div class="playbook-step-num">IN &middot; 03</div>
+        <div class="playbook-step-title">In the Trade</div>
+        <ul>
+          <li>Is it responding in the expected window?</li>
+          <li>Has structure improved enough to add?</li>
+          <li>Thesis still intact &mdash; or just still in?</li>
+        </ul>
+      </div>
+      <div class="playbook-step">
+        <div class="playbook-step-num">POST &middot; 04</div>
+        <div class="playbook-step-title">After the Trade</div>
+        <ul>
+          <li>Classify execution: excellent &middot; acceptable &middot; avoidable &middot; behavioural.</li>
+          <li>Archive screenshot, regime, MAE/MFE, time-to-response.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Shutdown Protocol</span>
+    <h2>State deterioration kills accounts. Not normal losses.</h2>
+    <p>
+      The account is usually lost through <strong>state deterioration</strong>, not through one normal loss. The shutdown protocol cuts deterioration off early &mdash; before it becomes the trade you cannot stop making.
+    </p>
+
+    <div class="shutdown-grid">
+      <div class="shutdown-cell">
+        <div class="s-when">Stop the day</div>
+        <div class="s-action">3 losses &middot; one revenge trade &middot; or internal daily stop</div>
+        <div class="s-why">A loss after a revenge trade is no longer a loss &mdash; it&rsquo;s evidence of compromised state.</div>
+      </div>
+      <div class="shutdown-cell">
+        <div class="s-when">Stop the week</div>
+        <div class="s-action">Internal weekly cap &middot; three behavioural violations &middot; sharp metric deviation</div>
+        <div class="s-why">Sequencing risk is real. A bad week never improves from inside the week.</div>
+      </div>
+      <div class="shutdown-cell">
+        <div class="s-when">When in doubt</div>
+        <div class="s-action">Protect optionality</div>
+        <div class="s-why">Preserved capital is preserved decision quality. Capital you don&rsquo;t have can&rsquo;t take the next setup.</div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      &ldquo;Clean days, modest drawdowns, infrequent mistakes, and repeated withdrawals are the visible signature of a sound process.&rdquo;
+      <span class="attr">The Mature Posture</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PAGE 11 — FIELD SUMMARY & CLOSING -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="label">13 &middot; Field Summary</span>
+    <span class="label">Closing Doctrine</span>
+  </div>
+
+  <div class="section">
+    <span class="section-label">Summary</span>
+    <h2>Six principles. One operating posture.</h2>
+
+    <div class="summary-grid">
+      <div class="summary-cell">
+        <div class="s-num">01</div>
+        <div class="s-title">Trade far inside the box</div>
+        <div class="s-text">Internal limits sit well below firm limits. You never need to find out exactly where the wall is.</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-num">02</div>
+        <div class="s-title">Start small</div>
+        <div class="s-text">Probe first. Size follows evidence &mdash; never the other way around.</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-num">03</div>
+        <div class="s-title">Add only when paid</div>
+        <div class="s-text">Scale through confirmation and improved stop geometry. Open profit finances additional exposure.</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-num">04</div>
+        <div class="s-title">Prefer smoothness to excitement</div>
+        <div class="s-text">Small clean gains dominate erratic PnL spikes inside a constrained account.</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-num">05</div>
+        <div class="s-title">Sequence matters</div>
+        <div class="s-text">Loss clusters trigger automatic defensive behaviour. The state machine is non-optional.</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-num">06</div>
+        <div class="s-title">Funded capital is for extraction</div>
+        <div class="s-text">Think payouts, not spectacle. The boring trader wins.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doctrine">
+    <span class="doctrine-eyebrow">Closing Doctrine</span>
+    <div class="doctrine-line"><span class="red">Small</span> first.</div>
+    <div class="doctrine-line"><span class="red">Precise</span> always.</div>
+    <div class="doctrine-line"><span class="red">Aggressive</span> only when proven.</div>
+    <div class="doctrine-foot">
+      That is the entire logic of the protocol: survive, validate, press, and protect the path. The trader who internalises this looks unremarkable from the outside &mdash; and gets paid for it every single month.
+    </div>
+  </div>
+
+  <div class="page-footer-abs">
+    <span>The Prop Firm Risk Protocol</span>
+    <span>Blood, Sweat &amp; Scalps &middot; March 2026 Edition</span>
+  </div>
+</div>
+
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"The Prop Firm Risk Protocol | Blood, Sweat &amp; Scalps":"道具公司风险协议|血液、汗水和头皮","Private Operating Manual":"私人操作手册","March 2026 Edition":"2026 年 3 月版","The Prop Firm Risk Protocol":"道具公司风险协议","The Prop&nbsp;Firm":"道具公司","Risk":"风险","Protocol":"协议","Risk geometry, staged scaling, and drawdown containment for evaluation and funded-account longevity. A prop account is a constrained survival system &mdash; reach the target while keeping drawdown velocity, breach probability, and behavioural variance structurally low.":"用于评估和资金账户寿命的风险几何、分阶段扩展和回撤控制。自营账户是一个受约束的生存系统——在达到目标的同时保持较低的回撤速度、违规概率和结构性的行为差异。","\"Survive, validate, press, and protect the path.\"":"“生存、验证、压制并保护道路。”","Survive":"存活","Trade far inside the box.":"远在盒子内进行交易。","Hard limits never get tested.":"硬限制永远不会被测试。","Validate":"证实","Probe first. The market":"先试探一下。市场","earns the right to size.":"赢得尺寸的权利。","Press":"按","Only once open PnL":"只能开一次盈亏","finances the structure.":"为该结构提供资金。","Protect":"保护","Funded capital is for":"出资资金用于","extraction. Not spectacle.":"萃取。不是奇观。","Designed for repeatable payouts &mdash; not dramatic screenshots":"专为可重复支付而设计——不是戏剧性的屏幕截图","01 &middot; Operating Premise":"01·经营场所","Path Quality &gt; Upside":"路径质量 > 优点","Foundation":"基础","A prop account is a rule-bound survival system.":"自营账户是一个受规则约束的生存系统。","The trader is not solving for maximum upside; the trader is solving for":"交易者并没有解决最大的上涨空间；交易者正在解决","path quality":"路径质量",". The job is reaching the firm target before internal drawdown, daily loss clustering, or behavioural drift become terminal.":"。这项工作是在内部回撤、日损失集中或行为漂移最终结束之前达到既定目标。","A smooth equity line compounds opportunity. A volatile equity line compounds pressure. Payout longevity belongs to the trader who keeps adverse excursions small, reduces decision frequency, and presses only when the market has already paid for the right to be pressed.":"平滑的股本线会增加机会。股市波动加剧压力。支付长寿属于交易者，他们保持较小的不利偏差，减少决策频率，并且仅在市场已经支付了压力的权利时才进行压力。","Core objective":"核心目标","Maximise the probability of reaching the target":"最大化达到目标的概率","before":"前","touching internal limits. The practical edge is not bravado &mdash; it is low drawdown velocity, clean invalidation, and controlled exposure sequencing.":"触及内部限制。实际优势不是虚张声势——而是低回撤速度、干净的失效和受控的曝光顺序。","02 &middot; The Constraint Stack":"02·约束堆栈","Four interlocking constraints.":"四个环环相扣的约束。","Every prop model sits inside these four layers. Most account failures are simply collisions with one or more of them &mdash; usually behavioural, not market.":"每个道具模型都位于这四层内。大多数账户失败只是与其中一个或多个发生冲突——通常是行为性的，而不是市场性的。","Official Firm Rules":"官方公司规则","Daily drawdown, trailing drawdown, consistency clauses, news restrictions, payout conditions.":"每日提款、追踪提款、一致性条款、新闻限制、支付条件。","Market Variance":"市场差异","Slippage, event volatility, changing liquidity, regime drift.":"滑点、事件波动、流动性变化、制度漂移。","Execution Variance":"执行差异","Late entries, over-trading, poor scratches, impulsive resizing.":"迟入、过度交易、不良划痕、冲动调整尺寸。","Psychological Variance":"心理差异","After-loss aggression, green-day greed, the urge to recover too quickly.":"失去后的攻击性、绿日的贪婪、过快恢复的冲动。","Protocol rule":"协议规则","Trade well inside the firm&rsquo;s limits. Never operate on the walls of the box. External rules are hard boundaries &mdash;":"在公司的限制范围内进行良好的交易。切勿在箱壁上进行操作。外部规则是硬性界限——","internal rules are where real professionals live":"真正的专业人士居住的地方是内部规则","03 &middot; Internal Risk Architecture":"03·内部风险架构","Buffers and Survival Edge":"缓冲区和生存边缘","Risk Geometry":"风险几何","The official drawdown limit is not your risk budget. It is the emergency barrier.":"官方的提款限额不是您的风险预算。这是紧急屏障。","The protocol converts each firm constraint into an":"该协议将每个固定约束转换为","internal limit":"内部限制","that absorbs slippage, noise, and bad sequencing. An account survives because the trader never needs to discover where the official edge actually is.":"吸收滑动、噪音和不良排序。账户之所以能够幸存，是因为交易者永远不需要发现官方优势实际上在哪里。","Daily Loss":"每日损失","Buffer for slippage, errors, and psychological noise.":"缓冲滑点、错误和心理噪音。","Internal $1.5K":"内部 1500 美元","Firm $5K":"实盘$5K","Where you operate":"您在哪里经营","Where you fail":"你失败的地方","Max Overall Drawdown":"最大整体回撤","Survivable distance from terminal failure.":"终端故障的生存距离。","Internal $3.5K":"内部 3500 美元","Firm $10K":"坚定 10,000 美元","Per-Trade Base Risk":"每笔交易的基础风险","Single-event damage kept structurally small.":"单次事件损坏在结构上保持较小。","0.10&ndash;0.15%":"0.10–0.15%","Not specified":"未指定","Protocol band":"协议频段","Open territory":"开放领土","Weekly Loss Cap":"每周损失上限","Prevents slow-motion account deterioration.":"防止慢动作帐户恶化。","2.0&ndash;2.5%":"2.0–2.5%","Rarely imposed":"很少强加","Protocol cap":"协议上限","No firm wall":"没有坚固的墙","Constraint":"约束","Firm Limit":"固定限额","Internal Limit":"内部限制","Rationale":"基本原理","Daily loss":"每日损失","$1,000&ndash;$1,500":"$1,000–$1,500","Leaves a substantial buffer for slippage, errors, and psychological noise.":"为滑点、错误和心理噪音留下大量缓冲。","Max overall drawdown":"最大整体回撤","$3,000&ndash;$4,000":"$3,000–$4,000","Creates survivable distance from terminal failure.":"创造远离终端故障的生存距离。","Per-trade base risk":"每笔交易的基础风险","0.10%&ndash;0.15%":"0.10%–0.15%","Keeps single-event damage structurally small.":"使单次事件损伤在结构上保持较小。","Weekly loss cap":"每周损失上限","2.0%&ndash;2.5%":"2.0%–2.5%","Survival Edge Equation":"生存边缘方程","Survival edge &nbsp;=&nbsp;":"生存优势=","expected daily gain &times; consistency":"预期日增重×一致性","drawdown velocity &times; behavioural instability":"回撤速度×行为不稳定性","The numerator is what you build. The denominator is what destroys you. The protocol shrinks the denominator first.":"分子就是你构建的东西。分母就是摧毁你的东西。该协议首先缩小分母。","04 &middot; Setup Design":"04·布景设计","Why High Win Rate Matters Here":"为什么高胜率在这里很重要","Edge Economics":"边缘经济学","Prop constraints change the math.":"道具约束改变了数学。","For private capital, some traders tolerate a lower hit rate if payoff asymmetry is large. Prop is different. Long losing streaks create too much equity turbulence, too much self-doubt, and too much temptation to overcorrect.":"对于私人资本来说，如果收益不对称性很大，一些交易者会容忍较低的命中率。道具不同。长期连续亏损会造成太多的股市动荡、太多的自我怀疑以及太多的过度纠正的诱惑。","A durable prop model sits where":"耐用的道具模型位于何处","win rate is comfortably above break-even":"胜率轻松高于盈亏平衡点","and the average loss is tightly governed. You are not optimising for the biggest possible expectancy &mdash; you are optimising for the smoothest viable one.":"平均损失受到严格控制。你并不是为了最大可能的期望而优化——而是为了最顺利的可行期望而优化。","&ldquo;Stable realised payoffs, not theoretical screenshots.&rdquo;":"“稳定的实际收益，而不是理论上的屏幕截图。”","Protocol Doctrine &middot; &sect; 04":"协议学说 · § 04","Preferred setup families":"首选设置系列","Pullback continuation. Failed breakout reversal. Exhaustion mean reversion at clean structural extremes.":"回调延续。突破反转失败。耗尽意味着在干净的结构极端情况下的回归。","Mandatory filters":"强制过滤器","Regime clarity. Precise location. Immediate confirmation. A narrow, falsifiable invalidation thesis.":"制度清晰。精确的位置。立即确认。一个狭隘的、可证伪的无效论点。","No-trade conditions":"无贸易条件","Ambiguous mid-range action. Poor tempo. Cross-asset disagreement. Any environment that requires":"中距离动作含糊不清。节奏不好。跨资产分歧。任何需要的环境","hope":"希望","rather than":"而不是","evidence":"证据","05 &middot; Risk Geometry":"05·风险几何","Convex Exposure Sequencing":"凸曝光排序","Staged Scaling":"分阶段扩展","Earn the right to be larger.":"赢得扩大规模的权利。","Initial size is deliberately modest. The trader earns the right to scale only after the trade begins to validate. This avoids the classic retail error of carrying":"初始大小故意适度。只有在交易开始验证后，交易者才能获得扩大规模的权利。这避免了经典的零售错误","maximum size at the moment of maximum uncertainty":"最大不确定性时刻的最大尺寸","Protocol &middot; convex deployment":"协议·凸部署","Retail flat &middot; max size at max uncertainty":"零售平面·最大不确定性下的最大尺寸","STAGE 01":"阶段01","Probe":"探测","Test the thesis with minimal emotional load. Defined invalidation. Immediate-response expectation.":"以最小的情感负担测试论文。定义的失效。期望立即响应。","CLEAN SETUP &middot; NARROW INVALIDATION":"干净的设置·缩小失效范围","STAGE 02":"阶段02","Confirmation Add":"确认添加","0.20&ndash;0.30%":"0.20–0.30%","Increase exposure only after validation: acceptance through trigger, pullback hold, or strong flow.":"仅在验证后增加曝光：通过触发、回调保持或强流接受。","VALIDATED &middot; STRUCTURE HOLDING":"已验证·结构控股","STAGE 03":"第三阶段","Paid Add":"付费添加","0.35&ndash;0.50% (eval) &middot; lower funded":"0.35–0.50%（评估）·资金较少","Press only once open PnL finances the structure, stop geometry has improved, and extension is still plausible.":"仅按一次开放 PnL 融资结构，停止几何形状已改进，并且扩展仍然合理。","TRADE PAYS FOR ITSELF":"贸易会带来回报","Non-negotiable":"不可协商","Never average into a loser.":"永远不要把平均变成失败者。","You may re-enter after a fresh signal &mdash; you do not rescue the original mistake.":"您可以在收到新信号后重新进入——您无法挽救最初的错误。","06 &middot; The Entry Framework":"06 · 入门框架","Regime &middot; Location &middot; Trigger &middot; Invalidation &middot; Time":"制度·地点·触发·失效·时间","Filters":"过滤器","Five gates. Pass all five or pass.":"五门。通过全部五项或通过。","Each filter eliminates a different failure mode. A setup that passes four is still a no-trade. The discipline is in the AND, not the OR.":"每个过滤器消除不同的故障模式。通过四的设置仍然是不可交易的。纪律在于“与”，而不是“或”。","Regime":"政权","Classify the day first.":"先把日子分类。","Trend, range, transition, or event-distorted. The same chart pattern behaves differently under each regime &mdash; the classification gates everything below it.":"趋势、范围、转变或事件扭曲。相同的图表模式在每种制度下的表现都不同——分类门控了其以下的所有内容。","Location":"位置","Trade where other participants are forced to care.":"在其他参与者被迫关心的地方进行交易。","Prior highs and lows, session extremes, VWAP displacement zones, failed auction areas, or a clearly defended pullback shelf.":"先前的高点和低点、交易时段的极端情况、成交量加权平均价格位移区域、失败的拍卖区域或明显防御的回调架。","Trigger":"触发","Require evidence.":"需要证据。","Rejection, reclaim, absorption, failed break, acceleration, or a pullback hold that confirms participation &mdash; not assumption.":"拒绝、回收、吸收、失败的突破、加速或确认参与的回调持有——而不是假设。","Invalidation":"失效","Define exactly what disproves the trade.":"准确定义什么反驳了交易。","If the invalidation is fuzzy, the setup is not ready. Fuzzy stops are slow stops, and slow stops compound.":"如果失效模糊，说明设置尚未准备好。模糊停止是慢停止，慢停止是复合的。","Time stop":"时间停止","Absence of response is information.":"没有回应就是信息。","If the idea requires immediate response and does not receive it, scratch. Many full losses should have been scratches.":"如果这个想法需要立即回应但没有收到，那就从头开始。许多完全损失应该是划痕。","07 &middot; Daily Control Limits":"07·日常控制限度","State Machine":"状态机","Control Layer":"控制层","Hard rules that survive your mood.":"硬性规则能适应你的心情。","The hardest moment for any trader is the moment a rule actually costs them. These rules exist because they will be unpopular &mdash;":"对于任何交易者来说，最困难的时刻就是规则实际上让他们付出代价的时刻。这些规则之所以存在是因为它们不受欢迎——","especially in the moment they apply":"尤其是在他们申请的那一刻","Control":"控制","Default Rule":"默认规则","Why It Exists":"为什么存在","Maximum trade ideas":"最大的贸易想法","3 per day":"每天 3 次","Limits over-trading and repetitive emotional clicks on the same thesis.":"限制对同一论文的过度交易和重复的情感点击。","Consecutive losses":"连续亏损","3 and done":"3 完成","Prevents state deterioration. After three, your perception of the market is no longer the market.":"防止状态恶化。三之后，你对市场的认知就不再是市场了。","After 2 losses":"2次失利后","Reduce size 25&ndash;50%":"尺寸减小 25–50%","Cuts drawdown velocity while protecting optionality if a real setup arrives.":"如果真正的设置到来，则可以降低回撤速度，同时保护可选性。","After 2 red days":"2天红后","Half size next session":"下节课半码","Acknowledges sequencing risk &mdash; not just single-trade risk.":"承认排序风险——而不仅仅是单一交易风险。","Green-day rule":"绿日规则","Stop after target":"到达目标后停止","Most giveback occurs after the day was already won. Don&rsquo;t play a second match.":"大多数回馈都是在胜利之后发生的。不要再打第二场比赛。","Trade management reacts to sequence state.":"交易管理对序列状态做出反应。","Neutral, aligned, red-but-stable, and red-and-unstable are":"中性、对齐、红色但稳定和红色不稳定是","not the same operating environments":"运行环境不相同",". The protocol asks what state you are in before it asks what setup you see.":"。该协议会先询问您所处的状态，然后再询问您看到的设置。","Neutral":"中性的","Default base risk. Patient observation, no pressure to act.":"违约基本风险。耐心观察，没有行动压力。","Aligned":"对齐","Edge confirmed &middot; conditions stable. Scale on the ladder rules, not on mood.":"边缘确认·状况稳定。规模取决于天梯规则，而不是情绪。","Red &middot; Stable":"红色·稳定","Losing but executing clean. Halve size, keep selectivity, no recovery trades.":"输了但执行干净。规模减半，保持选择性，无恢复交易。","Red &middot; Unstable":"红色·不稳定","Done. Close terminal. Tomorrow is the only setup that matters now.":"完毕。关闭终端。明天是现在唯一重要的安排。","08 &middot; Evaluation Mode vs Funded Mode":"08·评估模式与资助模式","Pass without Drama &middot; Withdraw without Drama":"毫无戏剧性地通过 · 毫无戏剧性地退出","Mode Switch":"模式切换","Same protocol. Different objective function.":"相同的协议。不同的目标函数。","Passing a challenge and protecting a funded account are related but not identical problems. Evaluation mode can be slightly more assertive because the mandate is to clear a threshold.":"通过挑战和保护资金帐户是相关但不相同的问题。评估模式可以稍微更加自信，因为任务是清除门槛。","Funded mode is cash-flow extraction.":"资助模式是现金流提取。","Once funded, the account is a yield machine &mdash; not a personal scoreboard.":"一旦注资，该账户就是一台收益机器，而不是个人记分板。","Dimension":"方面","Evaluation Mode":"评价模式","Funded Mode":"资助模式","Base risk":"基本风险","0.05%&ndash;0.10%":"0.05%–0.10%","Daily objective":"每日目标","Steady progress toward target":"稳步推进目标","Protect payout path &amp; preserve account":"保护支付路径并保留帐户","Scaling appetite":"调节食欲","Selective, but available":"有选择性，但可用","Tighter, slower, more conditional":"更紧、更慢、更有条件","Shutdown bias":"关断偏置","Strict":"严格的","Even stricter":"更严格","Mindset":"心态","Pass without drama":"无戏剧性地通过","Withdraw without drama":"无戏剧性地撤退","&ldquo;A funded prop trader should look almost":"“一个有资金支持的自营交易员应该看起来几乎","boring":"无聊的","from the outside.&rdquo;":"从外面来的。”","Mature Posture &middot; &sect; 12":"成熟的姿势 · § 12","09 &middot; Scaling Ladder":"09 · 云梯","Upsize slowly. Downsize immediately.":"慢慢变大。立即缩小规模。","Risk scales on":"风险规模","realised stability":"实现稳定",", not on mood. The downshift is automatic and instant. The upshift is patient and earned.":"，不看心情。降档是自动且即时的。升档是有耐心且值得的。","Milestone":"里程碑","Condition":"健康）状况","Initial state":"初始状态","Start of challenge, or reset after review":"挑战开始，或审核后重置","$100 unit":"100 美元单位","Step 1":"步骤1","+$1,500 closed profit &middot; no 5-day drawdown &gt; $500":"+$1,500 平仓利润·无 5 天回撤 > $500","$125 unit":"125 美元单位","Step 2":"步骤2","+$3,000 &middot; behavioural score intact":"+$3,000 · 行为评分完好无损","$150 unit":"150 美元单位","Step 3":"步骤3","+$5,000 &middot; no abnormal MAE expansion":"+$5,000 · 无异常 MAE 扩张","$175 unit":"175 美元单位","Automatic downshift &darr;":"自动降档↓","3 red days in 5 sessions &middot; or any oversized mistake":"5 次训练中的 3 个红色天 · 或任何过大的错误","Return to prior step":"返回上一步","10 &middot; Metrics That Actually Matter":"10·真正重要的指标","Process &gt; PnL":"流程 > 盈亏","Measurement":"测量","You can only manage what you measure.":"您只能管理您所衡量的内容。","Gross PnL hides almost everything. The metrics below show whether the path is improving &mdash; even when the equity curve isn&rsquo;t.":"总盈亏几乎掩盖了一切。下面的指标显示了路径是否正在改善——即使权益曲线没有改善。","Win Rate":"胜率","Not vanity. A measure of how often the system avoids stressful losing clusters.":"不是虚荣心。衡量系统避免压力性丢失集群的频率。","wins &divide; total trades":"盈利 ÷ 总交易","Avg Winner / Avg Loser":"平均获胜者/平均失败者","The protocol targets stable realised payoffs, not theoretical screenshots.":"该协议的目标是稳定的实现收益，而不是理论上的屏幕截图。","mean(win$) &middot; mean(loss$)":"平均值（赢$） · 平均值（输$）","Expectancy":"预期","The single number that tells you whether the system, played long enough, will pay you.":"这个数字告诉您系统玩了足够长的时间后是否会向您付款。","E = (W &times; avgW) &minus; (L &times; avgL)":"E = (W × 平均W) − (L × 平均L)","Drawdown Velocity":"回撤速度","How quickly capital decays when the model is out of sync. The kill metric.":"当模型不同步时，资本衰减的速度有多快。杀戮指标。","DD &divide; sessions to bottom":"DD ÷ 会话数至底部","Recovery Factor":"恢复系数","More meaningful than gross PnL inside a constrained account.":"比受限账户内的总盈亏更有意义。","net profit &divide; max DD":"净利润 ÷ 最大 DD","MAE / MFE":"硕士/硕士","Reveals whether entries are late, stops are loose, or exits are unnecessarily timid.":"揭示入场是否迟到、止损是否松动、或出场是否过于谨慎。","max adverse / favourable excursion":"最大不利/有利偏移","M.07 &middot; The breach buffer":"M.07·突破缓冲区","Breach Buffer Ratio":"违规缓冲比率","Distance from hard limits relative to the average losing day. Below 3&times; you are operating on the wall. Above 6&times; you are a professional.":"相对于平均亏损日，硬限制的距离。低于 3× 则您正在墙上操作。超过 6 倍，您就是专业人士。","(internal limit &minus; current DD) &divide; avg losing day":"(内部限额-当前DD) ÷ 平均亏损日","11 &middot; Session Playbook":"11·会议手册","12 &middot; Shutdown Protocol":"12·关机协议","Session Ritual":"会议仪式","One day, four checkpoints.":"一天，四个检查站。","A repeatable session has the same shape every day. The shape is what makes performance comparable across sessions.":"可重复的会话每天都具有相同的形状。形状使不同会话的性能具有可比性。","PRE &middot; 01":"预·01","Pre-Market":"上市前","Frame the likely regime.":"制定可能的政权。","Mark key levels and event risk.":"标记关键级别和事件风险。","Write the exact condition that keeps you out.":"写下将你拒之门外的确切条件。","OPEN &middot; 02":"开放·02","At the Open":"在公开赛上","Observe initiative, acceptance, and tempo.":"观察主动性、接受度和节奏。","Do not confuse movement with quality.":"不要将运动与质量混淆。","The first 30 minutes are a read, not a trade.":"前 30 分钟是阅读，而不是交易。","IN &middot; 03":"在·03","In the Trade":"在贸易中","Is it responding in the expected window?":"它是否在预期的窗口内响应？","Has structure improved enough to add?":"结构是否已改进到足以添加？","Thesis still intact &mdash; or just still in?":"论文仍然完好无损——还是只是还在？","POST &middot; 04":"帖子·04","After the Trade":"交易后","Classify execution: excellent &middot; acceptable &middot; avoidable &middot; behavioural.":"对执行进行分类：优秀·可接受·可避免·行为。","Archive screenshot, regime, MAE/MFE, time-to-response.":"存档屏幕截图、制度、MAE/MFE、响应时间。","Shutdown Protocol":"关闭协议","State deterioration kills accounts. Not normal losses.":"状态恶化会导致账户消失。不是正常损失。","The account is usually lost through":"帐户丢失通常是通过","state deterioration":"状态恶化",", not through one normal loss. The shutdown protocol cuts deterioration off early &mdash; before it becomes the trade you cannot stop making.":"，不是通过一次正常的损失。关闭协议可以尽早阻止恶化——在它成为你无法停止的交易之前。","Stop the day":"停止这一天","3 losses &middot; one revenge trade &middot; or internal daily stop":"3 次损失 · 一笔报复性交易 · 或内部每日止损","A loss after a revenge trade is no longer a loss &mdash; it&rsquo;s evidence of compromised state.":"报复性交易后的损失不再是损失——而是国家受损的证据。","Stop the week":"停止一周","Internal weekly cap &middot; three behavioural violations &middot; sharp metric deviation":"内部每周上限·三项违规行为·严重的指标偏差","Sequencing risk is real. A bad week never improves from inside the week.":"测序风险是真实存在的。糟糕的一周永远不会从一周内改善。","When in doubt":"当有疑问时","Protect optionality":"保护选择性","Preserved capital is preserved decision quality. Capital you don&rsquo;t have can&rsquo;t take the next setup.":"保存资本就是保存决策质量。没有资本就无法进行下一步的设置。","&ldquo;Clean days, modest drawdowns, infrequent mistakes, and repeated withdrawals are the visible signature of a sound process.&rdquo;":"“干净的日子、适度的提款、罕见的错误和反复的提款是健全流程的明显标志。”","The Mature Posture":"成熟的姿势","13 &middot; Field Summary":"13·现场总结","Closing Doctrine":"结束主义","Summary":"概括","Six principles. One operating posture.":"六项原则。一种操作姿势。","Trade far inside the box":"远在盒子内进行交易","Internal limits sit well below firm limits. You never need to find out exactly where the wall is.":"内部限制远低于严格限制。您永远不需要找出墙的确切位置。","Start small":"从小事做起","Probe first. Size follows evidence &mdash; never the other way around.":"先试探一下。规模取决于证据——而不是相反。","Add only when paid":"仅在付款时添加","Scale through confirmation and improved stop geometry. Open profit finances additional exposure.":"通过确认和改进的停止几何形状进行缩放。未平仓利润为额外的风险提供资金。","Prefer smoothness to excitement":"喜欢平稳胜过兴奋","Small clean gains dominate erratic PnL spikes inside a constrained account.":"在受限制的账户内，小的净收益主导着不稳定的盈亏峰值。","Sequence matters":"顺序很重要","Loss clusters trigger automatic defensive behaviour. The state machine is non-optional.":"损失集群会触发自动防御行为。状态机是非可选的。","Funded capital is for extraction":"融资资金用于提取","Think payouts, not spectacle. The boring trader wins.":"考虑支出，而不是景观。无聊的交易者获胜。","Small":"小的","first.":"第一的。","Precise":"精确的","always.":"总是。","Aggressive":"挑衅的","only when proven.":"仅当被证明时。","That is the entire logic of the protocol: survive, validate, press, and protect the path. The trader who internalises this looks unremarkable from the outside &mdash; and gets paid for it every single month.":"这就是协议的整个逻辑：生存、验证、压制和保护路径。内化这一点的交易者在外人看来并不起眼，而且每个月都会因此获​​得报酬。","Blood, Sweat &amp; Scalps &middot; March 2026 Edition":"血、汗水和头皮 · 2026 年 3 月版"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

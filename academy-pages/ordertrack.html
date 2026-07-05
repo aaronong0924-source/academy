@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/ordertrack/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prop Model #1 - OrderTrack | Trading.Stilfabrik</title>
+  <meta name="description" content="Prop Model #1 - OrderTrack. A 40-range hyperscalping model using value area edges, OCO execution, and prop-firm risk discipline." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: #2a2a2a;
+      --border-2: #383838;
+      --text: #e8e5de;
+      --text-2: #b8b8b8;
+      --muted: #6e6e6e;
+      --dim: #444444;
+      --accent: #a00000;
+      --accent-hover: #c00000;
+      --accent-dim: rgba(160, 0, 0, 0.14);
+      --accent-border: rgba(160, 0, 0, 0.45);
+      --gold: #d4b15a;
+      --green: #4ade80;
+      --teal: #6fd7d7;
+      --purple: #9b5de5;
+      --red: #ff5f5f;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .suite-nav {
+      position: sticky; top: 0; z-index: 1000; padding: 6px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: rgba(6, 6, 6, 0.92); backdrop-filter: blur(10px);
+    }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+    .suite-nav-links, .suite-nav-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .suite-nav-link, .suite-nav-btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:28px; padding:0 9px;
+      border-radius:999px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.02);
+      color:var(--text-2); font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+    .suite-nav-link.active, .suite-nav-btn.active { border-color: var(--accent-border); background: var(--accent-dim); color: var(--text); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(160,0,0,0.18), transparent 38%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 120px;
+      background: linear-gradient(to top, rgba(6,6,6,1), transparent);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: var(--max); margin:0 auto; padding:52px 24px 42px; display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:end; position: relative; z-index: 1;
+    }
+    .kicker {
+      display:inline-flex; align-items:center; gap:8px; margin-bottom:12px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text-2);
+      font-family:var(--font-mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase;
+    }
+    h1 { font-family:var(--font-serif); font-size:clamp(38px,7vw,76px); font-weight:600; line-height:.96; letter-spacing:-.03em; margin-bottom:14px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-sub { display:none; }
+    .hero-copy p { max-width:700px; color:var(--text-2); font-size:15px; }
+    .hero-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 12px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+    }
+    .btn:hover { background: rgba(160,0,0,.22); }
+    .btn.ghost { background:transparent; border-color:var(--border-2); color:var(--text-2); }
+    .hero-panel {
+      background: rgba(17,17,17,.82); border:1px solid var(--border); border-radius:var(--radius); padding:22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .hero-panel-label, .eyebrow {
+      font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    }
+    .hero-panel-label { margin-bottom:14px; }
+    .principle-quote { font-family:var(--font-serif); font-size:24px; line-height:1.35; color: var(--text); margin-bottom:16px; }
+    .principle-quote em { color: var(--accent); font-style: italic; }
+    .permission-note { font-size:13px; color:var(--text-2); padding-top:14px; border-top:1px solid var(--border); }
+    .shell { max-width: var(--max); margin:0 auto; padding:24px 24px 72px; }
+    .anchor-nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:22px; }
+    .anchor-nav a {
+      font-family:var(--font-mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+      padding:6px 8px; border:1px solid var(--border); border-radius:999px; background:var(--surface);
+    }
+    .anchor-nav a:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+    .section { margin-bottom:48px; }
+    .section-head {
+      display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid var(--border);
+    }
+    .section-head h2 { font-family:var(--font-serif); font-size:26px; font-weight:600; letter-spacing:-.01em; }
+    .section-label {
+      font-family:var(--font-mono); font-size:9px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent);
+      padding:3px 7px; border:1px solid var(--accent-border); border-radius:4px; background:var(--accent-dim);
+    }
+    .section-desc { color:var(--muted); font-size:12px; margin-left:auto; }
+    .grid-2, .grid-3 { display:grid; gap:16px; }
+    .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; position:relative; overflow:hidden;
+    }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--accent), transparent 72%); opacity:.7; }
+    .card h3 { font-family:var(--font-serif); font-size:22px; font-weight:600; margin-bottom:10px; }
+    .card p, .card li { color:var(--text-2); font-size:14px; }
+    .card ul { list-style:none; margin-top:10px; }
+    .card li { padding-left:16px; position:relative; margin-top:8px; }
+    .card li::before { content:'•'; position:absolute; left:0; color:var(--accent); }
+    .visual-card {
+      display: grid;
+      gap: 14px;
+    }
+    .screenshot-frame {
+      display:block;
+      width:100%;
+      border-radius: var(--radius-sm);
+      border:1px solid var(--border-2);
+      background:#000;
+      overflow:hidden;
+    }
+    .screenshot-frame img {
+      display:block;
+      width:100%;
+      height:auto;
+    }
+    .screenshot-frame.compact {
+      max-width: 220px;
+    }
+    .feature-shot {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      overflow: hidden;
+    }
+    .feature-shot img {
+      display:block;
+      width:100%;
+      height:auto;
+      border-radius: var(--radius-sm);
+      border:1px solid var(--border-2);
+      background:#000;
+    }
+    .pattern-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+    }
+    .pattern-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    .pattern-card img {
+      display:block;
+      width:100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background:#000;
+      border-bottom:1px solid var(--border);
+    }
+    .pattern-body {
+      padding:16px;
+    }
+    .pattern-index {
+      font-family:var(--font-mono);
+      font-size:10px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--accent);
+      margin-bottom:8px;
+    }
+    .pattern-body h3 {
+      font-family:var(--font-serif);
+      font-size:20px;
+      margin-bottom:8px;
+    }
+    .pattern-body p {
+      color:var(--text-2);
+      font-size:13px;
+    }
+    .shot-caption {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .signal-list { display:grid; gap:12px; }
+    .signal-row { display:grid; grid-template-columns:180px 1fr; gap:16px; padding:14px 0; border-top:1px solid var(--border); }
+    .signal-row:first-child { border-top:0; padding-top:0; }
+    .signal-key { font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text); }
+    .signal-val { color:var(--text-2); font-size:14px; }
+    .rule-box {
+      padding:16px 18px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); margin-top:14px;
+    }
+    .rule-label { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+    .check-group { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
+    .check-group h3 { font-family:var(--font-serif); font-size:20px; margin-bottom:12px; }
+    .check-group ul { list-style:none; }
+    .check-group li { padding:9px 0 9px 22px; position:relative; color:var(--text-2); border-top:1px solid rgba(255,255,255,.04); font-size:14px; }
+    .check-group li:first-child { border-top:0; padding-top:0; }
+    .check-group li::before { content:'☐'; position:absolute; left:0; color:var(--accent); }
+    .footer-note {
+      margin-top:32px; padding:18px 20px; border:1px solid var(--border); border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1)); color:var(--text-2); font-size:14px;
+    }
+    strong { color: var(--text); }
+    @media (max-width: 960px) {
+      .hero-inner, .grid-2, .grid-3, .pattern-grid { grid-template-columns:1fr; }
+      .section-desc { margin-left:0; }
+      .signal-row { grid-template-columns:1fr; gap:6px; }
+    }
+    @media (max-width: 1180px) and (min-width: 961px) {
+      .pattern-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding:42px 18px 34px; }
+      .shell { padding:20px 18px 56px; }
+      .suite-nav { padding:6px 10px; }
+    }
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-link,html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Educational Module · 40 Range / OCO / Value Area</div>
+        <h1>Prop Model <em>#1</em><br />OrderTrack</h1>
+        <p>
+          Read the just-closed 40R candle, work from its value-area edges, and let OCO manage the trade. The whole point is fast entries, defined risk, and repeatable execution without cowboy improvisation.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#execution">Execution</a>
+          <a class="btn ghost" href="#checklist">Trade checklist</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <a class="screenshot-frame" href="./media/title.png" target="_blank" rel="noopener noreferrer">
+          <img src="./media/title.png" alt="OrderTrack execution reference screenshot showing the model context and footprint structure" loading="lazy" />
+        </a>
+        <p class="shot-caption">Use this as the visual anchor for the model: clear 40R structure, visible value-area edges, and enough footprint context that the trade location is obvious before you click.</p>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#frame">Core Frame</a>
+      <a href="#execution">Execution</a>
+      <a href="#patterns">Neural Patterns</a>
+      <a href="#setup">Chart Setup</a>
+      <a href="#oco">OCO Setup</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+
+    <section class="section" id="frame">
+      <div class="section-head">
+        <h2>Core frame</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Fast entries, defined risk, high repetition</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Operating characteristics</h3>
+          <ul>
+            <li><strong>Risk / reward:</strong> 1:1.</li>
+            <li><strong>Candle frame:</strong> 40 Range / 40R.</li>
+            <li><strong>Objective:</strong> fast entries, defined risk, high repetition.</li>
+            <li><strong>Execution:</strong> limit orders at the value-area edges of the just-closed candle.</li>
+            <li><strong>Management:</strong> OCO handles stop and target automatically.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Where it works best</h3>
+          <ul>
+            <li><strong>Trending conditions:</strong> when the market is clean and directional.</li>
+            <li><strong>Key levels:</strong> when mean reversion or reaction at an important location is obvious.</li>
+            <li><strong>Execution edge:</strong> value-area edges create clean reference points for invalidation.</li>
+            <li><strong>Behavioral edge:</strong> if not filled, do not chase. Missing one is cheaper than forcing ten.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="execution">
+      <div class="section-head">
+        <h2>Hyperscalping on 40R</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">In fast, out fast</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Execution snapshot</h3>
+          <div class="signal-list">
+            <div class="signal-row">
+              <div class="signal-key">Entry</div>
+              <div class="signal-val">Limit at the <strong>VAH</strong> of the closed 40R candle for longs, or <strong>VAL</strong> for shorts.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Stop loss</div>
+              <div class="signal-val">Opposite value-area side of the same candle, or the candle extreme when needed.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Take profit</div>
+              <div class="signal-val"><strong>1:1</strong> target placed automatically via OCO.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Rule</div>
+              <div class="signal-val">If the order does not fill, do not chase. Let it go and wait for the next clean cycle.</div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <h3>What you are really reading</h3>
+          <p>
+            This model is brutally simple by design. The just-closed candle gives you structure, the value area gives you location, and the OCO gives you process discipline.
+          </p>
+          <div class="rule-box">
+            <div class="rule-label">Execution principle</div>
+            The edge is not prediction. The edge is repeating a tightly-defined location and risk protocol often enough for the math to matter.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="patterns">
+      <div class="section-head">
+        <h2>Neural recognition patterns</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">Pattern library for repeatable reads</span>
+      </div>
+      <div class="pattern-grid">
+        <article class="pattern-card">
+          <img src="./media/neural1.png" alt="Auction flip pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 01</div>
+            <h3>Auction flip</h3>
+            <p>The market rotates control, rejects one side, and quickly hands the auction to the other side. This is the clean flip from failure into initiative.</p>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img src="./media/neural2.png" alt="Previous high breakout pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 02</div>
+            <h3>Previous high breakout</h3>
+            <p>Price pushes through prior structure and confirms the break with sponsorship. The read is continuation through a defended historical level, not random extension. Example: long NQ at 25,009.50, stop 24,996.50, target 25,022.50 — 1:1 R:R, ~$260 risk on one contract.</p>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img src="./media/neural3.png" alt="Sellers protecting, buyers reload pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 03</div>
+            <h3>Sellers protecting, buyers reload</h3>
+            <p>Offers still defend higher, but buyers keep reloading underneath. This is the tension pattern where absorption and initiative are competing inside a tight decision zone.</p>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img src="./media/neural4.png" alt="Sellers absorbed pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 04</div>
+            <h3>Sellers absorbed</h3>
+            <p>Sell pressure is present but fails to continue the auction. Once the offers stop getting paid, the pattern shifts from pressure to trap.</p>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img src="./media/neural5.png" alt="Buyers protecting pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 05</div>
+            <h3>Buyers protecting</h3>
+            <p>Bid support keeps showing up at the same area and refuses to give ground. That repeated defense is what gives the long thesis its structure.</p>
+          </div>
+        </article>
+        <article class="pattern-card">
+          <img src="./media/neural6.png" alt="Auction flip, break and retest pattern example" loading="lazy" />
+          <div class="pattern-body">
+            <div class="pattern-index">Pattern 06</div>
+            <h3>Auction flip, break and retest</h3>
+            <p>Control flips, structure breaks, then the market comes back to test whether the handoff is real. The retest is where the confirmation either earns the trade or kills it.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="section-head">
+        <h2>Chart setup</h2>
+        <span class="section-label">04</span>
+        <span class="section-desc">OrderTrack template with Value Area visible</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Required settings</h3>
+          <div class="signal-list">
+            <div class="signal-row">
+              <div class="signal-key">Template</div>
+              <div class="signal-val"><strong>OrderTrack</strong></div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Candle range</div>
+              <div class="signal-val"><strong>40 Range</strong>, range bars, not time-based.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Volume POC</div>
+              <div class="signal-val">Enabled</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Delta POC</div>
+              <div class="signal-val">Enabled</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Delta candles</div>
+              <div class="signal-val">Enabled</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">VA lines</div>
+              <div class="signal-val"><strong>Show Line ON</strong>, <strong>Highlight ON</strong></div>
+            </div>
+          </div>
+        </article>
+        <article class="card visual-card">
+          <h3>DeepCharts preparation</h3>
+          <a class="screenshot-frame" href="./media/valuearea.png" target="_blank" rel="noopener noreferrer">
+            <img src="./media/valuearea.png" alt="DeepCharts Order Flow Analyzer value area settings with Show Line and Highlight enabled" loading="lazy" />
+          </a>
+          <p class="shot-caption">Use the <strong>Value Area</strong> tab in Order Flow Analyzer and keep <strong>Enable</strong>, <strong>Highlight</strong>, and <strong>Show Line</strong> turned on so VAH and VAL stay visible.</p>
+          <ul>
+            <li>Load the <strong>OrderTrack</strong> template in DeepCharts.</li>
+            <li>Enable Value Area lines in the Order Flow Analyzer.</li>
+            <li>Make sure VAH and VAL are visible on every 40R candle.</li>
+            <li>Keep the chart clean enough that the value-area edges are impossible to miss.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="oco">
+      <div class="section-head">
+        <h2>OCO setup / DeepCharts</h2>
+        <span class="section-label">05</span>
+        <span class="section-desc">Define risk, let software handle the rest</span>
+      </div>
+      <div class="grid-2">
+        <article class="card visual-card">
+          <h3>Configuration</h3>
+          <p class="shot-caption">Set the <strong>Risk</strong> box first, turn <strong>OCO Strategy</strong> on, then confirm <strong>SL</strong> and <strong>TP</strong> are enabled and mirrored for the 1:1 bracket.</p>
+          <div class="signal-list">
+            <div class="signal-row">
+              <div class="signal-key">OCO strategy</div>
+              <div class="signal-val">Toggle <strong>ON</strong></div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Risk panel</div>
+              <div class="signal-val">Set your risk per trade in the OCO quantity panel.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">SL - Money</div>
+              <div class="signal-val">Your risk per trade. Example: <strong>$250</strong>.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">TP - Money</div>
+              <div class="signal-val">1:1 mirror of the stop. Example: <strong>$250</strong>.</div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-key">Quantity</div>
+              <div class="signal-val">Auto-calculated by the software from the stop and risk.</div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Prop-firm sizing reference</h3>
+          <p>
+            On a 50K prop account, <strong>$250 risk per trade × 6R daily cap = $1,500</strong>. Capping the day at 6R smooths the equity curve to satisfy prop-firm consistency scoring.
+          </p>
+          <ul>
+            <li>Size within the account’s consistency constraints.</li>
+            <li>Respect the daily cap before your lizard brain starts writing fan fiction.</li>
+            <li>Keep the model boring enough to survive repetition.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <h2>Trade checklist</h2>
+        <span class="section-label">Workflow</span>
+        <span class="section-desc">Sequence first, click second</span>
+      </div>
+      <div class="grid-3">
+        <div class="check-group">
+          <h3>Context</h3>
+          <ul>
+            <li>40R chart loaded and clean.</li>
+            <li>OrderTrack template active.</li>
+            <li>Market condition suits trend continuation or key-level mean reversion.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Signal</h3>
+          <ul>
+            <li>Just-closed candle gives clear VAH and VAL.</li>
+            <li>Entry location is defined at the correct value-area edge.</li>
+            <li>No chasing if price runs away before fill.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Execution</h3>
+          <ul>
+            <li>OCO enabled and tested.</li>
+            <li>Stop and target set to 1:1.</li>
+            <li>Risk per trade matches prop-firm rules.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>One line:</strong> read the just-closed 40R candle, place a limit at its value-area edge, let OCO manage the 1:1 — boring on purpose, designed to survive repetition.
+      </div>
+    </section>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:15 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Prop Model #1 - OrderTrack | Trading.Stilfabrik":"道具模型 #1 - OrderTrack |贸易.Stilfabrik","Prop Model":"道具模型","Read the just-closed 40R candle, work from its value-area edges, and let OCO manage the trade. The whole point is fast entries, defined risk, and repeatable execution without cowboy improvisation.":"阅读刚刚收盘的 40R 蜡烛图，从其价值区域边缘开始工作，并让 OCO 管理交易。重点是快速进入、明确的风险以及可重复执行，无需牛仔即兴发挥。","Execution":"执行","Trade checklist":"交易检查表","Use this as the visual anchor for the model: clear 40R structure, visible value-area edges, and enough footprint context that the trade location is obvious before you click.":"将此用作模型的视觉锚点：清晰的 40R 结构、可见的价值区域边缘以及足够的足迹上下文，使您在单击之前交易位置显而易见。","Core Frame":"核心框架","Neural Patterns":"神经模式","Chart Setup":"图表设置","OCO Setup":"OCO 设置","Checklist":"清单","Core frame":"核心框架","Fast entries, defined risk, high repetition":"快速进入、明确的风险、高重复率","Operating characteristics":"运行特点","Risk / reward:":"风险/回报：","Candle frame:":"蜡烛架：","40 Range / 40R.":"40 范围/40R。","Objective:":"客观的：","fast entries, defined risk, high repetition.":"快速进入、明确的风险、高重复率。","Execution:":"执行：","limit orders at the value-area edges of the just-closed candle.":"限价订单位于刚刚关闭的蜡烛的价值区域边缘。","Management:":"管理：","OCO handles stop and target automatically.":"OCO 自动处理停止和目标。","Where it works best":"哪里效果最好","Trending conditions:":"趋势条件：","when the market is clean and directional.":"当市场干净且有方向性时。","Key levels:":"关键级别：","when mean reversion or reaction at an important location is obvious.":"当重要位置的均值回归或反应明显时。","Execution edge:":"执行边缘：","value-area edges create clean reference points for invalidation.":"值区域边缘为失效创建干净的参考点。","Behavioral edge:":"行为边缘：","if not filled, do not chase. Missing one is cheaper than forcing ten.":"若未满，请勿追。错过一个比强迫十个便宜。","Hyperscalping on 40R":"40R 上的超剥头皮交易","In fast, out fast":"进来快，出去也快","Execution snapshot":"执行快照","Entry":"入口","Limit at the":"限制在","of the closed 40R candle for longs, or":"多头 40R 闭合蜡烛图，或","for shorts.":"对于短裤。","Stop loss":"止损","Opposite value-area side of the same candle, or the candle extreme when needed.":"同一蜡烛的相反价值区域一侧，或需要时的蜡烛极端。","Take profit":"获利了结","target placed automatically via OCO.":"通过 OCO 自动放置目标。","Rule":"规则","If the order does not fill, do not chase. Let it go and wait for the next clean cycle.":"如果订单未成交，请勿追涨。让它走，等待下一个清洁周期。","What you are really reading":"你真正在读什么","This model is brutally simple by design. The just-closed candle gives you structure, the value area gives you location, and the OCO gives you process discipline.":"这个模型的设计极其简单。刚刚关闭的蜡烛为您提供结构，价值区域为您提供位置，OCO 为您提供流程纪律。","Execution principle":"执行原理","The edge is not prediction. The edge is repeating a tightly-defined location and risk protocol often enough for the math to matter.":"边缘不是预测。边缘经常重复严格定义的位置和风险协议，足以使数学变得重要。","Neural recognition patterns":"神经识别模式","Pattern library for repeatable reads":"可重复读取的模式库","Pattern 01":"图案01","Auction flip":"拍卖翻转","The market rotates control, rejects one side, and quickly hands the auction to the other side. This is the clean flip from failure into initiative.":"市场轮流控制，拒绝一方，并迅速将拍卖权交给另一方。这是从失败到主动的彻底转变。","Pattern 02":"图案02","Previous high breakout":"前期高位突破","Price pushes through prior structure and confirms the break with sponsorship. The read is continuation through a defended historical level, not random extension. Example: long NQ at 25,009.50, stop 24,996.50, target 25,022.50 — 1:1 R:R, ~$260 risk on one contract.":"价格突破了先前的结构并确认了与赞助的突破。阅读是在受保护的历史层面上的延续，而不是随机延伸。示例：在 25,009.50 做多 NQ，止损 24,996.50，目标 25,022.50 — 1:1 R:R，一份合约的风险约为 260 美元。","Pattern 03":"图案03","Sellers protecting, buyers reload":"卖家保护，买家重新加载","Offers still defend higher, but buyers keep reloading underneath. This is the tension pattern where absorption and initiative are competing inside a tight decision zone.":"报价仍然坚挺，但买家继续在下方重新加载。这是一种紧张模式，专注力和主动性在一个严格的决策区内相互竞争。","Pattern 04":"图案04","Sellers absorbed":"卖家全神贯注","Sell pressure is present but fails to continue the auction. Once the offers stop getting paid, the pattern shifts from pressure to trap.":"存在抛售压力，但拍卖未能继续。一旦报价停止支付，模式就会从压力转变为陷阱。","Pattern 05":"图案05","Buyers protecting":"买家保护","Bid support keeps showing up at the same area and refuses to give ground. That repeated defense is what gives the long thesis its structure.":"投标支持不断出现在同一地区，并且拒绝让步。正是这种反复的辩护才赋予了这篇长论文的结构。","Pattern 06":"图案06","Auction flip, break and retest":"拍卖翻转、打破和重新测试","Control flips, structure breaks, then the market comes back to test whether the handoff is real. The retest is where the confirmation either earns the trade or kills it.":"控制权翻转、结构破裂，然后市场回来测试交接是否真实。重新测试是确认要么赢得交易要么杀死交易的地方。","Chart setup":"图表设置","OrderTrack template with Value Area visible":"具有可见值区域的 OrderTrack 模板","Required settings":"所需设置","Template":"模板","Candle range":"蜡烛范围","40 Range":"40 范围",", range bars, not time-based.":"，范围条，不基于时间。","Volume POC":"体积 POC","Enabled":"启用","Delta POC":"达美POC","Delta candles":"三角洲蜡烛","VA lines":"VA线","Show Line ON":"显示线路开启","Highlight ON":"高亮显示开启","DeepCharts preparation":"DeepCharts 准备","Use the":"使用","Value Area":"价值区","tab in Order Flow Analyzer and keep":"订单流分析器中的选项卡并保留","Enable":"使能够","Highlight":"强调",", and":"， 和","Show Line":"显示线路","turned on so VAH and VAL stay visible.":"打开，以便 VAH 和 VAL 保持可见。","Load the":"加载","template in DeepCharts.":"DeepCharts 中的模板。","Enable Value Area lines in the Order Flow Analyzer.":"在订单流分析器中启用值区域线。","Make sure VAH and VAL are visible on every 40R candle.":"确保 VAH 和 VAL 在每根 40R 蜡烛上都可见。","Keep the chart clean enough that the value-area edges are impossible to miss.":"保持图表足够干净，以免错过值区域边缘。","OCO setup / DeepCharts":"OCO 设置 / DeepCharts","Define risk, let software handle the rest":"定义风险，让软件处理剩下的事情","Configuration":"配置","Set the":"设置","Risk":"风险","box first, turn":"先盒子，再转","OCO Strategy":"进攻性网络空间战略","on, then confirm":"开启，然后确认","and":"和","are enabled and mirrored for the 1:1 bracket.":"为 1:1 支架启用并镜像。","OCO strategy":"进攻性网络空间作战策略","Toggle":"切换","Risk panel":"风险小组","Set your risk per trade in the OCO quantity panel.":"在 OCO 数量面板中设置每笔交易的风险。","SL - Money":"SL-金钱","Your risk per trade. Example:":"您每笔交易的风险。例子：","TP - Money":"TP-- 金钱","1:1 mirror of the stop. Example:":"1:1 停止镜。例子：","Quantity":"数量","Auto-calculated by the software from the stop and risk.":"由软件自动计算止损和风险。","Prop-firm sizing reference":"道具-公司尺寸参考","On a 50K prop account,":"在 50K 自营账户上，","$250 risk per trade × 6R daily cap = $1,500":"每笔交易 250 美元风险 × 6R 每日上限 = 1,500 美元",". Capping the day at 6R smooths the equity curve to satisfy prop-firm consistency scoring.":"。将一天的上限限制在 6R 可以平滑权益曲线，以满足自营公司的一致性评分。","Size within the account’s consistency constraints.":"帐户一致性约束内的大小。","Respect the daily cap before your lizard brain starts writing fan fiction.":"在你的蜥蜴大脑开始写同人小说之前，请尊重每日上限。","Keep the model boring enough to survive repetition.":"保持模型足够无聊，以便在重复中生存。","Workflow":"工作流程","Sequence first, click second":"先排序，再点击第二个","Context":"语境","40R chart loaded and clean.":"40R 图表已加载且干净。","OrderTrack template active.":"OrderTrack 模板已激活。","Market condition suits trend continuation or key-level mean reversion.":"市场状况适合趋势延续或关键水平均值回归。","Signal":"信号","Just-closed candle gives clear VAH and VAL.":"刚刚关闭的蜡烛给出了清晰的 VAH 和 VAL。","Entry location is defined at the correct value-area edge.":"入口位置定义在正确的值区域边缘。","No chasing if price runs away before fill.":"如果价格在成交前就跑掉了，就不要追赶。","OCO enabled and tested.":"OCO 已启用并经过测试。","Stop and target set to 1:1.":"停止和目标设置为 1:1。","Risk per trade matches prop-firm rules.":"每笔交易的风险符合自营公司规则。","One line:":"一行：","read the just-closed 40R candle, place a limit at its value-area edge, let OCO manage the 1:1 — boring on purpose, designed to survive repetition.":"阅读刚刚收盘的 40R 蜡烛，在其价值区域边缘设置限制，让 OCO 管理 1:1 — 故意无聊，旨在避免重复。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/psychology-assistant/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psychology Assistant | Trading.Stilfabrik</title>
+  <meta name="description" content="A hybrid daily ritual + coach. Synthesizes the Mindset Map five-step ladder, Snowball expectancy math, Mind Market daily logging, and your Trader DNA archetype into one decision-support layer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: #2a2a2a;
+      --border-2: #383838;
+      --text: #e8e5de;
+      --text-2: #b8b8b8;
+      --muted: #6e6e6e;
+      --dim: #444444;
+      --accent: #a00000;
+      --accent-hover: #c00000;
+      --accent-dim: rgba(160,0,0,0.14);
+      --accent-border: rgba(160,0,0,0.45);
+      --green: #4ade80;
+      --green-dim: rgba(74,222,128,0.12);
+      --gold: #d4b15a;
+      --gold-dim: rgba(212,177,90,0.14);
+      --purple: #9b5de5;
+      --purple-dim: rgba(155,93,229,0.12);
+      --teal: #6fd7d7;
+      --red: #ff5f5f;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .suite-nav { position: sticky; top: 0; z-index: 1000; padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(6,6,6,0.94); backdrop-filter: blur(14px); }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+    .suite-nav-links, .suite-nav-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .suite-nav-link, .suite-nav-btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 12px;
+      border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03);
+      color:var(--text); font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+
+    .hero {
+      position: relative; overflow: hidden; border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(155,93,229,0.18), transparent 42%),
+        radial-gradient(circle at 90% 30%, rgba(160,0,0,0.20), transparent 42%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(to top, rgba(6,6,6,1), transparent); pointer-events: none; }
+    .hero-inner { max-width: var(--max); margin: 0 auto; padding: 64px 24px 48px; position: relative; z-index: 1; }
+    .kicker { display:inline-flex; align-items:center; gap:8px; margin-bottom:18px; padding:5px 10px; border-radius:999px; border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text-2); font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { font-family: var(--font-serif); font-size: clamp(40px, 7vw, 76px); font-weight: 600; line-height: .96; letter-spacing: -.03em; margin-bottom: 14px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-sub { font-family: var(--font-serif); font-size: clamp(18px, 2vw, 24px); color: var(--text-2); margin-bottom: 12px; font-style: italic; max-width: 760px; }
+    .hero-copy p { max-width: 720px; color: var(--text-2); font-size: 15px; }
+
+    .shell { max-width: var(--max); margin: 0 auto; padding: 36px 24px 72px; }
+
+    .anchor-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 26px; }
+    .anchor-nav a { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:8px 10px; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .section { margin-bottom: 42px; scroll-margin-top: 80px; }
+    .section-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .section-head h2 { font-family: var(--font-serif); font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+    .section-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); padding: 3px 7px; border: 1px solid var(--accent-border); border-radius: 4px; background: var(--accent-dim); }
+    .section-desc { color: var(--muted); font-size: 12px; margin-left: auto; font-family: var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+
+    /* ── Setup gate ── */
+    .setup-gate {
+      background: linear-gradient(135deg, rgba(155,93,229,.10), var(--surface)); border: 1px solid rgba(155,93,229,.32);
+      border-radius: var(--radius); padding: 26px 28px; margin-bottom: 32px;
+    }
+    .setup-gate h3 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 10px; }
+    .setup-gate p { color: var(--text-2); font-size: 14px; margin-bottom: 14px; }
+    .setup-gate.hidden { display: none; }
+    .setup-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+    .setup-grid button {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 12px 10px; border-radius: var(--radius-sm); font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: .08em; text-align: left; transition: border-color .15s, background .15s;
+    }
+    .setup-grid button:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+    .setup-grid button strong { display:block; color: var(--text); font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; margin-bottom: 4px; }
+    .setup-grid button span { color: var(--text-2); font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; text-transform: none; }
+
+    /* ── Today's Brief board ── */
+    .brief-board { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 32px; }
+    .brief-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; border-bottom: 1px solid var(--border); }
+    .brief-left { padding: 24px 28px; border-right: 1px solid var(--border); background: linear-gradient(180deg, rgba(160,0,0,.05), transparent 60%); }
+    .brief-right { padding: 24px 28px; background: var(--surface-2); }
+    .brief-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .brief-date { font-family: var(--font-serif); font-size: 22px; margin-bottom: 4px; }
+    .brief-archetype { color: var(--text-2); font-size: 13px; font-family: var(--font-mono); letter-spacing: .04em; }
+    .brief-archetype strong { color: var(--purple); }
+    .brief-state-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .brief-stat { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .brief-stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .brief-stat-value { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--text); }
+    .brief-stat-value.accent { color: var(--accent); }
+    .brief-stat-value.green { color: var(--green); }
+    .brief-stat-value.gold { color: var(--gold); }
+    .brief-stat-value.purple { color: var(--purple); }
+    .brief-stat-value.muted { color: var(--muted); font-size: 13px; }
+    .brief-plan { padding: 24px 28px; border-bottom: 1px solid var(--border); }
+    .brief-plan-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .brief-plan-text { font-family: var(--font-serif); font-size: 19px; color: var(--text); line-height: 1.45; margin-bottom: 14px; }
+    .brief-plan-text em { color: var(--accent); font-style: italic; }
+    .brief-plan-rule { padding: 14px 16px; border: 1px dashed var(--accent-border); border-radius: var(--radius-sm); background: var(--accent-dim); color: var(--text); font-family: var(--font-mono); font-size: 13px; letter-spacing: .02em; }
+    .brief-checklist { padding: 20px 28px; display: grid; gap: 10px; }
+    .brief-check { display:flex; align-items:center; gap: 12px; padding: 10px 14px; border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+    .brief-check input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+    .brief-check label { font-size: 13.5px; color: var(--text-2); flex: 1; cursor: pointer; }
+    .brief-check.done label { text-decoration: line-through; color: var(--muted); }
+
+    /* ── Ritual cards ── */
+    .ritual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .ritual-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .ritual-card-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ritual-card-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+    .ritual-card-head .pill { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; }
+    .pill.done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,222,128,.32); }
+    .pill.pending { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+    .pill.locked { background: var(--surface-3); color: var(--muted); border: 1px solid var(--border); }
+    .ritual-card-body { padding: 20px 22px; }
+    .ritual-card-body .qrow { margin-bottom: 18px; }
+    .ritual-card-body .qrow:last-of-type { margin-bottom: 12px; }
+    .qlabel { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .qlabel .req { color: var(--accent); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; cursor: pointer; transition: all .15s; }
+    .chip:hover { border-color: var(--accent-border); color: var(--text); }
+    .chip.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--text); }
+    .chip.green.active { background: var(--green-dim); border-color: rgba(74,222,128,.4); color: var(--green); }
+    .chip.red.active { background: rgba(255,95,95,.10); border-color: rgba(255,95,95,.4); color: var(--red); }
+    .chip-row.state .chip { min-width: 40px; text-align: center; }
+    .ritual-card-body textarea, .ritual-card-body input[type=text] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); padding: 11px 13px; font-family: var(--font-sans); font-size: 14px; resize: vertical;
+    }
+    .ritual-card-body textarea:focus, .ritual-card-body input:focus { outline: none; border-color: var(--accent-border); }
+    .ritual-submit {
+      width: 100%; padding: 12px; background: var(--accent-dim); border: 1px solid var(--accent-border);
+      color: var(--text); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px;
+      font-weight: 600; letter-spacing: .12em; text-transform: uppercase; transition: background .15s;
+    }
+    .ritual-submit:hover { background: rgba(160,0,0,.24); }
+    .ritual-submit:disabled { opacity: .4; cursor: not-allowed; }
+    .ritual-output {
+      margin-top: 16px; padding: 16px 18px; border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, rgba(160,0,0,.08), var(--surface-2));
+    }
+    .ritual-output.hidden { display: none; }
+    .ritual-output .out-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .ritual-output p { color: var(--text); font-size: 14px; margin-bottom: 8px; }
+    .ritual-output p:last-child { margin-bottom: 0; }
+    .ritual-output strong { color: var(--text); }
+    .ritual-output em { color: var(--accent); font-style: italic; }
+
+    /* ── Coach ── */
+    .coach-shell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .coach-log {
+      max-height: 460px; min-height: 260px; overflow-y: auto;
+      padding: 22px 26px; background: linear-gradient(180deg, rgba(155,93,229,.04), transparent 30%);
+    }
+    .coach-log::-webkit-scrollbar { width: 6px; }
+    .coach-log::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 4px; }
+    .msg { margin-bottom: 14px; max-width: 92%; }
+    .msg.user { margin-left: auto; }
+    .msg-author { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .msg.user .msg-author { text-align: right; color: var(--accent); }
+    .msg-body {
+      padding: 12px 16px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 14px; line-height: 1.6; color: var(--text);
+    }
+    .msg.user .msg-body { background: var(--accent-dim); border-color: var(--accent-border); }
+    .msg-body strong { color: var(--text); }
+    .msg-body em { color: var(--gold); font-style: italic; }
+    .msg-body .tag { display:inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; }
+
+    .coach-input { display:grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .coach-input textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); padding: 12px 14px; font-family: var(--font-sans); font-size: 14px; resize: none;
+      min-height: 56px;
+    }
+    .coach-input textarea:focus { outline: none; border-color: var(--accent-border); }
+    .coach-input button {
+      padding: 0 22px; background: var(--accent-dim); border: 1px solid var(--accent-border);
+      color: var(--text); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11px;
+      font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .coach-input button:hover { background: rgba(160,0,0,.24); }
+
+    .coach-suggestions { padding: 12px 16px 16px; display:flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .coach-suggestions .chip { font-size: 10.5px; padding: 6px 10px; }
+
+    /* ── Archetype profile ── */
+    .arch-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 26px; }
+    .arch-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+    .arch-code { font-family: var(--font-mono); font-size: 32px; font-weight: 600; letter-spacing: .12em; color: var(--purple); }
+    .arch-name { font-family: var(--font-serif); font-size: 26px; }
+    .arch-rename { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border:1px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+    .arch-rename:hover { color: var(--text); border-color: var(--accent-border); }
+    .arch-tag { color: var(--text-2); font-size: 14px; margin-bottom: 18px; max-width: 760px; }
+    .arch-traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .arch-trait { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+    .arch-trait-axis { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .arch-trait-name { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; letter-spacing: .04em; text-transform: uppercase; }
+    .arch-trait-vuln { color: var(--text-2); font-size: 12.5px; line-height: 1.55; }
+
+    /* ── History ── */
+    .history-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 12px; }
+    .hday {
+      padding: 12px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2);
+      text-align: center; min-height: 96px; display:flex; flex-direction:column; justify-content: space-between;
+    }
+    .hday.today { border-color: var(--accent-border); background: var(--accent-dim); }
+    .hday-day { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .hday-grade { font-family: var(--font-serif); font-size: 22px; color: var(--text); margin: 4px 0; }
+    .hday-grade.A { color: var(--green); }
+    .hday-grade.B { color: var(--gold); }
+    .hday-grade.C { color: var(--text-2); }
+    .hday-grade.D, .hday-grade.F { color: var(--red); }
+    .hday-grade.empty { color: var(--dim); font-size: 16px; }
+    .hday-floor { font-family: var(--font-mono); font-size: 9px; color: var(--muted); letter-spacing: .06em; }
+
+    .streak-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 10px; }
+    .streak-stat { padding: 14px 16px; border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+    .streak-stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .streak-stat-value { font-family: var(--font-serif); font-size: 28px; color: var(--text); }
+    .streak-stat-value.green { color: var(--green); }
+    .streak-stat-value.gold { color: var(--gold); }
+    .streak-stat-value.purple { color: var(--purple); }
+    .streak-stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Source legend ── */
+    .sources { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+    .source-card {
+      padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+    }
+    .source-card .src-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .source-card h4 { font-family: var(--font-serif); font-size: 15px; margin-bottom: 4px; color: var(--text); }
+    .source-card p { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+    .source-card a { color: var(--accent); border-bottom: 1px dotted var(--accent-border); font-size: 11px; font-family: var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+    .reset-row { display:flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .reset-row button {
+      padding: 8px 14px; background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .reset-row button:hover { color: var(--text); border-color: var(--border-2); }
+
+    @media (max-width: 960px) {
+      .brief-top, .ritual-grid, .arch-traits, .sources, .streak-row { grid-template-columns: 1fr; }
+      .brief-left { border-right: 0; border-bottom: 1px solid var(--border); }
+      .setup-grid { grid-template-columns: repeat(2, 1fr); }
+      .history-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .hday { min-height: 78px; padding: 8px 4px; }
+      .brief-state-row { grid-template-columns: repeat(3, 1fr); }
+      .section-desc { margin-left: 0; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding: 48px 18px 36px; }
+      .shell { padding: 28px 18px 56px; }
+      .suite-nav { padding: 10px 12px; }
+      .brief-left, .brief-right, .brief-plan, .brief-checklist, .ritual-card-body, .arch-card { padding: 18px; }
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .gl-row, .signal-row,
+    .rule-box, .callout, .principle-box, .pillar, .pillar-v, .map-step,
+    .summary-cell, .matrix-cell, .risk-gauge, .ritual-card, .source-card,
+    .brief-stat, .hday-cell, .stats-row, .exp-card {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover, .pillar:hover, .pillar-v:hover,
+    .summary-cell:hover, .ritual-card:hover, .source-card:hover,
+    .exp-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    main a:visited, main a:active { color: inherit; }
+    .footer-note a, .footer-note a:visited,
+    .source-link, .source-link:visited { color: inherit; }
+    .source-card, .card, .image-card, .playbook, .check-group,
+    .pattern-card, .actor, .img-card, .example-card, .ritual-card,
+    .matrix-cell, .summary-cell, .pillar-v {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="kicker">Psychology · Synthesis Layer · Hybrid Ritual + Coach</div>
+      <h1>Psychology <em>Assistant</em></h1>
+      <div class="hero-sub">Two minutes before the open. Three minutes after the close. The rest takes care of itself.</div>
+      <p>
+        A hybrid daily ritual + archetype-aware coach. It pulls your Trader DNA archetype, your recent Mind Market battles, the Mindset Map five-step ladder, and Snowball's edge math into one decision-support layer. The goal is not more information. The goal is fewer wrong clicks.
+      </p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="sources">
+      <div class="source-card"><div class="src-label">Source 01</div><h4>Mindset Map</h4><p>Five-step ladder: Awareness → Acceptance → Responsibility → Practice → Patience.</p><a href="/mindset-map/">Open ›</a></div>
+      <div class="source-card"><div class="src-label">Source 02</div><h4>Snowball Method</h4><p>Edge math, profit factor scaling, and next-day loss caps.</p><a href="/snowball-method/">Open ›</a></div>
+      <div class="source-card"><div class="src-label">Source 03</div><h4>Mind Market</h4><p>Daily habits, six recurring battles, inchworm floor levels.</p><a href="/mind-market/">Open ›</a></div>
+      <div class="source-card"><div class="src-label">Source 04</div><h4>Trader DNA</h4><p>16 archetypes across 4 dimensions, baseline vs trading expression.</p><a href="/trader-dna/">Open ›</a></div>
+    </div>
+
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#brief">Today's Brief</a>
+      <a href="#premarket">Pre-Market Ritual</a>
+      <a href="#postmarket">Post-Market Debrief</a>
+      <a href="#coach">Ask the Coach</a>
+      <a href="#history">History</a>
+      <a href="#archetype">Your Archetype</a>
+    </nav>
+
+    <section class="setup-gate" id="setupGate">
+      <h3>Pick your Trader DNA archetype to begin</h3>
+      <p>The assistant tunes every prompt and warning to your archetype. If you've taken the Trader DNA quiz on this site, your result auto-loads. Otherwise pick the one that fits — you can change it anytime.</p>
+      <div class="setup-grid" id="setupGrid"></div>
+      <div class="reset-row"><a href="/trader-dna/" class="suite-nav-link">Take the full 40-question Trader DNA quiz ›</a></div>
+    </section>
+
+    <section class="section" id="brief">
+      <div class="section-head">
+        <h2>Today's Brief</h2>
+        <span class="section-label">Live</span>
+        <span class="section-desc" id="briefDateLabel">—</span>
+      </div>
+
+      <div class="brief-board">
+        <div class="brief-top">
+          <div class="brief-left">
+            <div class="brief-eyebrow">You · this morning</div>
+            <div class="brief-date" id="briefArchName">—</div>
+            <div class="brief-archetype">Archetype <strong id="briefArchCode">—</strong> · Floor <span id="briefFloor">—</span></div>
+            <div class="brief-state-row">
+              <div class="brief-stat"><div class="brief-stat-label">State</div><div class="brief-stat-value" id="briefState">—</div></div>
+              <div class="brief-stat"><div class="brief-stat-label">Battle</div><div class="brief-stat-value purple" id="briefBattle">—</div></div>
+              <div class="brief-stat"><div class="brief-stat-label">Step</div><div class="brief-stat-value gold" id="briefStep">—</div></div>
+            </div>
+          </div>
+          <div class="brief-right">
+            <div class="brief-eyebrow">Risk envelope</div>
+            <div class="brief-state-row">
+              <div class="brief-stat"><div class="brief-stat-label">R Cap</div><div class="brief-stat-value accent" id="briefRcap">—</div></div>
+              <div class="brief-stat"><div class="brief-stat-label">Trades Max</div><div class="brief-stat-value accent" id="briefMaxTrades">—</div></div>
+              <div class="brief-stat"><div class="brief-stat-label">Streak</div><div class="brief-stat-value green" id="briefStreak">—</div></div>
+            </div>
+            <div style="margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.5;">
+              Caps are derived from yesterday's grade, your current floor, and your archetype's pressure profile. Snowball logic.
+            </div>
+          </div>
+        </div>
+        <div class="brief-plan">
+          <div class="brief-plan-label">Today's Plan</div>
+          <div class="brief-plan-text" id="briefPlan">Complete your pre-market ritual to generate today's plan.</div>
+          <div class="brief-plan-rule" id="briefRule">→ Once submitted, your hard rule for the day shows here.</div>
+        </div>
+        <div class="brief-checklist" id="briefChecklist">
+          <div class="brief-check" data-key="premarket"><input type="checkbox" id="chkPre" disabled><label for="chkPre">Pre-market 5-step diagnostic complete</label></div>
+          <div class="brief-check" data-key="rule"><input type="checkbox" id="chkRule" disabled><label for="chkRule">Today's hard rule set</label></div>
+          <div class="brief-check" data-key="postmarket"><input type="checkbox" id="chkPost" disabled><label for="chkPost">Post-market debrief submitted</label></div>
+        </div>
+      </div>
+
+      <div class="ritual-grid">
+        <article class="ritual-card" id="premarketCard">
+          <div class="ritual-card-head">
+            <h3>Pre-Market Ritual</h3>
+            <span class="pill pending" id="preStatus">PENDING</span>
+          </div>
+          <div class="ritual-card-body" id="premarket">
+            <div class="qrow">
+              <div class="qlabel">Q1 · State 1–5 <span class="req">·</span> sleep + clarity + body</div>
+              <div class="chip-row state" data-q="state">
+                <button class="chip" data-val="1">1</button>
+                <button class="chip" data-val="2">2</button>
+                <button class="chip" data-val="3">3</button>
+                <button class="chip" data-val="4">4</button>
+                <button class="chip" data-val="5">5</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q2 · Mindset Map · where did yesterday break?</div>
+              <div class="chip-row" data-q="step">
+                <button class="chip" data-val="awareness">Awareness</button>
+                <button class="chip" data-val="acceptance">Acceptance</button>
+                <button class="chip" data-val="responsibility">Responsibility</button>
+                <button class="chip" data-val="practice">Practice</button>
+                <button class="chip" data-val="patience">Patience</button>
+                <button class="chip" data-val="none">N/A — clean yesterday</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q3 · Today's primary battle</div>
+              <div class="chip-row" data-q="battle">
+                <button class="chip" data-val="overtrade">Overtrading</button>
+                <button class="chip" data-val="revenge">Revenge</button>
+                <button class="chip" data-val="fomo">FOMO</button>
+                <button class="chip" data-val="tilt">Tilt</button>
+                <button class="chip" data-val="hesitation">Hesitation</button>
+                <button class="chip" data-val="size">Size discipline</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q4 · One hard rule for today (one sentence)</div>
+              <input type="text" id="preRule" maxlength="160" placeholder="e.g. No re-entry on the same setup within 10 minutes." />
+            </div>
+            <button class="ritual-submit" id="preSubmit" disabled>Generate today's brief</button>
+            <div class="ritual-output hidden" id="preOutput"></div>
+          </div>
+        </article>
+
+        <article class="ritual-card" id="postmarketCard">
+          <div class="ritual-card-head">
+            <h3>Post-Market Debrief</h3>
+            <span class="pill locked" id="postStatus">LOCKED</span>
+          </div>
+          <div class="ritual-card-body" id="postmarket">
+            <div class="qrow">
+              <div class="qlabel">Q1 · Did you hit today's hard rule?</div>
+              <div class="chip-row" data-q="rule">
+                <button class="chip green" data-val="yes">Yes — held it</button>
+                <button class="chip" data-val="partial">Partial — slipped once</button>
+                <button class="chip red" data-val="no">No — broke it</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q2 · Battles WON today</div>
+              <div class="chip-row multi green" data-q="wins">
+                <button class="chip" data-val="overtrade">Overtrade</button>
+                <button class="chip" data-val="revenge">Revenge</button>
+                <button class="chip" data-val="fomo">FOMO</button>
+                <button class="chip" data-val="tilt">Tilt</button>
+                <button class="chip" data-val="hesitation">Hesitation</button>
+                <button class="chip" data-val="size">Size</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q3 · Battles LOST today</div>
+              <div class="chip-row multi red" data-q="losses">
+                <button class="chip" data-val="overtrade">Overtrade</button>
+                <button class="chip" data-val="revenge">Revenge</button>
+                <button class="chip" data-val="fomo">FOMO</button>
+                <button class="chip" data-val="tilt">Tilt</button>
+                <button class="chip" data-val="hesitation">Hesitation</button>
+                <button class="chip" data-val="size">Size</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q4 · Process grade (P&amp;L irrelevant)</div>
+              <div class="chip-row" data-q="grade">
+                <button class="chip" data-val="A+">A+</button>
+                <button class="chip" data-val="A">A</button>
+                <button class="chip" data-val="B">B</button>
+                <button class="chip" data-val="C">C</button>
+                <button class="chip" data-val="D">D</button>
+                <button class="chip" data-val="F">F</button>
+              </div>
+            </div>
+            <div class="qrow">
+              <div class="qlabel">Q5 · One sentence — what would tomorrow's elite-floor you do differently?</div>
+              <input type="text" id="postNote" maxlength="200" placeholder="e.g. I'd skip the 13:00 setup, it was outside my A+ list." />
+            </div>
+            <button class="ritual-submit" id="postSubmit" disabled>Lock today's debrief</button>
+            <div class="ritual-output hidden" id="postOutput"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="coach">
+      <div class="section-head">
+        <h2>Ask the Coach</h2>
+        <span class="section-label">Hybrid</span>
+        <span class="section-desc">Archetype-tuned · keyword-routed</span>
+      </div>
+
+      <div class="coach-shell">
+        <div class="coach-log" id="coachLog">
+          <div class="msg">
+            <div class="msg-author">Coach · Psychology Assistant</div>
+            <div class="msg-body" id="coachIntro">Set your archetype above and I'll tune every reply to your pressure profile.</div>
+          </div>
+        </div>
+        <div class="coach-suggestions" id="coachSuggestions">
+          <button class="chip" data-prompt="I'm tempted to size up after yesterday's loss.">Tempted to size up</button>
+          <button class="chip" data-prompt="I missed the entry and I'm chasing it.">Chasing a missed entry</button>
+          <button class="chip" data-prompt="I broke my rule and I'm tilted.">Broke my rule, tilted</button>
+          <button class="chip" data-prompt="Market is dead and I'm bored.">Bored, market dead</button>
+          <button class="chip" data-prompt="I'm up nicely today, should I keep going?">Up — keep going?</button>
+          <button class="chip" data-prompt="I can't pull the trigger on the setup.">Can't pull the trigger</button>
+          <button class="chip" data-prompt="I want to average down into this loser.">Averaging down</button>
+          <button class="chip" data-prompt="I'm down 2R and want to get it back fast.">Down 2R, revenge mode</button>
+        </div>
+        <div class="coach-input">
+          <textarea id="coachInput" placeholder="Tell the coach what's going on. The shorter and more honest, the better."></textarea>
+          <button id="coachSend">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="history">
+      <div class="section-head">
+        <h2>History &amp; Floor</h2>
+        <span class="section-label">Inchworm</span>
+        <span class="section-desc">Worst-case execution, not peak days</span>
+      </div>
+
+      <div class="history-grid" id="historyGrid"></div>
+      <div class="streak-row">
+        <div class="streak-stat"><div class="streak-stat-label">Floor Level</div><div class="streak-stat-value purple" id="statFloor">CHAOTIC</div><div class="streak-stat-sub" id="statFloorSub">Raise your worst day, not your best.</div></div>
+        <div class="streak-stat"><div class="streak-stat-label">Current Streak</div><div class="streak-stat-value green" id="statStreak">0</div><div class="streak-stat-sub">Consecutive days of full ritual.</div></div>
+        <div class="streak-stat"><div class="streak-stat-label">Battle Win %</div><div class="streak-stat-value gold" id="statWinPct">—</div><div class="streak-stat-sub">Across the six recurring battles.</div></div>
+        <div class="streak-stat"><div class="streak-stat-label">XP · Total Rituals</div><div class="streak-stat-value" id="statXP">0</div><div class="streak-stat-sub">One pre-market + one debrief = 2 XP.</div></div>
+      </div>
+      <div class="reset-row">
+        <button id="exportData">Export JSON</button>
+        <button id="resetToday">Clear today</button>
+        <button id="resetAll">Reset everything</button>
+      </div>
+    </section>
+
+    <section class="section" id="archetype">
+      <div class="section-head">
+        <h2>Your Archetype Profile</h2>
+        <span class="section-label">DNA</span>
+        <span class="section-desc">Four traits · blended into every coaching reply</span>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-head">
+          <div>
+            <div class="arch-code" id="archCode">—</div>
+            <div class="arch-name" id="archName">Pick an archetype to begin</div>
+          </div>
+          <button class="arch-rename" id="archChange">Change archetype</button>
+        </div>
+        <div class="arch-tag" id="archTag"></div>
+        <div class="arch-traits" id="archTraits"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  // ═══════════════════════════════════════════════════════════════
+  // ARCHETYPE DATA (mirrors /trader-dna/)
+  // ═══════════════════════════════════════════════════════════════
+  // Canonical archetype codes — must match /trader-dna/ AT keys exactly so a
+  // user's archetype reads the same across both surfaces. Position 3 letters
+  // I/G = Independent/Group (per /trader-dna/); older codes used L/S — see
+  // migrateArchetype() below for back-compat.
+  const ARCHETYPES = {
+    SAPI:{n:'The Algorithm',t:'Precision-engineered, emotionally detached, relentlessly consistent. You build systems that compound while others react.'},
+    SAPG:{n:'The War Room General',t:'Systematic aggression amplified by collective intelligence. You lead with data, execute with conviction, elevate the room.'},
+    SCPI:{n:'The Fortress',t:'Methodical, patient, impenetrable. Your quiet compounding edge grinds through any regime.'},
+    SCPG:{n:'The Analyst Network',t:'Conservative structure meets collaborative refinement. Collective intelligence stress-tests your approach.'},
+    SAOI:{n:'The Quant',t:'Numbers over narrative. Scientific precision in focused isolation where signal meets pure rigor.'},
+    SAOG:{n:'The Floor Veteran',t:'System-driven, results-aware, sharpened by room energy. Structure with competitive fire.'},
+    SCOI:{n:'The Sentinel',t:'Watchful, conservative, results-conscious, fiercely independent. Capital guarded like oxygen.'},
+    SCOG:{n:'The Think Tank',t:'Systematic, outcome-aware, conservative, collaborative. Consensus and collective risk management.'},
+    IAPI:{n:'The Tape Reader',t:'Pure market feel married to disciplined process. You perceive what indicators cannot display.'},
+    IAPG:{n:'The Pack Alpha',t:'Aggressive intuition amplified by social energy. You call the plays and set the tempo.'},
+    ICPI:{n:'The Shadow Trader',t:'Quiet conviction, conservative edge. Patient, perceptive, lethal when tape speaks to you.'},
+    ICPG:{n:'The Mentor',t:'Market intuition shared generously. Conservative enough to survive, connected enough to elevate.'},
+    IAOI:{n:'The Sniper',t:'Few shots, maximum conviction, devastating precision. Disappear between setups.'},
+    IAOG:{n:'The Ringleader',t:'High-energy, intuitive, outcome-driven, socially electric. Room catches fire when you are on.'},
+    ICOI:{n:'The Ghost',t:'Invisible, patient, intuitive, capital-obsessed. Materialize, extract, vanish.'},
+    ICOG:{n:'The Empath',t:'Read room and tape simultaneously. Social meets market intuition in a rare package.'}
+  };
+  function migrateArchetype(code){
+    if (typeof code !== 'string' || code.length !== 4) return code;
+    const last = code[3];
+    if (last === 'L') return code.slice(0,3) + 'I';
+    if (last === 'S') return code.slice(0,3) + 'G';
+    return code;
+  }
+
+  // 8 trait profiles: vulnerabilities + corrective phrasing
+  const TRAITS = {
+    S: { axis:'Cognition', name:'Systematic',  vuln:'Follows a broken system one trade too long. Pressure makes you tighten the screws on rules that need re-questioning.', tag:'over-systematizes under stress' },
+    I: { axis:'Cognition', name:'Intuitive',   vuln:'Second-guesses a clean signal after a single bad read. Pressure replaces tape feel with self-doubt.', tag:'under-trusts the read under stress' },
+    A: { axis:'Risk',      name:'Aggressive',  vuln:'Size creep, especially after a win. Confidence cashes itself in as bigger clip, not better selection.', tag:'sizes up after wins' },
+    C: { axis:'Risk',      name:'Conservative',vuln:'Hesitation, missed entries, undersized when the edge is loudest. Caution costs you the A+ trades.', tag:'undersizes the best setups' },
+    P: { axis:'Driver',    name:'Process',     vuln:'Perfectionism. Punishes self on green days where execution was 80%. Conflates grade with self-worth.', tag:'over-grades on green days' },
+    O: { axis:'Driver',    name:'Outcome',     vuln:'P&L tunnel vision. Ignores process on winning days and treats losing days as identity failures.', tag:'lives on the P&L curve' },
+    L: { axis:'Growth',    name:'Solo',        vuln:'Echo chamber. No external voice to challenge a stubborn thesis or a slow-motion drawdown.', tag:'no second voice to challenge you' },
+    Z: { axis:'Growth',    name:'Social',      vuln:'Absorbs the room\'s emotion. Trades ideas not your own, especially when the room is loud.', tag:'absorbs the room\'s mood' }
+    // NOTE: 'S' is overloaded (Systematic + Social). Internally we use letter 'Z' for Social to disambiguate.
+  };
+
+  // Map archetype code (4 letters) → trait letters used by TRAITS
+  // The Trader DNA uses letters SAPL with L/S for Solo/Social. We remap final letter S → Z.
+  function traitLetters(code){
+    const letters = code.split('');
+    // Position 3 G (Group) maps to TRAITS key 'Z' (Social — 'S' would clash
+    // with 'Systematic' at position 0). Anything else (I, or legacy L) → 'L'.
+    return [
+      letters[0],
+      letters[1],
+      letters[2],
+      letters[3] === 'G' ? 'Z' : 'L'
+    ];
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // COACH TOPIC LIBRARY
+  // Each topic has: base reply + per-trait modifiers (one per axis)
+  // ═══════════════════════════════════════════════════════════════
+  const TOPICS = {
+    size_up: {
+      match: /(size up|sizing up|bigger size|increase size|pyramid|add to|adding to|add more|stack into)/i,
+      base: 'Adding size after a win or to chase performance is the single most common way A+ traders end the month negative. Today is not the day.',
+      trait: {
+        S:'Your Systematic side will rationalise it as "the system says so" — re-read the rule, the system does NOT say so under elevated state.',
+        I:'Your Intuitive side will dress it up as "feel" — but real feel is structural, not emotional. If you needed to ask, the answer is no.',
+        A:'Aggressive bias is doing the talking. Cut the impulse in half, then cut it again. Stay at your nominal R.',
+        C:'Surprise — you wouldn\'t normally ask this. If you\'re asking, the urge is already past your edge. Stay at 1R.',
+        P:'Process-driven traders earn the right to scale through expectancy, not enthusiasm. Where is the math?',
+        O:'You want to feel the P&L move. That\'s the tell. Lock size to plan and let the curve come to you.',
+        L:'Solo. No one to talk you off the ledge. Talk yourself: open your journal and read the last three size-up trades.',
+        Z:'Social. Whose voice is in your head right now? If it\'s not yours, don\'t click.'
+      },
+      tag: 'Battle: size discipline'
+    },
+    revenge: {
+      match: /(revenge|get it back|make it back|down (2|3|4|5)|big loss|hot|angry|i\'?m down|just lost|stop me out|stopped out|after that loss)/i,
+      base: 'Revenge trades are the textbook way to turn a -1R session into a -6R session. The market doesn\'t remember the loss. You shouldn\'t either, not for the next 30 minutes.',
+      trait: {
+        S:'Re-anchor on the system, not the P&L. The rules don\'t change because of the last trade.',
+        I:'Your tape feel is the first casualty of revenge. Step away from the screen for 5 minutes before any next entry.',
+        A:'Aggressive + revenge is the most expensive combination on the desk. Cut size 50%, no exceptions.',
+        C:'You normally don\'t fall here, which means the loss hit your identity. It\'s a trade. Walk it off.',
+        P:'Process traders make the rule: no new trade until you\'ve graded the loss. Open the journal first.',
+        O:'Outcome bias is screaming. The P&L is just one bar. Make the next decision regardless of the last.',
+        L:'You\'re alone with it. Set a 5-minute timer and don\'t look at the chart. Come back graded.',
+        Z:'If the room is hot too, you\'ll feed each other. Mute the chat for 15 minutes.'
+      },
+      tag: 'Battle: revenge'
+    },
+    fomo: {
+      match: /(fomo|chasing|missed (the|that|it)|missed entry|already running|already going|left the station|breakout running|too late)/i,
+      base: 'The trade left without you. Chasing a missed move is buying late at someone else\'s VWAP. The setup will repeat — your capital won\'t.',
+      trait: {
+        S:'Your system has entry criteria. They are not met. Closing the laptop is also a system action.',
+        I:'Your read was right but your trigger was slow. Note it, don\'t monetise it with a worse entry.',
+        A:'Aggressive bias wants in at any price. You will be the liquidity for someone\'s exit. Pass.',
+        C:'You\'re unusual here — you don\'t usually chase. That\'s the tell something else is off today.',
+        P:'A+ traders take A+ entries. This is C+ now. Take A+ entries only.',
+        O:'You see the bars filling green and want a slice. The bars are someone else\'s P&L, not yours.',
+        L:'You\'re alone with the FOMO. Write the entry price you\'d need. Watch it pass without you.',
+        Z:'Probably the room is loud. Mute it. The room is full of people also chasing.'
+      },
+      tag: 'Battle: FOMO'
+    },
+    tilt: {
+      match: /(tilt|tilted|on tilt|frustrated|raging|losing it|done with|hate this|garbage|stupid)/i,
+      base: 'Tilt is a state problem, not a market problem. The market is fine. Your nervous system isn\'t. Step away, do something physical for 5 minutes, return to facts.',
+      trait: {
+        S:'Re-read the rules. Tilt unwrites systems faster than any losing streak.',
+        I:'Your read is offline. Don\'t trust it for the next hour.',
+        A:'Aggressive + tilt = catastrophic loss waiting to happen. Flat now.',
+        C:'You\'re tilted because you\'re embarrassed. It\'s normal. Walk it off.',
+        P:'Your process is intact. Your nervous system isn\'t. Process is fine, you need a break.',
+        O:'You\'re reacting to a number. The number won\'t change by clicking faster.',
+        L:'No one to talk you down. Set a timer. Walk.',
+        Z:'Don\'t post-vent. Don\'t read the room. The room will infect.'
+      },
+      tag: 'Bad Days Protocol · return to facts'
+    },
+    rule_break: {
+      match: /(broke (my|the) rule|broke (my|the) plan|deviated|didn\'?t follow|skipped (the )?rule|cheated|fucked|fucked up|messed up|went off plan|off plan)/i,
+      base: 'You broke a rule. That\'s data, not a verdict. The recovery move is: log it accurately, identify which Mindset Map step failed first (Awareness, Acceptance, Responsibility, Practice, Patience), and stop trading for the rest of the session at minimum.',
+      trait: {
+        S:'Your system depends on you respecting it. Trading more today re-confirms that rules are optional. Don\'t.',
+        I:'Tape feel can rationalise rule-breaks. It will again tomorrow. Stop today.',
+        A:'Aggressive bias makes you want to "fix it." Don\'t fix, stop.',
+        C:'Rule-breaking is rare for you. Note what was different about today — that\'s your alpha.',
+        P:'Process broke. Process is the entire edge. Re-establish process tomorrow at 80%, not 100%, so it sticks.',
+        O:'You\'ll want to outcome-justify it ("but I made money"). The grade is F regardless of P&L.',
+        L:'Without a second voice this re-occurs. Write the post-mortem long enough to feel embarrassed.',
+        Z:'Don\'t share the win or the loss yet. Process it first.'
+      },
+      tag: 'Mindset Map · Responsibility'
+    },
+    bored: {
+      match: /(bored|boring|nothing (going on|happening)|quiet|dead market|no setups|dry tape|low vol|slow day)/i,
+      base: 'Boredom trades are the highest-cost trades on the desk. The market owes you no setup today. Doing nothing is a valid position.',
+      trait: {
+        S:'Run scans. Read research. Don\'t trade what doesn\'t fire.',
+        I:'Your tape feel needs a clear tape to work. Right now it\'s noise.',
+        A:'Aggressive + boredom = forced entries. The most expensive cocktail.',
+        C:'You\'re bored, that\'s honest. Honor it: log it, close the laptop.',
+        P:'Pure process patience day. The P&L for sitting still is the avoided loss.',
+        O:'No outcomes today. That\'s an outcome.',
+        L:'No room to distract you. Use the time on a backtest, not an entry.',
+        Z:'The room is bored too. Don\'t copy the room\'s impulse.'
+      },
+      tag: 'Battle: overtrading'
+    },
+    freeze: {
+      match: /(can\'?t pull the trigger|freezing|frozen|hesitating|stuck|paralyzed|can\'?t click|won\'?t click)/i,
+      base: 'Hesitation costs you the A+ trades. The trades you take when frozen are usually B+ leftovers. Re-anchor on the setup\'s rules: if entry criteria are met, the trade is mandatory; if not, walking away is the trade.',
+      trait: {
+        S:'Your system already told you. If criteria are met, the system clicks, you don\'t.',
+        I:'You see it. Trust the read at half size if needed. Half size is better than missed.',
+        A:'Aggressive freezing usually means yesterday hurt. Cut to half size, take the trade.',
+        C:'Conservative bias deepens hesitation. Pre-commit at 0.5R to break the freeze.',
+        P:'Process says: rules met → trade. Process does not say "feel confident first."',
+        O:'You\'re trying to predict the outcome. Stop. Take the entry.',
+        L:'No mentor to nudge you. Set a personal rule: "rules met within 30s of fire → click."',
+        Z:'Don\'t wait for the room to approve. The room is also frozen.'
+      },
+      tag: 'Battle: hesitation'
+    },
+    winning: {
+      match: /(i\'?m up|up nicely|up big|up (1|2|3|4|5)|making money today|green today|keep going|should i keep|killing it|crushing it)/i,
+      base: 'Winning is when discipline breaks. The "one more trade" after the daily target is the textbook way to give back two-thirds of a green day.',
+      trait: {
+        S:'The system already filled its trade quota. New trades are off-system.',
+        I:'Your read is hot. It will go cold. Lock the day.',
+        A:'Aggressive + winning = the biggest gift-back of the week. Stop.',
+        C:'You wouldn\'t normally push. Don\'t start now.',
+        P:'Process discipline says: target met → stop. P&L isn\'t the variable, sequence is.',
+        O:'You feel the curve climbing. That feeling is the danger. Stop trading, watch the close.',
+        L:'No one to high-five but yourself. Close the platform.',
+        Z:'Don\'t announce the win. Announcing pushes you to defend it intraday.'
+      },
+      tag: 'Snowball · bank the stage'
+    },
+    average_down: {
+      match: /(average down|average into|averaging down|add to loser|add to losing|adding to loss|martingale|double down|down a runner)/i,
+      base: 'Averaging into a loser is the fastest way to convert a -1R trade into a -4R trade. The thesis is dead the moment the original stop was hit — adding new risk to a dead thesis is a separate bad decision dressed up as the same one.',
+      trait: {
+        S:'Your system doesn\'t have an "average down" rule. Don\'t invent one mid-trade.',
+        I:'Your read was wrong. Adding doesn\'t make it right.',
+        A:'Aggressive + averaging = blow-up template. Flat.',
+        C:'You\'d normally never do this. The fact you\'re asking means walk away now.',
+        P:'Process breaks here. Process is the entire edge.',
+        O:'You want the curve to turn before the close. It won\'t because you asked it to.',
+        L:'No one to stop you. Stop yourself: close half, then close the rest.',
+        Z:'Don\'t ask the room. The room will tell you what you want to hear.'
+      },
+      tag: 'Snowball · stop = stop'
+    },
+    reset: {
+      match: /(tomorrow|next session|next day|new start|reset|fresh start|wipe the slate|clean slate|new week)/i,
+      base: 'Resetting is fine. Two anchors carry over: (1) the floor — your worst day, which you protect; and (2) the lessons in the last 3 debriefs. Everything else can reset.',
+      trait: {
+        S:'Open the system doc. Re-read the rules. Tomorrow starts there.',
+        I:'Re-read your last 3 winning reads. Anchor your feel before you reopen.',
+        A:'Tomorrow at 0.5R until the first A+ trade clears. No exceptions.',
+        C:'Tomorrow at nominal R. Don\'t shrink further out of fear.',
+        P:'Tomorrow is a process day. Grade A+ regardless of P&L.',
+        O:'Don\'t set a P&L target. Set a process target.',
+        L:'Tomorrow journal the morning before opening any chart.',
+        Z:'Mute the room for the first 30 minutes tomorrow.'
+      },
+      tag: 'Mindset Map · Patience'
+    }
+  };
+
+  function detectTopic(text){
+    for (const [k, v] of Object.entries(TOPICS)){
+      if (v.match.test(text)) return k;
+    }
+    return null;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // STORAGE
+  // ═══════════════════════════════════════════════════════════════
+  const STORE_KEY = 'psy_assistant_v1';
+  const TDNA_KEY  = 'trader_dna_last_result_v1';
+  const TODAY = (() => { const d = new Date(); const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), x=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${x}`; })();
+
+  function load(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function save(state){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function tryLoadDNA(){
+    try {
+      const raw = localStorage.getItem(TDNA_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      const { generalSc, tradingSc } = data;
+      const isMatrix = s => Array.isArray(s) && s.length === 4 &&
+        s.every(d => Array.isArray(d) && d.length === 2 && d.every(v => Number.isFinite(v)));
+      if (!isMatrix(generalSc) || !isMatrix(tradingSc)) return null;
+      // Replicate DNA blending weights (.45 general, 1.0 trading) — mirrors trader-dna-dashboard
+      const blended = generalSc.map((d, i) => [d[0]*0.45 + tradingSc[i][0], d[1]*0.45 + tradingSc[i][1]]);
+      const ratios = blended.map(d => { const t = d[0]+d[1]; return t > 0 ? d[0]/t : 0.5; });
+      // Canonical letters — match Trader DNA's CODE_LETTERS exactly so a
+      // user's code reads the same in both surfaces (e.g. SAPI in both).
+      const LETTERS = [['S','I'],['A','C'],['P','O'],['I','G']];
+      return ratios.map((v, i) => v >= 0.5 ? LETTERS[i][0] : LETTERS[i][1]).join('');
+    } catch(e){ return null; }
+  }
+
+  let state = load();
+  if (!state.history) state.history = {};   // {date: {brief:..., debrief:..., grade:..., floor:...}}
+  if (!state.coach) state.coach = [];       // [{author, text, ts}]
+  // Migrate any pre-existing L/S archetype to the canonical I/G scheme.
+  if (state.archetype) state.archetype = migrateArchetype(state.archetype);
+  if (!state.archetype && tryLoadDNA()) state.archetype = tryLoadDNA();
+
+  // ═══════════════════════════════════════════════════════════════
+  // FLOOR + STREAK
+  // ═══════════════════════════════════════════════════════════════
+  const FLOORS = ['CHAOTIC','AWARE','STABLE','STRUCTURED','COMPOUNDED','ELITE FLOOR'];
+  function computeFloor(history){
+    const last10 = recentDays(10).map(d => history[d]).filter(Boolean);
+    if (last10.length === 0) return 0;
+    const grades = last10.map(e => e.grade || 'F');
+    const ruleHits = last10.filter(e => e.ruleHit === 'yes').length;
+    const aGrades = grades.filter(g => g.startsWith('A')).length;
+    const bGrades = grades.filter(g => g === 'B').length;
+    const fGrades = grades.filter(g => g === 'F' || g === 'D').length;
+    if (last10.length < 3) return 1;
+    if (fGrades > 2) return 0;
+    if (ruleHits / last10.length >= 0.9 && aGrades >= 5) return 5;
+    if (ruleHits / last10.length >= 0.8 && aGrades >= 3) return 4;
+    if (ruleHits / last10.length >= 0.7) return 3;
+    if (ruleHits / last10.length >= 0.5) return 2;
+    return 1;
+  }
+  function computeStreak(history){
+    let s = 0;
+    for (let i=0;i<60;i++){
+      const d = dayOffset(-i);
+      const entry = history[d];
+      if (entry && entry.brief && entry.debrief) s++;
+      else if (i === 0) continue;   // today incomplete is allowed
+      else break;
+    }
+    return s;
+  }
+  function computeWinPct(history){
+    const days = Object.values(history);
+    if (!days.length) return null;
+    let won = 0, total = 0;
+    days.forEach(d => {
+      if (d.debrief) {
+        won += (d.debrief.wins || []).length;
+        total += (d.debrief.wins || []).length + (d.debrief.losses || []).length;
+      }
+    });
+    if (total === 0) return null;
+    return Math.round(100 * won / total);
+  }
+  function dayOffset(n){
+    const d = new Date(); d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function recentDays(n){ const out = []; for (let i=n-1;i>=0;i--) out.push(dayOffset(-i)); return out; }
+  function dayLabel(dateStr){
+    const d = new Date(dateStr); return ['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()];
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // R-CAP / TRADES MAX LOGIC (Snowball-derived)
+  // ═══════════════════════════════════════════════════════════════
+  function computeCaps(stateVal, archetype){
+    // state 1-5, archetype letters
+    if (!stateVal || !archetype) return { rcap:'1R', max:3 };
+    const letters = traitLetters(archetype);
+    const aggressive = letters[1] === 'A';
+    let rcap, max;
+    if (stateVal <= 2)      { rcap = aggressive ? '0.5R' : '0.5R'; max = 2; }
+    else if (stateVal === 3){ rcap = aggressive ? '0.75R': '1R';  max = 3; }
+    else if (stateVal === 4){ rcap = '1R';                          max = 4; }
+    else                    { rcap = aggressive ? '1R' : '1R';     max = aggressive ? 4 : 5; }
+    // yesterday's debrief
+    const y = state.history[dayOffset(-1)];
+    if (y && y.debrief){
+      const g = y.debrief.grade;
+      if (g === 'F' || g === 'D') { rcap = '0.5R'; max = Math.min(max, 2); }
+      else if (g === 'C')          { max = Math.min(max, 3); }
+    }
+    return { rcap, max };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // RENDER
+  // ═══════════════════════════════════════════════════════════════
+  function renderAll(){
+    renderSetup();
+    renderArchetype();
+    renderBrief();
+    renderPremarket();
+    renderPostmarket();
+    renderCoachIntro();
+    renderHistory();
+  }
+
+  function renderSetup(){
+    const gate = document.getElementById('setupGate');
+    if (state.archetype) { gate.classList.add('hidden'); return; }
+    gate.classList.remove('hidden');
+    const grid = document.getElementById('setupGrid');
+    grid.innerHTML = '';
+    Object.entries(ARCHETYPES).forEach(([code, info]) => {
+      const btn = document.createElement('button');
+      btn.innerHTML = `<strong>${code} · ${info.n}</strong><span>${info.t.split('.')[0]}.</span>`;
+      btn.onclick = () => { state.archetype = code; save(state); renderAll(); };
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderArchetype(){
+    const code = state.archetype;
+    document.getElementById('archCode').textContent = code || '—';
+    document.getElementById('archName').textContent = code ? ARCHETYPES[code].n : 'Pick an archetype to begin';
+    document.getElementById('archTag').textContent = code ? ARCHETYPES[code].t : '';
+    const traitsEl = document.getElementById('archTraits');
+    traitsEl.innerHTML = '';
+    if (!code) return;
+    const letters = traitLetters(code);
+    const axisOrder = ['Cognition','Risk','Driver','Growth'];
+    letters.forEach((l, i) => {
+      const trait = TRAITS[l];
+      const div = document.createElement('div');
+      div.className = 'arch-trait';
+      div.innerHTML = `
+        <div class="arch-trait-axis">${axisOrder[i]}</div>
+        <div class="arch-trait-name">${trait.name}</div>
+        <div class="arch-trait-vuln">${trait.vuln}</div>`;
+      traitsEl.appendChild(div);
+    });
+    document.getElementById('briefArchCode').textContent = code;
+    document.getElementById('briefArchName').textContent = ARCHETYPES[code].n;
+  }
+
+  function renderBrief(){
+    document.getElementById('briefDateLabel').textContent = TODAY + ' · ' + dayLabel(TODAY);
+    const today = state.history[TODAY] || {};
+    const brief = today.brief;
+    const debrief = today.debrief;
+
+    document.getElementById('briefState').textContent     = brief ? brief.state + '/5' : '—';
+    document.getElementById('briefBattle').textContent    = brief ? brief.battle.toUpperCase() : '—';
+    document.getElementById('briefStep').textContent      = brief ? brief.step.toUpperCase() : '—';
+    document.getElementById('briefFloor').textContent     = FLOORS[computeFloor(state.history)];
+    document.getElementById('briefStreak').textContent    = computeStreak(state.history);
+
+    if (brief) {
+      const caps = computeCaps(brief.state, state.archetype);
+      document.getElementById('briefRcap').textContent = caps.rcap;
+      document.getElementById('briefMaxTrades').textContent = caps.max;
+      document.getElementById('briefPlan').innerHTML = generatePlanText(brief, state.archetype);
+      document.getElementById('briefRule').textContent = '→ ' + brief.rule;
+    } else {
+      document.getElementById('briefRcap').textContent = '—';
+      document.getElementById('briefMaxTrades').textContent = '—';
+      document.getElementById('briefPlan').textContent = 'Complete your pre-market ritual to generate today\'s plan.';
+      document.getElementById('briefRule').textContent = '→ Once submitted, your hard rule for the day shows here.';
+    }
+
+    setCheck('chkPre',  !!brief);
+    setCheck('chkRule', !!(brief && brief.rule));
+    setCheck('chkPost', !!debrief);
+  }
+
+  function setCheck(id, done){
+    const cb = document.getElementById(id);
+    cb.checked = !!done;
+    cb.parentElement.classList.toggle('done', !!done);
+  }
+
+  function generatePlanText(brief, code){
+    if (!code) return 'Pick your archetype to generate a tuned plan.';
+    const letters = traitLetters(code);
+    const arch = ARCHETYPES[code];
+    const battleLabel = {
+      overtrade:'overtrading', revenge:'revenge', fomo:'FOMO', tilt:'tilt',
+      hesitation:'hesitation', size:'size discipline'
+    }[brief.battle];
+    const stateLabel = brief.state <= 2 ? 'low' : brief.state === 3 ? 'medium' : 'sharp';
+    const stateRule = brief.state <= 2
+      ? 'Half-size until first A+ entry clears.'
+      : brief.state === 3
+        ? 'Nominal size, A+ setups only — no B+ improvisation.'
+        : 'Full plan, but cap the day at the second loss.';
+    const traitNudge = TRAITS[letters[1]].tag; // risk axis is usually the operative one
+    return `Archetype <em>${code} · ${arch.n}</em>. State <em>${stateLabel}</em>. Today's adversary is <em>${battleLabel}</em>. ${stateRule} Watch the ${traitNudge} reflex — it shows up first when you\'re ${brief.state <= 2 ? 'tired' : 'tested'}.`;
+  }
+
+  // ── Pre-market state machine ──
+  const pre = { state:null, step:null, battle:null, rule:'' };
+  function renderPremarket(){
+    const today = state.history[TODAY];
+    const card = document.getElementById('premarketCard');
+    if (today && today.brief) {
+      document.getElementById('preStatus').textContent = 'DONE';
+      document.getElementById('preStatus').className = 'pill done';
+      const out = document.getElementById('preOutput');
+      out.classList.remove('hidden');
+      out.innerHTML = `<div class="out-label">Locked at ${today.brief.ts || 'earlier'}</div><p>State <strong>${today.brief.state}/5</strong> · Battle <strong>${today.brief.battle}</strong> · Step <strong>${today.brief.step}</strong></p><p><em>Rule:</em> ${today.brief.rule}</p>`;
+      document.getElementById('preSubmit').disabled = true;
+      document.getElementById('preSubmit').textContent = 'Brief locked for today';
+    } else {
+      document.getElementById('preStatus').textContent = 'PENDING';
+      document.getElementById('preStatus').className = 'pill pending';
+    }
+  }
+
+  function renderPostmarket(){
+    const today = state.history[TODAY];
+    if (!today || !today.brief){
+      document.getElementById('postStatus').textContent = 'LOCKED · COMPLETE PRE-MARKET FIRST';
+      document.getElementById('postStatus').className = 'pill locked';
+      document.getElementById('postSubmit').disabled = true;
+      return;
+    }
+    if (today && today.debrief){
+      document.getElementById('postStatus').textContent = 'DONE';
+      document.getElementById('postStatus').className = 'pill done';
+      const out = document.getElementById('postOutput');
+      out.classList.remove('hidden');
+      const d = today.debrief;
+      out.innerHTML = `<div class="out-label">Debrief locked</div><p><strong>Grade ${d.grade}</strong> · Rule hit: ${d.ruleHit}</p><p><em>Wins:</em> ${(d.wins||[]).join(', ') || '—'}</p><p><em>Losses:</em> ${(d.losses||[]).join(', ') || '—'}</p><p>${d.note}</p>`;
+      document.getElementById('postSubmit').disabled = true;
+      document.getElementById('postSubmit').textContent = 'Debrief locked';
+    } else {
+      document.getElementById('postStatus').textContent = 'PENDING';
+      document.getElementById('postStatus').className = 'pill pending';
+      document.getElementById('postSubmit').disabled = false;
+    }
+  }
+
+  function renderHistory(){
+    const grid = document.getElementById('historyGrid');
+    grid.innerHTML = '';
+    const days = recentDays(7);
+    days.forEach(d => {
+      const entry = state.history[d];
+      const div = document.createElement('div');
+      div.className = 'hday' + (d === TODAY ? ' today' : '');
+      const grade = entry && entry.debrief ? entry.debrief.grade : null;
+      const gradeClass = grade ? grade[0] : 'empty';
+      div.innerHTML = `<div class="hday-day">${dayLabel(d)}</div><div class="hday-grade ${gradeClass}">${grade || '·'}</div><div class="hday-floor">${entry && entry.brief ? entry.brief.battle.slice(0,5).toUpperCase() : ''}</div>`;
+      grid.appendChild(div);
+    });
+    document.getElementById('statFloor').textContent = FLOORS[computeFloor(state.history)];
+    document.getElementById('statFloorSub').textContent = floorDescription(computeFloor(state.history));
+    document.getElementById('statStreak').textContent = computeStreak(state.history);
+    const wp = computeWinPct(state.history);
+    document.getElementById('statWinPct').textContent = wp === null ? '—' : (wp + '%');
+    const xp = Object.values(state.history).reduce((acc, d) => acc + (d.brief?1:0) + (d.debrief?1:0), 0);
+    document.getElementById('statXP').textContent = xp;
+  }
+  function floorDescription(level){
+    return [
+      'No baseline yet — log 3+ days to compute.',
+      'Recent days show inconsistency. Goal: raise the worst day.',
+      'Holding rule integrity most days. Compound from here.',
+      'Structured operator. Rule integrity ≥ 70%.',
+      'Compounding floor. Rule integrity ≥ 80%, mostly A grades.',
+      'Elite floor — bad days look like other people\'s good days.'
+    ][level];
+  }
+
+  // ── Coach ──
+  function renderCoachIntro(){
+    const intro = document.getElementById('coachIntro');
+    if (!state.archetype) {
+      intro.innerHTML = 'Set your archetype above and I\'ll tune every reply to your pressure profile. Until then I\'ll only give generic advice.';
+      return;
+    }
+    const arch = ARCHETYPES[state.archetype];
+    const letters = traitLetters(state.archetype);
+    const trait = TRAITS[letters[1]];
+    intro.innerHTML = `<strong>${state.archetype} · ${arch.n}</strong> — ${arch.t} <br><br>Under pressure your primary pitfall is that you <em>${trait.tag}</em>. Ask me anything in the chat below, or tap one of the quick prompts.`;
+    // restore history
+    const log = document.getElementById('coachLog');
+    // keep intro, then re-append history
+    state.coach.forEach(m => appendCoachMsg(m.author, m.text, false, m.tag));
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function appendCoachMsg(author, text, persist, tag){
+    const log = document.getElementById('coachLog');
+    const div = document.createElement('div');
+    div.className = 'msg ' + (author === 'You' ? 'user' : '');
+    div.innerHTML = `<div class="msg-author">${author}</div><div class="msg-body">${escapeHtml(text)}${tag ? ` <span class="tag">${tag}</span>` : ''}</div>`;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    if (persist){
+      state.coach.push({author, text, tag: tag || null, ts: Date.now()});
+      // cap history at 50
+      if (state.coach.length > 50) state.coach.splice(0, state.coach.length - 50);
+      save(state);
+    }
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function generateCoachReply(text){
+    const code = state.archetype;
+    const topicKey = detectTopic(text);
+    if (!code){
+      return { text: 'Pick an archetype first — without it I can only give generic advice.', tag: null };
+    }
+    const letters = traitLetters(code);
+    if (!topicKey){
+      const arch = ARCHETYPES[code];
+      const trait = TRAITS[letters[1]];
+      return {
+        text: `I hear you. Without a specific battle I'll point you at your default vulnerability for ${code} (${arch.n}): you ${trait.tag}. Open the pre-market ritual above and log the specific battle — the rest of the reply follows from there.`,
+        tag: 'Default · pre-market first'
+      };
+    }
+    const topic = TOPICS[topicKey];
+    // pick the most-relevant trait modifier — risk axis first, then driver, then cognition
+    const ordered = [letters[1], letters[2], letters[0], letters[3]];
+    let modifier = null;
+    for (const L of ordered){
+      if (topic.trait[L]){ modifier = topic.trait[L]; break; }
+    }
+    return { text: `${topic.base}\n\n${modifier}`, tag: topic.tag };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // FORM HANDLERS
+  // ═══════════════════════════════════════════════════════════════
+  function bindChips(){
+    document.querySelectorAll('.chip-row').forEach(row => {
+      const multi = row.classList.contains('multi');
+      row.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (multi){
+            chip.classList.toggle('active');
+          } else {
+            row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+          }
+          maybeEnableSubmit();
+        });
+      });
+    });
+    document.getElementById('preRule').addEventListener('input', maybeEnableSubmit);
+    document.getElementById('postNote').addEventListener('input', maybeEnableSubmit);
+  }
+
+  function getSelected(qName){
+    const row = document.querySelector(`.chip-row[data-q="${qName}"]`);
+    if (!row) return null;
+    if (row.classList.contains('multi')){
+      return Array.from(row.querySelectorAll('.chip.active')).map(c => c.dataset.val);
+    }
+    const active = row.querySelector('.chip.active');
+    return active ? active.dataset.val : null;
+  }
+
+  function maybeEnableSubmit(){
+    // pre-market
+    const preReady = !!getSelected('state') && !!getSelected('step') && !!getSelected('battle') && document.getElementById('preRule').value.trim().length > 4;
+    document.getElementById('preSubmit').disabled = !preReady || (state.history[TODAY] && state.history[TODAY].brief);
+    // post-market
+    const postReady = state.archetype && state.history[TODAY] && state.history[TODAY].brief
+                      && getSelected('rule') && getSelected('grade') && document.getElementById('postNote').value.trim().length > 4;
+    document.getElementById('postSubmit').disabled = !postReady || (state.history[TODAY] && state.history[TODAY].debrief);
+  }
+
+  function bindSubmits(){
+    document.getElementById('preSubmit').addEventListener('click', () => {
+      const brief = {
+        state: parseInt(getSelected('state'),10),
+        step: getSelected('step'),
+        battle: getSelected('battle'),
+        rule: document.getElementById('preRule').value.trim(),
+        ts: new Date().toTimeString().slice(0,5)
+      };
+      if (!state.history[TODAY]) state.history[TODAY] = {};
+      state.history[TODAY].brief = brief;
+      save(state);
+      renderAll();
+      // Coach acknowledges with archetype-aware nudge
+      const caps = computeCaps(brief.state, state.archetype);
+      const arch = ARCHETYPES[state.archetype];
+      appendCoachMsg('Coach',
+        `Brief locked. ${arch.n} on a ${brief.state}/5 state, hunting ${brief.battle}. Caps: ${caps.rcap} per trade, max ${caps.max}. Hard rule: "${brief.rule}". I'll be here at the close.`,
+        true, 'Auto · pre-market lock');
+    });
+
+    document.getElementById('postSubmit').addEventListener('click', () => {
+      const debrief = {
+        ruleHit: getSelected('rule'),
+        wins: getSelected('wins') || [],
+        losses: getSelected('losses') || [],
+        grade: getSelected('grade'),
+        note: document.getElementById('postNote').value.trim(),
+        ts: new Date().toTimeString().slice(0,5)
+      };
+      if (!state.history[TODAY]) state.history[TODAY] = {};
+      state.history[TODAY].debrief = debrief;
+      save(state);
+      renderAll();
+      // Coach close-of-day note
+      const floor = FLOORS[computeFloor(state.history)];
+      const grade = debrief.grade;
+      const goodGrade = grade.startsWith('A') || grade === 'B';
+      const arch = ARCHETYPES[state.archetype];
+      const tip = goodGrade
+        ? `Grade ${grade}, rule ${debrief.ruleHit}. That's a floor-raising day for ${arch.n}. Tomorrow: same posture, same caps until proven.`
+        : `Grade ${grade}, rule ${debrief.ruleHit}. Not a floor-raising day. Tomorrow at 0.5R until the first A+ trade clears. Floor still reads ${floor}.`;
+      appendCoachMsg('Coach', tip, true, 'Auto · debrief lock');
+    });
+  }
+
+  function bindCoach(){
+    document.getElementById('coachSend').addEventListener('click', () => {
+      const ta = document.getElementById('coachInput');
+      const text = ta.value.trim();
+      if (!text) return;
+      appendCoachMsg('You', text, true, null);
+      ta.value = '';
+      const reply = generateCoachReply(text);
+      setTimeout(() => appendCoachMsg('Coach', reply.text, true, reply.tag), 250);
+    });
+    document.getElementById('coachInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); document.getElementById('coachSend').click(); }
+    });
+    document.querySelectorAll('#coachSuggestions .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.getElementById('coachInput').value = c.dataset.prompt;
+        document.getElementById('coachInput').focus();
+      });
+    });
+  }
+
+  function bindMisc(){
+    document.getElementById('archChange').addEventListener('click', () => {
+      state.archetype = null;
+      save(state);
+      renderAll();
+      document.getElementById('setupGate').scrollIntoView({behavior:'smooth'});
+    });
+    document.getElementById('exportData').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `psychology-assistant-${TODAY}.json`; a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('resetToday').addEventListener('click', () => {
+      if (!confirm('Clear today\'s brief and debrief?')) return;
+      delete state.history[TODAY];
+      save(state);
+      // also reset form ui state
+      document.querySelectorAll('.chip-row .chip.active').forEach(c => c.classList.remove('active'));
+      document.getElementById('preRule').value = '';
+      document.getElementById('postNote').value = '';
+      document.getElementById('preOutput').classList.add('hidden');
+      document.getElementById('postOutput').classList.add('hidden');
+      renderAll();
+    });
+    document.getElementById('resetAll').addEventListener('click', () => {
+      if (!confirm('Wipe ALL assistant data (archetype, history, coach log)? This cannot be undone.')) return;
+      localStorage.removeItem(STORE_KEY);
+      location.reload();
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════════════════════════
+  bindChips();
+  bindSubmits();
+  bindCoach();
+  bindMisc();
+  renderAll();
+  maybeEnableSubmit();
+})();
+</script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Psychology Assistant | Trading.Stilfabrik":"心理助理|贸易.Stilfabrik","Psychology · Synthesis Layer · Hybrid Ritual + Coach":"心理学·综合层·混合仪式+教练","Psychology":"心理学","Assistant":"助手","Two minutes before the open. Three minutes after the close. The rest takes care of itself.":"开场前两分钟。收盘后三分钟。剩下的就自然而然了。","A hybrid daily ritual + archetype-aware coach. It pulls your Trader DNA archetype, your recent Mind Market battles, the Mindset Map five-step ladder, and Snowball's edge math into one decision-support layer. The goal is not more information. The goal is fewer wrong clicks.":"混合日常仪式+原型意识教练。它将您的交易者 DNA 原型、您最近的思维市场之战、思维地图五步阶梯以及 Snowball 的边缘数学整合到一个决策支持层中。目标不是更多信息。目标是减少错误点击。","Source 01":"来源01","Mindset Map":"心态地图","Five-step ladder: Awareness → Acceptance → Responsibility → Practice → Patience.":"五步阶梯：意识→接受→责任→实践→耐心。","Open ›":"打开 >","Source 02":"来源02","Snowball Method":"滚雪球法","Edge math, profit factor scaling, and next-day loss caps.":"边缘数学、利润因子缩放和次日损失上限。","Source 03":"来源03","Mind Market":"心灵市场","Daily habits, six recurring battles, inchworm floor levels.":"日常习惯、六次重复的战斗、尺蠖地板水平。","Source 04":"来源04","Trader DNA":"交易者基因","16 archetypes across 4 dimensions, baseline vs trading expression.":"跨越 4 个维度的 16 种原型、基线与交易表达。","Today's Brief":"今日简报","Pre-Market Ritual":"上市前仪式","Post-Market Debrief":"上市后汇报","Ask the Coach":"询问教练","History":"历史","Your Archetype":"你的原型","Pick your Trader DNA archetype to begin":"选择您的交易者 DNA 原型开始","The assistant tunes every prompt and warning to your archetype. If you've taken the Trader DNA quiz on this site, your result auto-loads. Otherwise pick the one that fits — you can change it anytime.":"助手会根据您的原型调整每个提示和警告。如果您在此网站上参加过 Trader DNA 测验，​​您的结果会自动加载。否则，请选择合适的 — 您可以随时更改。","Take the full 40-question Trader DNA quiz ›":"参加完整的 40 个问题 Trader DNA 测验 ›","Live":"居住","You · this morning":"你·今天早上","Archetype":"原型","· Floor":"· 地面","State":"状态","Battle":"战斗","Step":"步","Risk envelope":"风险范围","R Cap":"R帽","Trades Max":"交易次数上限","Streak":"条纹","Caps are derived from yesterday's grade, your current floor, and your archetype's pressure profile. Snowball logic.":"上限源自昨天的等级、当前的楼层以及原型的压力分布。滚雪球逻辑。","Today's Plan":"今天的计划","Complete your pre-market ritual to generate today's plan.":"完成您的上市前仪式以制定今天的计划。","→ Once submitted, your hard rule for the day shows here.":"→ 提交后，您当天的硬性规则将显示在此处。","Pre-market 5-step diagnostic complete":"上市前 5 步诊断完成","Today's hard rule set":"今天的硬性规则","Post-market debrief submitted":"提交上市后汇报","Q1 · State 1–5":"Q1·状态 1–5","sleep + clarity + body":"睡眠+清晰度+身体","Q2 · Mindset Map · where did yesterday break?":"Q2·心态图·昨天突破在哪里？","Awareness":"意识","Acceptance":"验收","Responsibility":"责任","Practice":"实践","Patience":"耐心","N/A — clean yesterday":"N/A — 昨天干净","Q3 · Today's primary battle":"Q3·今日初战","Overtrading":"过度交易","Revenge":"复仇","Tilt":"倾斜","Hesitation":"犹豫","Size discipline":"尺寸纪律","Q4 · One hard rule for today (one sentence)":"Q4·今天的一条硬性规定（一句话）","Generate today's brief":"生成今天的简报","Q1 · Did you hit today's hard rule?":"Q1·今天的硬规则你达到了吗？","Yes — held it":"是的——持有它","Partial — slipped once":"部分——滑倒一次","No — broke it":"不——打破了它","Q2 · Battles WON today":"Q2 · 今天的战斗获胜","Overtrade":"过度贸易","Size":"尺寸","Q3 · Battles LOST today":"Q3 · 今天的战斗失败","Q4 · Process grade (P&amp;L irrelevant)":"Q4·工艺等级（与损益无关）","Q5 · One sentence — what would tomorrow's elite-floor you do differently?":"Q5·一句话——明天的精英层你会采取什么不同的做法？","Lock today's debrief":"锁定今天的汇报","Hybrid":"杂交种","Archetype-tuned · keyword-routed":"原型调整 · 关键字路由","Coach · Psychology Assistant":"教练·心理助理","Set your archetype above and I'll tune every reply to your pressure profile.":"在上面设置您的原型，我将调整您的压力曲线的每个回复。","Tempted to size up":"忍不住想放大尺寸","Chasing a missed entry":"追寻错过的条目","Broke my rule, tilted":"打破了我的规则，倾斜","Bored, market dead":"无聊，市场死了","Up — keep going?":"向上——继续吗？","Can't pull the trigger":"无法扣动扳机","Averaging down":"平均下降","Down 2R, revenge mode":"打倒2R，复仇模式","Send":"发送","History &amp; Floor":"历史与楼层","Inchworm":"尺蠖","Worst-case execution, not peak days":"最坏情况下的执行，而不是高峰日","Floor Level":"楼层","Raise your worst day, not your best.":"提升你最糟糕的一天，而不是你最好的一天。","Current Streak":"当前连胜","Consecutive days of full ritual.":"连续几天的完整仪式。","Battle Win %":"战斗胜利%","Across the six recurring battles.":"跨越六场反复出现的战斗。","XP · Total Rituals":"XP · 全部仪式","One pre-market + one debrief = 2 XP.":"1 次上市前 + 1 次汇报 = 2 XP。","Export JSON":"导出 JSON","Clear today":"今天晴","Reset everything":"重置一切","Your Archetype Profile":"你的原型档案","Four traits · blended into every coaching reply":"四大特质·融入每一次教练回复中","Pick an archetype to begin":"选择一个原型开始","Change archetype":"改变原型"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

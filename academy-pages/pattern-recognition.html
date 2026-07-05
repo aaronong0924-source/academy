@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/pattern-recognition/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural Pattern Recognition | BSS Academy</title>
+  <meta name="description" content="A pattern database for order flow, heatmap, and gamma exposure setups. Recognise market structure by training your eye on real scenarios." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606; --surface: #111111; --surface-2: #1a1a1a; --surface-3: #222222;
+      --border: #2a2a2a; --border-2: #383838;
+      --text: #e8e5de; --text-2: #b8b8b8; --muted: #6e6e6e; --dim: #444444;
+      --accent: #a00000; --accent-dim: rgba(160,0,0,.14); --accent-border: rgba(160,0,0,.45);
+      --green: #4ade80; --green-dim: rgba(74,222,128,.12); --green-border: rgba(74,222,128,.35);
+      --blue: #9bb4d4; --blue-dim: rgba(155,180,212,.12); --blue-border: rgba(155,180,212,.35);
+      --gold: #d4b15a; --gold-dim: rgba(212,177,90,.12); --gold-border: rgba(212,177,90,.35);
+      --purple: #b8a0e0; --purple-dim: rgba(184,160,224,.1); --purple-border: rgba(184,160,224,.3);
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px; --max: 1180px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+
+    .suite-nav { position: sticky; top: 0; z-index: 1000; padding: 6px 14px; border-bottom: 1px solid rgba(255,255,255,.06); background: rgba(6,6,6,.92); backdrop-filter: blur(10px); }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+    .suite-nav-links, .suite-nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .suite-nav-link, .suite-nav-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); color: var(--text-2); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); color: var(--text); }
+
+    .hero { border-bottom: 1px solid var(--border); background: radial-gradient(circle at 50% 0%, rgba(160,0,0,.18), transparent 40%), linear-gradient(180deg, #111 0%, #060606 80%); }
+    .hero-inner { max-width: var(--max); margin: 0 auto; padding: 56px 24px 48px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: end; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--text-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-family: var(--font-serif); font-size: clamp(36px,6vw,68px); font-weight: 600; line-height: .97; letter-spacing: -.03em; margin-bottom: 16px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-copy p { max-width: 660px; color: var(--text-2); font-size: 15px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .btn.ghost { background: transparent; border-color: var(--border-2); color: var(--text-2); }
+    .hero-panel { background: rgba(17,17,17,.88); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 24px 64px rgba(0,0,0,.4); }
+    .hero-panel-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .hero-panel p { font-size: 14px; color: var(--text-2); line-height: 1.65; }
+    .cat-pills { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .cat-pill { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
+    .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .shell { max-width: var(--max); margin: 0 auto; padding: 28px 24px 80px; }
+    .anchor-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
+    .anchor-nav a { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .db-section { margin-bottom: 64px; }
+    details.db-section { border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); background: rgba(255,255,255,.015); overflow: hidden; }
+    details.db-section + details.db-section { margin-top: 28px; }
+    .db-section-summary { list-style: none; cursor: pointer; padding: 20px 22px 16px; background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.01)); }
+    .db-section-summary::-webkit-details-marker { display: none; }
+    .db-section-summary::marker { display: none; }
+    .db-section-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .db-section-head h2 { font-family: var(--font-serif); font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+    .db-section-summary .db-section-head { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .db-section-toggle { margin-left: auto; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: var(--text-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .db-section-body { padding: 0 22px 24px; }
+    .db-category-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+    .cat-of { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+    .cat-hm { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border); }
+    .cat-gx { color: var(--purple); background: var(--purple-dim); border: 1px solid var(--purple-border); }
+    .db-section-intro { color: var(--text-2); font-size: 14px; margin-bottom: 22px; max-width: 820px; }
+    .study-block { margin-bottom: 30px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); overflow: hidden; background: linear-gradient(180deg, rgba(74,222,128,.06), rgba(17,17,17,.96)); }
+    .study-block.red { background: linear-gradient(180deg, rgba(160,0,0,.1), rgba(17,17,17,.96)); }
+    .study-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 22px 22px 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .study-kicker { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+    .study-block.red .study-kicker { color: #ff8b8b; }
+    .study-head h3 { font-family: var(--font-serif); font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+    .study-head p { max-width: 720px; color: var(--text-2); font-size: 13.5px; }
+    .study-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .study-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--green-border); background: var(--green-dim); color: var(--text-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .study-block.red .study-chip { border-color: var(--accent-border); background: var(--accent-dim); }
+    .study-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; padding: 18px; }
+    .study-card { background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.24); }
+    .study-card.featured { grid-column: 1 / -1; }
+    .study-image { background: #090909; border-bottom: 1px solid rgba(255,255,255,.06); padding: 12px; }
+    .study-card.large { grid-column: 1 / -1; }
+    .study-image img { width: 100%; height: auto; display: block; border-radius: 8px; background: #050505; }
+    .study-body { padding: 14px 16px 16px; }
+    .study-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .study-id { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+    .study-type { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(255,255,255,.04); color: var(--muted); border: 1px solid rgba(255,255,255,.08); }
+    .study-title { font-family: var(--font-serif); font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .study-copy { color: var(--text-2); font-size: 13px; line-height: 1.65; }
+
+    /* ── PATTERN CARD DATABASE ── */
+    .pattern-db { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .pcard-head { padding: 18px 20px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .pcard-id { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+    .pcard-tag { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; }
+    .pcard-tag.bullish { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+    .pcard-tag.bearish { color: #ff6b6b; background: rgba(255,90,90,.1); border: 1px solid rgba(255,90,90,.25); }
+    .pcard-tag.neutral { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border); }
+    .pcard-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; padding: 10px 20px 0; }
+    .pcard-viz { padding: 16px 20px; }
+    .pcard-viz svg { width: 100%; height: auto; display: block; }
+    .pcard-body { padding: 0 20px 18px; }
+    .pcard-body p { font-size: 13.5px; color: var(--text-2); line-height: 1.65; margin-bottom: 10px; }
+    .pcard-signals { list-style: none; }
+    .pcard-signals li { font-size: 12.5px; color: var(--muted); padding: 5px 0 5px 14px; position: relative; border-top: 1px solid rgba(255,255,255,.04); }
+    .pcard-signals li:first-child { border-top: none; }
+    .pcard-signals li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 10px; }
+    .pcard-read { margin-top: 10px; padding: 10px 12px; border-radius: 6px; }
+    .pcard-read .read-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; display: block; }
+    .pcard-read p { font-size: 12.5px; margin-bottom: 0; }
+
+    .wip-block { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 40px 24px; border: 1px dashed rgba(255,255,255,.1); border-radius: var(--radius); background: rgba(255,255,255,.015); text-align: center; }
+    .wip-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+    .wip-text { font-size: 13px; color: var(--muted); max-width: 480px; line-height: 1.65; }
+    .footer-note { margin-top: 36px; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1)); color: var(--text-2); font-size: 14px; line-height: 1.65; }
+    strong { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .hero-inner, .pattern-db, .study-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding: 40px 18px 36px; }
+      .shell { padding: 20px 18px 60px; }
+      .study-image { padding: 8px; }
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .db-section-summary{background:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01))}
+    html[data-theme="light"] .db-section-toggle,
+    html[data-theme="light"] .study-type{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.10)}
+    html[data-theme="light"] .study-card{background:rgba(0,0,0,.02);border-color:rgba(0,0,0,.09)}
+    html[data-theme="light"] .study-image{background:#f7f4ef;border-bottom-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .wip-block{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.08)}
+  
+    /* ── Premium polish — dark-luxe, more contrast + hierarchy (appended last) ── */
+    /* Dynamic toggle label — honest about open/closed state */
+    details.db-section .db-section-toggle::before { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    details.db-section:not([open]) .db-section-toggle::before { content: 'Expand ›'; }
+    details.db-section[open] .db-section-toggle::before { content: '‹ Collapse'; }
+    .section-head, .head-bar { position: relative; }
+    .section-head h2, .head-bar h2 { letter-spacing: -0.015em; }
+    .callout, .principle-box, .pattern-block { transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s; }
+    .callout:hover { box-shadow: 0 8px 24px -16px rgba(0,0,0,0.6); }
+    .module-card, .concept-card, .study-card, .pcard, .pattern-block, .card, .strategy-card, .fractal-level, .setup-box, .regime-panel, .phase {
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover, .concept-card:hover, .study-card:hover, .pcard:hover, .pattern-block:hover, .card:hover, .strategy-card:hover, .setup-box:hover, .regime-panel:hover, .phase:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -16px rgba(0,0,0,0.65);
+    }
+    /* Cleaner visited links — kill browser purple */
+    .shell a:visited, .shell a:active,
+    main a:visited, main a:active,
+    .pcard a:visited, .pcard a:active { color: inherit; }
+    /* Tighter, sharper bullet lists */
+    .pcard-signals li, .card ul li, .pattern-block ul li, .signal-table td, .hedge-table td { line-height: 1.55; }
+    /* Subtle inner highlight on card surfaces */
+    .pcard, .concept-card, .card, .study-card, .strategy-card, .regime-panel, .phase, .setup-box, .pattern-block {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    }
+    .module-tabs { border-bottom: 1px solid var(--line); background: rgba(8,9,13,.88); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 1100; }
+    .module-tabs-shell { max-width: var(--max); margin: 0 auto; padding: 12px 24px 0; display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+    .module-tabs-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); padding-bottom: 12px; }
+    .module-tabs-label em { color: var(--red3); font-style: normal; }
+    .module-tabs-list { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+    .module-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 8px 8px 0 0; border: 1px solid var(--line-2); border-bottom: 1px solid transparent; background: rgba(255,255,255,.025); color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; position: relative; top: 1px; }
+    .module-tab:hover { color: var(--txt); border-color: rgba(160,0,0,.42); background: rgba(160,0,0,.1); }
+    .module-tab.active { color: var(--txt); border-color: rgba(217,47,47,.5); border-bottom-color: var(--bg); background: linear-gradient(180deg, rgba(160,0,0,.22), rgba(160,0,0,.04)); }
+    .module-tab .tab-num { font-size: 8.5px; color: var(--red3); letter-spacing: .14em; }
+    @media (max-width: 700px) {
+      .module-tabs-shell { padding: 10px 18px 0; gap: 12px; }
+      .module-tabs-label { padding-bottom: 6px; }
+      .module-tabs-list { margin-left: 0; width: 100%; }
+      .module-tab { flex: 1 1 auto; justify-content: center; }
+    }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <nav class="module-tabs" id="gexModuleTabs" aria-label="Gamma Exposure sections" hidden>
+    <div class="module-tabs-shell">
+      <span class="module-tabs-label">Module 03 &middot; Gamma <em>Exposure</em></span>
+      <div class="module-tabs-list">
+        <a class="module-tab" href="/gamma-exposure/"><span class="tab-num">01</span><span>Foundations</span></a>
+        <a class="module-tab" href="/gamma-exposure/convexity/"><span class="tab-num">02</span><span>Convexity Masterclass</span></a>
+        <a class="module-tab active" href="/gamma-exposure/neural-recognition/#gex"><span class="tab-num">03</span><span>Neural GEX Recognition</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Phase 1 · Reading the Market · Module 03</div>
+        <h1>Neural <em>Pattern</em><br />Recognition</h1>
+        <p>
+          Pattern recognition is not memorising shapes — it is building a library of cause-and-effect relationships. Every pattern here is a situation the market produces repeatedly. Each one has a visible signature, a structural cause, and a typical outcome. Study them until you do not need to think. You just see.
+        </p>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Three market lenses</div>
+        <p>Three layers, one read: participation, liquidity, and regime.</p>
+        <div class="cat-pills">
+          <div class="cat-pill"><span class="cat-dot" style="background:#4ade80"></span><span><strong style="color:#e8e5de">Order Flow</strong> — footprint and tape behaviour at structural levels</span></div>
+          <div class="cat-pill"><span class="cat-dot" style="background:#d4b15a"></span><span><strong style="color:#e8e5de">Heatmap</strong> — how resting liquidity builds, reloads, and disappears</span></div>
+          <div class="cat-pill"><span class="cat-dot" style="background:#b8a0e0"></span><span><strong style="color:#e8e5de">GEX</strong> — how gamma exposure shapes price regime and reversals</span></div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#order-flow">Order Flow</a>
+      <a href="#heatmap">Heatmap</a>
+      <a href="#gex">GEX</a>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════
+         CATEGORY 1 — ORDER FLOW PATTERNS
+         ═══════════════════════════════════════════ -->
+    <details class="db-section" id="order-flow" open>
+      <summary class="db-section-summary">
+        <div class="db-section-head">
+          <h2>Order Flow</h2>
+          <span class="db-category-label cat-of">Footprint &amp; Tape</span>
+          <span class="db-section-toggle"></span>
+        </div>
+      </summary>
+      <div class="db-section-body">
+      <p class="db-section-intro">Read order flow as cause and effect: who is pressing, what price does in response, and whether the auction is accepting or rejecting the move.</p>
+
+      <div class="study-block">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">Core visualizations</div>
+            <h3>Reference Reads</h3>
+            <p>These are the clean schematic versions. Use them to train the sequence before moving to live charts.</p>
+          </div>
+          <div class="study-strip" aria-label="What to read first">
+            <span class="study-chip">1. location</span>
+            <span class="study-chip">2. aggression</span>
+            <span class="study-chip">3. response</span>
+            <span class="study-chip">4. acceptance or failure</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-04.avif" alt="Order flow visualization 04" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 04</span>
+                <span class="study-type">Reclaim</span>
+              </div>
+              <div class="study-title">Resistance reclaimed as support</div>
+              <p class="study-copy">Previous resistance is reclaimed, then holds as support on the retest. Higher sell absorption confirms that the level is being defended, which gives the entry.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-05.avif" alt="Order flow visualization 05" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 05</span>
+                <span class="study-type">Retest defense</span>
+              </div>
+              <div class="study-title">Absorption at the retest</div>
+              <p class="study-copy">Absorption increases on the retest, showing that buyers are defending the same level where the original aggression began. That defense is the confirmation.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-06.avif" alt="Order flow visualization 06" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 06</span>
+                <span class="study-type">Failed auction</span>
+              </div>
+              <div class="study-title">Base failure and reversal</div>
+              <p class="study-copy">The auction fails at the lows. Once price leaves the base, reversal odds improve sharply, and higher absorption confirms that the market is ready to rotate away from the failed auction.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-07.avif" alt="Order flow visualization 07" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 07</span>
+                <span class="study-type">Value re-entry</span>
+              </div>
+              <div class="study-title">Failed auction below value</div>
+              <p class="study-copy">The auction fails beneath the value-area extreme. Entry comes when price re-enters value and starts rotating higher. At the opposite value-area edge you can go to breakeven; on trend days this setup can produce the largest risk-to-reward expansions.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="study-block">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">Real-world samples</div>
+            <h3>Live Chart Reads</h3>
+            <p>These are the actual order-flow samples. Read them the same way: control, absorption, reclaim, and continuation.</p>
+          </div>
+          <div class="study-strip" aria-label="Live chart checklist">
+            <span class="study-chip">control</span>
+            <span class="study-chip">absorption</span>
+            <span class="study-chip">reclaim</span>
+            <span class="study-chip">continuation</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card featured">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-01.avif" alt="Order flow recognition study 01" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 01</span>
+                <span class="study-type">Buy control</span>
+              </div>
+              <div class="study-title">Buyers control the auction</div>
+              <p class="study-copy">The first big trade confirms that buyers are in control. When sellers get absorbed at the bottom of the candle, that adds confirmation that the auction is being pushed higher. The large buy inside the candle, marked 79, shows buyers reloading for continuation.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-02.avif" alt="Order flow recognition study 02" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 02</span>
+                <span class="study-type">Reclaim</span>
+              </div>
+              <div class="study-title">Absorption, reclaim, continuation</div>
+              <p class="study-copy">Sellers are absorbed, and at the same location buyers begin showing effort that actually produces result. The seller absorption around 70 confirms intent. Once the area where the earlier big sell stalled price, marked 94, gets reclaimed, continuation higher is confirmed by another aggressive big trade at 80.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/order-flow/of-study-03.avif" alt="Order flow recognition study 03" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">OF Study 03</span>
+                <span class="study-type">Liquidity wall</span>
+              </div>
+              <div class="study-title">Aggression into passive liquidity</div>
+              <p class="study-copy">Buyers begin in control, but price runs into a passive liquidity wall where heavy absorption appears. Control flips once the large sells inside the candle confirm that sellers are now the aggressive side and the wall is holding.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div style="display:none"><!-- OF-01: Stop Hunt and Reclaim -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-01</span>
+            <span class="pcard-tag neutral">fade</span>
+          </div>
+          <div class="pcard-title">Stop hunt and reclaim</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="Stop hunt and reclaim pattern">
+              <!-- price line approaching stop pocket -->
+              <polyline points="20,100 60,90 95,78 120,60 138,38 145,25 152,38 160,55 172,70 192,82 220,88 260,90 310,88 360,86" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <!-- stop pocket level -->
+              <line x1="20" y1="28" x2="360" y2="28" stroke="rgba(74,222,128,.35)" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="22" y="22" font-family="JetBrains Mono" font-size="8" fill="#4ade80">prior high / stop pocket</text>
+              <!-- spike dot -->
+              <circle cx="145" cy="25" r="5" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+              <!-- prior value zone -->
+              <rect x="20" y="78" width="340" height="24" rx="2" fill="rgba(212,177,90,.08)" stroke="rgba(212,177,90,.2)" stroke-width="1"/>
+              <text x="22" y="93" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">prior value</text>
+              <!-- arrow showing reclaim -->
+              <text x="195" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">sweeps stops → snaps back inside value</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price pokes through an obvious high or low, triggers resting orders, then immediately re-enters prior value without any acceptance on the other side.</p>
+            <ul class="pcard-signals">
+              <li>Price tags the obvious level with one candle, no follow-through</li>
+              <li>Tape: burst of activity at the extreme, then rapid pace drop</li>
+              <li>Delta: large at the spike, then flips directionally on the reversal candle</li>
+              <li>Price closes back inside prior value — confirmation</li>
+            </ul>
+            <div class="pcard-read" style="background:var(--green-dim);border:1px solid var(--green-border);">
+              <span class="read-label" style="color:var(--green)">Trade implication</span>
+              <p style="color:var(--text-2)">Fade the sweep from inside value. Stop above/below the spike extreme. Target VPOC or opposing value edge.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OF-02: Initiative Continuation -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-02</span>
+            <span class="pcard-tag bullish">with trend</span>
+          </div>
+          <div class="pcard-title">Initiative continuation</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="Initiative continuation pattern">
+              <!-- climbing price line -->
+              <polyline points="20,110 50,100 80,90 110,78 140,66 170,55 200,43 230,35 265,28 300,22 340,18" fill="none" stroke="rgba(74,222,128,.8)" stroke-width="2"/>
+              <!-- structure break level -->
+              <line x1="20" y1="65" x2="360" y2="65" stroke="rgba(74,222,128,.3)" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="22" y="60" font-family="JetBrains Mono" font-size="8" fill="#4ade80">PDH / prior structure</text>
+              <!-- print dots along the way -->
+              <circle cx="110" cy="65" r="6" fill="rgba(74,222,128,.4)" stroke="rgba(74,222,128,.7)" stroke-width="1"/>
+              <circle cx="145" cy="65" r="8" fill="rgba(74,222,128,.5)" stroke="rgba(74,222,128,.8)" stroke-width="1"/>
+              <circle cx="180" cy="65" r="7" fill="rgba(74,222,128,.45)" stroke="rgba(74,222,128,.75)" stroke-width="1"/>
+              <text x="190" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">breaks structure → holds → continues</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price breaks through a structural level, briefly retests it from the new side (old resistance now support), and then continues in the direction of the break.</p>
+            <ul class="pcard-signals">
+              <li>Break of prior structure with conviction — not a one-tick poke</li>
+              <li>Retest stays on the new side — no close back below</li>
+              <li>Delta: buy delta on the retest, price holds</li>
+              <li>Next reference level is in open space or thin zone</li>
+            </ul>
+            <div class="pcard-read" style="background:var(--green-dim);border:1px solid var(--green-border);">
+              <span class="read-label" style="color:var(--green)">Trade implication</span>
+              <p style="color:var(--text-2)">Join the direction on the retest hold. Stop back below the broken level. Do not fade — trust the acceptance.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OF-03: Failed Auction / Responsive Fade -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-03</span>
+            <span class="pcard-tag bearish">fade</span>
+          </div>
+          <div class="pcard-title">Failed auction — responsive fade</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="Failed auction pattern">
+              <!-- price approaching and failing at VAH -->
+              <polyline points="20,110 55,95 90,80 118,60 140,42 158,40 170,44 180,55 195,68 215,78 250,86 295,90 340,92" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <!-- VAH line -->
+              <line x1="20" y1="40" x2="360" y2="40" stroke="rgba(160,0,0,.5)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="22" y="34" font-family="JetBrains Mono" font-size="8" fill="#a00000">VAH / key resistance</text>
+              <!-- large prints clustered at rejection -->
+              <circle cx="150" cy="40" r="10" fill="rgba(74,222,128,.25)" stroke="rgba(74,222,128,.5)" stroke-width="1"/>
+              <circle cx="165" cy="40" r="12" fill="rgba(74,222,128,.3)" stroke="rgba(74,222,128,.6)" stroke-width="1"/>
+              <text x="190" y="118" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">large buy delta at VAH → price rejected</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price reaches a known structural reference (VAH, prior high, key gamma level), aggressive buying hits the tape, but the market fails to accept above and rotates back.</p>
+            <ul class="pcard-signals">
+              <li>Large buy delta at the reference — effort is visible</li>
+              <li>Price fails to sustain above — the auction is rejecting the value</li>
+              <li>Candle closes back below the reference — confirmation</li>
+              <li>Context: balanced market or above zero gamma amplifies signal quality</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(160,0,0,.08);border:1px solid var(--accent-border);">
+              <span class="read-label" style="color:#ff6b6b">Trade implication</span>
+              <p style="color:var(--text-2)">Short the failed break. Stop above the rejection high. Target VPOC or lower value area edge.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OF-04: Delta Divergence -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-04</span>
+            <span class="pcard-tag neutral">warning</span>
+          </div>
+          <div class="pcard-title">Delta divergence — exhaustion signal</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="Delta divergence pattern">
+              <!-- Price making new high -->
+              <polyline points="20,90 70,75 120,60 170,50 230,42 280,38" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <!-- Delta bar heights decreasing -->
+              <rect x="50" y="85" width="18" height="35" rx="2" fill="rgba(74,222,128,.6)" stroke="rgba(74,222,128,.8)" stroke-width="1"/>
+              <rect x="110" y="90" width="18" height="28" rx="2" fill="rgba(74,222,128,.5)" stroke="rgba(74,222,128,.7)" stroke-width="1"/>
+              <rect x="170" y="96" width="18" height="20" rx="2" fill="rgba(74,222,128,.35)" stroke="rgba(74,222,128,.6)" stroke-width="1"/>
+              <rect x="230" y="102" width="18" height="14" rx="2" fill="rgba(74,222,128,.2)" stroke="rgba(74,222,128,.45)" stroke-width="1"/>
+              <!-- Labels -->
+              <text x="22" y="125" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">DELTA</text>
+              <polyline points="60,120 120,120 180,120 240,120" fill="none" stroke="rgba(212,177,90,.4)" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="60" y="20" font-family="Inter" font-size="11" fill="#6e6e6e">price makes new high →</text>
+              <text x="60" y="32" font-family="Inter" font-size="11" fill="#d4b15a">delta at each high is shrinking</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price makes a new swing high, but the buy delta at each successive high is smaller than the one before. The bulls are making less effort to reach further. Fuel is running out.</p>
+            <ul class="pcard-signals">
+              <li>Price: higher highs on each wave</li>
+              <li>Delta: lower peak on each wave — divergence</li>
+              <li>Often coincides with three-wave exhaustion sequence</li>
+              <li>Most powerful when it appears at a known structural reference</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">Not a standalone entry signal — a warning to tighten targets and watch for reversal confirmation. Wait for a close below a key short-term level before fading.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OF-05: VPOC Magnet -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-05</span>
+            <span class="pcard-tag neutral">mean reversion</span>
+          </div>
+          <div class="pcard-title">VPOC magnetic pull</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="VPOC magnetic pull pattern">
+              <!-- VPOC line center -->
+              <line x1="20" y1="65" x2="360" y2="65" stroke="rgba(212,177,90,.6)" stroke-width="1.5" stroke-dasharray="0"/>
+              <text x="22" y="59" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">VPOC</text>
+              <!-- Price oscillating around VPOC -->
+              <polyline points="20,30 55,35 80,50 105,65 125,80 148,95 168,88 185,72 200,65 220,58 238,48 255,65 272,78 292,70 315,65 345,63" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <text x="190" y="118" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">price oscillates toward and around VPOC</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price regularly gravitates back toward the session VPOC, especially when the market is in a balanced regime and no strong directional auction is developing. VPOC is the negotiated center — the market keeps returning there.</p>
+            <ul class="pcard-signals">
+              <li>Balanced session, no strong directional initiative</li>
+              <li>Price moves away from VPOC but finds no new acceptance</li>
+              <li>Return to VPOC often trades quickly with little friction</li>
+              <li>Strongest when the VPOC sits inside a thick HVN</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">In a balanced session, VPOC is often a scalp target from either edge. Do not try to hold through it — it is the negotiated center, not a breakout catalyst.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OF-06: Gap Behavior -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">OF-06</span>
+            <span class="pcard-tag neutral">context-dependent</span>
+          </div>
+          <div class="pcard-title">Gap fill vs. gap continuation</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 130" aria-label="Gap fill vs continuation">
+              <!-- Gap fill scenario (left) -->
+              <text x="50" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">GAP FILL</text>
+              <line x1="10" y1="60" x2="90" y2="60" stroke="rgba(212,177,90,.4)" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="10" y="55" font-family="JetBrains Mono" font-size="7" fill="#d4b15a">prev close</text>
+              <polyline points="10,30 30,28 50,32 65,45 75,58 85,62 95,65 105,62" fill="none" stroke="#e8e5de" stroke-width="1.5"/>
+              <text x="50" y="90" text-anchor="middle" font-family="Inter" font-size="10" fill="#d4b15a">returns to fill</text>
+
+              <!-- divider -->
+              <line x1="185" y1="10" x2="185" y2="120" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+
+              <!-- Gap continuation (right) -->
+              <text x="290" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#4ade80">CONTINUATION</text>
+              <line x1="195" y1="60" x2="365" y2="60" stroke="rgba(212,177,90,.4)" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="195" y="55" font-family="JetBrains Mono" font-size="7" fill="#d4b15a">prev close</text>
+              <polyline points="195,30 215,28 230,24 248,20 265,17 285,14 310,11 338,9 365,7" fill="none" stroke="rgba(74,222,128,.8)" stroke-width="1.5"/>
+              <text x="290" y="90" text-anchor="middle" font-family="Inter" font-size="10" fill="#4ade80">accepts and runs</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>A gap on open either fills (price trades back to prior close) or continues (price accepts the new level and expands). The first 15-30 minutes of RTH decides which.</p>
+            <ul class="pcard-signals">
+              <li>Gap fill: price quickly trades back toward prior close, poor acceptance of the gap</li>
+              <li>Continuation: price holds away from prior close, builds new value above/below</li>
+              <li>Check: is the gap into a known structural reference or into thin space?</li>
+              <li>Check: does the opening tape show responsive or initiative behavior?</li>
+            </ul>
+            <div class="pcard-read" style="background:var(--surface-2);border:1px solid var(--border-2);">
+              <span class="read-label" style="color:var(--muted)">Trade implication</span>
+              <p style="color:var(--text-2)">Wait for the first 15 minutes to resolve before committing to either scenario. The open declares the premise — do not front-run it.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </details>
+
+    <!-- ═══════════════════════════════════════════
+         CATEGORY 2 — HEATMAP PATTERNS
+         ═══════════════════════════════════════════ -->
+    <details class="db-section" id="heatmap" open>
+      <summary class="db-section-summary">
+        <div class="db-section-head">
+          <h2>Heatmap</h2>
+          <span class="db-category-label cat-hm">Order Book</span>
+          <span class="db-section-toggle"></span>
+        </div>
+      </summary>
+      <div class="db-section-body">
+      <p class="db-section-intro">These patterns describe how visible order book liquidity behaves — where it sits, whether it reloads or disappears, and what that means for price. Never read heatmap patterns in isolation: combine book behavior with price response and tape pace.</p>
+
+      <div class="study-block">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">Core visualizations</div>
+            <h3>Book Behavior</h3>
+            <p>Start with the clean diagrams. These are the recurring order-book mechanics you want to recognize before moving to live heatmap screenshots.</p>
+          </div>
+          <div class="study-strip" aria-label="Heatmap visualization checklist">
+            <span class="study-chip">reload</span>
+            <span class="study-chip">flip</span>
+            <span class="study-chip">sweep</span>
+            <span class="study-chip">iceberg</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-visual-01-bid-reload.png" alt="Heatmap visualization bid reload" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Visual 01</span>
+                <span class="study-type">Reload</span>
+              </div>
+              <div class="study-title">Bid reload</div>
+              <p class="study-copy">In consolidation, support around 110 wants to be filled on the bid. That validates the long idea from below, but you still need to stay alert for spoofing before trusting the wall.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-visual-02-book-flip.png" alt="Heatmap visualization book flip" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Visual 02</span>
+                <span class="study-type">Flip</span>
+              </div>
+              <div class="study-title">Book flip</div>
+              <p class="study-copy">A large liquidity level breaks, then gets retested from below. The door closes when liquidity is re-added above price, confirming that the level has flipped from support into resistance.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-visual-03-book-sweep.png" alt="Heatmap visualization book sweep" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Visual 03</span>
+                <span class="study-type">Sweep</span>
+              </div>
+              <div class="study-title">Book sweep</div>
+              <p class="study-copy">Book sweeping usually comes with fast movement, especially near the extremes of a range. Once liquidity is cleared, price can accelerate quickly through the opened space.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-visual-04-iceberg.png" alt="Heatmap visualization iceberg" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Visual 04</span>
+                <span class="study-type">Iceberg</span>
+              </div>
+              <div class="study-title">Iceberg defense</div>
+              <p class="study-copy">Iceberg liquidity is invisible on the heatmap. Small size gets added algorithmically to hide the fact that a much larger order is being worked in the market.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="study-block red">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">Real-world examples</div>
+            <h3>Live Heatmap Reads</h3>
+            <p>These are the live chart examples. Read them in red: where liquidity sits, whether it trades or pulls, and how price responds once that behavior becomes obvious.</p>
+          </div>
+          <div class="study-strip" aria-label="Heatmap live chart checklist">
+            <span class="study-chip">absorption</span>
+            <span class="study-chip">breakout</span>
+            <span class="study-chip">auction</span>
+            <span class="study-chip">wall</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-01-absorption.png" alt="Heatmap real example absorption" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 01</span>
+                <span class="study-type">Absorption</span>
+              </div>
+              <div class="study-title">Liquidity cluster walls</div>
+              <p class="study-copy">The first test gets absorbed at the wall. On the second test price cannot go higher, which is a clean failed-auction tell. Seller aggression then confirms that the auction has flipped.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-02-the-grill.png" alt="Heatmap real example the grill" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 02</span>
+                <span class="study-type">The Grill</span>
+              </div>
+              <div class="study-title">The Grill</div>
+              <p class="study-copy">Aggressive movement keeps eating all liquidity above while fresh liquidity is constantly reloaded underneath to fuel the move higher. Nothing meaningful gets reloaded above price, so the path stays clear for continuation.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-03-auction-clip.png" alt="Heatmap real example auction clip" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 03</span>
+                <span class="study-type">Flip</span>
+              </div>
+              <div class="study-title">Flip of the auction</div>
+              <p class="study-copy">Buyers try to get aggressive but cannot produce result because liquidity blocks the move. Sellers take control, and once support breaks it gets protected by fresh liquidity from above, confirming the flip.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-04-buyers-reload.png" alt="Heatmap real example buyers reload" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 04</span>
+                <span class="study-type">Reload</span>
+              </div>
+              <div class="study-title">Buyers reload</div>
+              <p class="study-copy">Resting liquidity acts as a protection wall and sellers get absorbed three times into it, creating a mean-reversion edge at that level. Big buys confirm aggression and intent to move higher, then buyers reload passive liquidity for continuation. Entry can be taken off the reload, with the stop behind the large absorption below it.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-05-iceberg.jpg" alt="Heatmap real example iceberg" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 05</span>
+                <span class="study-type">Iceberg</span>
+              </div>
+              <div class="study-title">Iceberg long</div>
+              <p class="study-copy">The special indicator shows that sellers found a wall even though there was not much resting liquidity visible on the heatmap itself. Price still gets absorbed there, which is the giveaway that hidden liquidity is doing the work.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-06-iceberg-short.jpg" alt="Heatmap real example iceberg short" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 06</span>
+                <span class="study-type">Iceberg</span>
+              </div>
+              <div class="study-title">Iceberg short</div>
+              <p class="study-copy">Multiple iceberg orders show up on the way higher. The third one finally stops the advance, hidden supply takes over, and the move begins to collapse from there.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-06-book-reload.png" alt="Heatmap real example book reload" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 07</span>
+                <span class="study-type">Reload</span>
+              </div>
+              <div class="study-title">Book reload</div>
+              <p class="study-copy">When you are long-biased and looking for a rebound, the key read is the liquidity walls building underneath. Book reload plus seller absorption confirms support. The stop can sit below the liquidity area underneath, and the target is the next meaningful resting-liquidity zone above.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/heatmap/hm-real-07-liquidity-wall.png" alt="Heatmap real example liquidity wall support cluster" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">HM Real 08</span>
+                <span class="study-type">Support cluster</span>
+              </div>
+              <div class="study-title">Liquidity wall</div>
+              <p class="study-copy">A strong cluster of multiple liquidity levels stacks underneath as support and gets filled. Once that base holds, the path of least resistance is higher and the auction can move up into the next overhead liquidity.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div style="display:none"><!-- HM-01: Absorption Wall Holds -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-01</span>
+            <span class="pcard-tag bearish">defensive</span>
+          </div>
+          <div class="pcard-title">Absorption — resting wall holds</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Absorption wall holding">
+              <!-- wall level -->
+              <rect x="20" y="20" width="340" height="30" rx="3" fill="rgba(160,0,0,.12)" stroke="rgba(160,0,0,.3)" stroke-width="1"/>
+              <text x="190" y="38" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a00000">RESTING SELL WALL — RELOADS EACH TIME</text>
+              <!-- buy aggression arrows hitting wall -->
+              <text x="70" y="75" text-anchor="middle" font-family="Inter" font-size="10" fill="#4ade80">↑ buy</text>
+              <text x="150" y="75" text-anchor="middle" font-family="Inter" font-size="10" fill="#4ade80">↑ buy</text>
+              <text x="230" y="75" text-anchor="middle" font-family="Inter" font-size="10" fill="#4ade80">↑ buy</text>
+              <text x="310" y="75" text-anchor="middle" font-family="Inter" font-size="10" fill="#4ade80">↑ buy</text>
+              <!-- price line flat just below wall -->
+              <polyline points="20,85 60,84 100,86 140,83 180,85 220,84 260,85 300,84 350,85" fill="none" stroke="rgba(212,177,90,.7)" stroke-width="1.5"/>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">price stalls — wall keeps reloading</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>The same level keeps reloading. Aggressive buyers keep hitting it, but the passive seller is refreshing their position every time a layer gets taken. The aggressive side is spending capital and getting nowhere.</p>
+            <ul class="pcard-signals">
+              <li>Same price shows large size repeatedly after being hit</li>
+              <li>Buy aggression visible on tape but price cannot advance</li>
+              <li>Wall reloads after each aggressor pull</li>
+              <li>Price gradually drifts lower as buyers exhaust</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(160,0,0,.08);border:1px solid var(--accent-border);">
+              <span class="read-label" style="color:#ff6b6b">Trade implication</span>
+              <p style="color:var(--text-2)">Fade the aggressor once pace slows. Confirm with a close away from the wall. Stop just above the defended level.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HM-02: Phantom Wall / Pull -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-02</span>
+            <span class="pcard-tag neutral">trap</span>
+          </div>
+          <div class="pcard-title">Phantom protection — wall gets pulled</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Wall pull pattern">
+              <!-- visible wall -->
+              <rect x="20" y="20" width="160" height="22" rx="3" fill="rgba(160,0,0,.15)" stroke="rgba(160,0,0,.35)" stroke-width="1"/>
+              <text x="100" y="34" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a00000">VISIBLE WALL (apparent defense)</text>
+              <!-- wall disappears -->
+              <rect x="200" y="20" width="160" height="22" rx="3" fill="rgba(68,68,68,.15)" stroke="rgba(68,68,68,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="280" y="34" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#444">WALL PULLED — VACUUM</text>
+              <!-- price shoots through -->
+              <polyline points="20,85 80,82 140,78 190,72 210,55 230,38 250,22 270,14 310,10 360,7" fill="none" stroke="rgba(74,222,128,.8)" stroke-width="2"/>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">wall disappears → vacuum → price gaps through</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>A large visible passive order creates the appearance of protection. Late traders lean against it expecting a bounce. The order is pulled right before contact, creating a vacuum — price jumps through with no resistance.</p>
+            <ul class="pcard-signals">
+              <li>Visible large order sitting as apparent defense</li>
+              <li>Order disappears as price gets close — it was never going to trade</li>
+              <li>Price accelerates through the cleared space</li>
+              <li>Traders who leaned on the "fence" are immediately trapped</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">Never assume a wall will hold just because it's large and visible. Confirm whether it reloads or pulls. If it pulls, the move can be fast — do not chase it.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HM-03: Layered Cluster Defense -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-03</span>
+            <span class="pcard-tag bearish">defensive</span>
+          </div>
+          <div class="pcard-title">Layered cluster — stacked defense</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Layered cluster defense">
+              <!-- three stacked walls -->
+              <rect x="30" y="14" width="320" height="14" rx="2" fill="rgba(160,0,0,.2)" stroke="rgba(160,0,0,.4)" stroke-width="1"/>
+              <text x="190" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">LAYER 3</text>
+              <rect x="30" y="32" width="320" height="14" rx="2" fill="rgba(160,0,0,.15)" stroke="rgba(160,0,0,.3)" stroke-width="1"/>
+              <text x="190" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">LAYER 2</text>
+              <rect x="30" y="50" width="320" height="14" rx="2" fill="rgba(160,0,0,.1)" stroke="rgba(160,0,0,.2)" stroke-width="1"/>
+              <text x="190" y="60" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">LAYER 1 (hit first)</text>
+              <!-- price approaching -->
+              <polyline points="20,110 60,100 100,90 140,78 175,68 195,63" fill="none" stroke="#e8e5de" stroke-width="1.5"/>
+              <text x="190" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">price approaches → hits stacked walls</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Multiple nearby layers of resting orders sit close together. Price pushes through the first layer, slows at the second, and stalls or reverses into the third. The cluster strengthens the rejection because each layer absorbed part of the aggression.</p>
+            <ul class="pcard-signals">
+              <li>Several distinct size bands within a small price range</li>
+              <li>Each layer absorbs some aggression, decelerating price</li>
+              <li>Reversal is cleaner than a single-layer defense</li>
+              <li>Look for delta to peak as price hits the cluster</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(160,0,0,.08);border:1px solid var(--accent-border);">
+              <span class="read-label" style="color:#ff6b6b">Trade implication</span>
+              <p style="color:var(--text-2)">Better risk-reward than a single wall fade. Entry on confirmed deceleration within the cluster. Stop above all layers.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HM-04: Defense Thickens on Approach -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-04</span>
+            <span class="pcard-tag bearish">dynamic defense</span>
+          </div>
+          <div class="pcard-title">Defense thickens on approach</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Defense thickening on approach">
+              <!-- levels appearing as price nears -->
+              <rect x="200" y="20" width="60" height="12" rx="2" fill="rgba(160,0,0,.12)" stroke="rgba(160,0,0,.25)" stroke-width="1"/>
+              <text x="230" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">NEW SIZE</text>
+              <rect x="260" y="34" width="90" height="12" rx="2" fill="rgba(160,0,0,.18)" stroke="rgba(160,0,0,.35)" stroke-width="1"/>
+              <text x="305" y="43" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">MORE SIZE</text>
+              <rect x="295" y="50" width="55" height="12" rx="2" fill="rgba(160,0,0,.22)" stroke="rgba(160,0,0,.4)" stroke-width="1"/>
+              <text x="322" y="59" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#a00000">RELOAD</text>
+              <!-- approaching price line -->
+              <polyline points="20,100 60,92 100,82 140,72 170,62 195,56 215,58 230,64 255,75 285,85" fill="none" stroke="#e8e5de" stroke-width="1.5"/>
+              <text x="190" y="112" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">more size appears as price gets closer</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>As price approaches a level, fresh liquidity is actively added in steps — not already there, but appearing dynamically as price gets near. The defense grows stronger at the moment of contact.</p>
+            <ul class="pcard-signals">
+              <li>Size appears at the level only as price approaches — not sitting idle</li>
+              <li>Multiple fresh injections layered in front of price</li>
+              <li>Reversal is sharper because defense accumulated right at contact</li>
+              <li>Trap: can also indicate spoofing — confirm with actual price behavior</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(160,0,0,.08);border:1px solid var(--accent-border);">
+              <span class="read-label" style="color:#ff6b6b">Trade implication</span>
+              <p style="color:var(--text-2)">Watch whether the fresh size actually trades or pulls. If it trades and price reverses, that is genuine defense. If it pulls as price contacts, it is the phantom wall pattern instead.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HM-05: Break, Protect, Travel -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-05</span>
+            <span class="pcard-tag bullish">auction flip</span>
+          </div>
+          <div class="pcard-title">Break, protect, and travel</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Break protect and travel">
+              <!-- old resistance line -->
+              <line x1="20" y1="60" x2="360" y2="60" stroke="rgba(74,222,128,.3)" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="22" y="55" font-family="JetBrains Mono" font-size="7" fill="#4ade80">old resistance → now support</text>
+              <!-- price path: break, retest, continue -->
+              <polyline points="20,100 55,88 85,70 105,50 118,40 130,32" fill="none" stroke="#e8e5de" stroke-width="1.5"/>
+              <!-- retest dip -->
+              <polyline points="130,32 142,40 148,56 152,60 160,56 170,50 190,44 220,38 260,30 310,22 360,18" fill="none" stroke="rgba(74,222,128,.8)" stroke-width="2"/>
+              <circle cx="152" cy="60" r="4" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">breaks → retests as support → travels</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price breaks through a level decisively, then retests it from the new side. Book liquidity shifts — what was passive sellers above is now passive buyers below. The retest holds, and price travels toward the next liquidity pool.</p>
+            <ul class="pcard-signals">
+              <li>Clear break of the level — not a one-tick poke</li>
+              <li>Retest: price touches from the new side, book shows buy support below</li>
+              <li>Retest holds — no close back through the flipped level</li>
+              <li>Next destination is in open space or thin zone</li>
+            </ul>
+            <div class="pcard-read" style="background:var(--green-dim);border:1px solid var(--green-border);">
+              <span class="read-label" style="color:var(--green)">Trade implication</span>
+              <p style="color:var(--text-2)">Buy the retest hold. Stop back through the flipped level. Target the next meaningful liquidity reference.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HM-06: Iceberg Order -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">HM-06</span>
+            <span class="pcard-tag neutral">hidden size</span>
+          </div>
+          <div class="pcard-title">Iceberg order — displayed vs. real</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Iceberg order">
+              <!-- visible tip -->
+              <rect x="130" y="18" width="120" height="18" rx="3" fill="rgba(155,180,212,.25)" stroke="rgba(155,180,212,.5)" stroke-width="1"/>
+              <text x="190" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#9bb4d4">10 shown</text>
+              <!-- hidden base -->
+              <rect x="60" y="42" width="260" height="58" rx="3" fill="rgba(155,180,212,.08)" stroke="rgba(155,180,212,.2)" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="190" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#9bb4d4">90 hidden — fills 10 at a time</text>
+              <text x="190" y="82" text-anchor="middle" font-family="Inter" font-size="10" fill="#6e6e6e">level keeps trading without running out</text>
+              <text x="190" y="96" text-anchor="middle" font-family="Inter" font-size="10" fill="#6e6e6e">defense looks small but is actually large</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>An iceberg order hides most of its size. Only a fraction shows on the book at any time — as each visible layer trades, a fresh slice appears automatically. The level seems like it should clear, but it never does.</p>
+            <ul class="pcard-signals">
+              <li>Level keeps refreshing with the same displayed size after each trade</li>
+              <li>Price cannot clear the level despite aggressive buying/selling</li>
+              <li>Displayed size looks small relative to the resistance it provides</li>
+              <li>Often stacks with institutional participation at known references</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(155,180,212,.08);border:1px solid var(--blue-border);">
+              <span class="read-label" style="color:var(--blue)">Trade implication</span>
+              <p style="color:var(--text-2)">Iceberg orders make passive defense look smaller than it is. Read price response rather than book size. If price cannot move despite repeated aggression, respect the hidden depth.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </details>
+
+    <!-- ═══════════════════════════════════════════
+         CATEGORY 3 — GEX PATTERNS
+         ═══════════════════════════════════════════ -->
+    <details class="db-section" id="gex" open>
+      <summary class="db-section-summary">
+        <div class="db-section-head">
+          <h2>GEX</h2>
+          <span class="db-category-label cat-gx">Gamma Exposure</span>
+          <span class="db-section-toggle"></span>
+        </div>
+      </summary>
+      <div class="db-section-body">
+      <p class="db-section-intro">GEX defines regime, not entries. Use it to frame behavior and location, then let order flow confirm execution.</p>
+
+      <div class="study-block">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">Classic view</div>
+            <h3>Regime &amp; Structure Reads</h3>
+            <p>GEXBot classic-view sessions on SPX. Zero gamma sets the regime, and the surrounding strikes set the structure inside it.</p>
+          </div>
+          <div class="study-strip" aria-label="Classic view checklist">
+            <span class="study-chip">zero gamma</span>
+            <span class="study-chip">above vs below</span>
+            <span class="study-chip">stack of strikes</span>
+            <span class="study-chip">walls hold or fail</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-spx-01-downtrend-vs-uptrend.png" alt="SPX downtrend vs uptrend separated by zero gamma" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 01</span>
+                <span class="study-type">SPX classic · regime</span>
+              </div>
+              <div class="study-title">Downtrend vs uptrend, zero gamma defines the regime</div>
+              <p class="study-copy">One session showing both behaviors. While price stays above zero gamma it rotates and bounces hold. Once it loses zero gamma the move expands and bounces fail. Same day, same instrument, two different markets either side of one level.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-spx-02-stair-step-bullish.png" alt="SPX stair-step bullish climb through positive gamma strikes" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 02</span>
+                <span class="study-type">SPX classic · trend</span>
+              </div>
+              <div class="study-title">Stair-step bullish, climbing the positive gamma stack</div>
+              <p class="study-copy">Above zero gamma, price walks from one positive strike to the next instead of running. Each strike caps the move, gets digested, then holds as support on the pullback. The whole climb happens in stair steps without a real breakout.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-spx-03-floor-respected.png" alt="SPX max negative gamma acting as floor of the day" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 03</span>
+                <span class="study-type">SPX classic · support</span>
+              </div>
+              <div class="study-title">Max negative gamma, floor of the day</div>
+              <p class="study-copy">The largest negative gamma strike defined the low of the session. Price tagged it once, held, and rallied back above zero gamma for the rest of the day. Max negative gamma can set the low without repeated tests, and reclaiming zero gamma above it is what confirms the rotation higher.</p>
+            </div>
+          </article>
+
+          <article class="study-card large">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-spx-04-zero-gamma-dynamic-support.png" alt="SPX zero gamma acting as dynamic intraday support" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 04</span>
+                <span class="study-type">SPX classic · dynamic support</span>
+              </div>
+              <div class="study-title">Zero gamma as dynamic support</div>
+              <p class="study-copy">Zero gamma is not a static line. It drifts intraday as positioning shifts. Price tags the moving level, holds, and ramps higher each time. As long as the dynamic zero gamma keeps catching price, it is the level to lean against on pullbacks.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="study-block red">
+        <div class="study-head">
+          <div>
+            <div class="study-kicker">State gamma view</div>
+            <h3>IV-Aware Reads</h3>
+            <p>State-view reads where IV across strikes adds the second dimension. Map IV skew alongside the gamma levels to know which ones still matter.</p>
+          </div>
+          <div class="study-strip" aria-label="State view checklist">
+            <span class="study-chip">strike pin</span>
+            <span class="study-chip">put IV skew</span>
+            <span class="study-chip">IV dots</span>
+            <span class="study-chip">path of least resistance</span>
+          </div>
+        </div>
+
+        <div class="study-grid">
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-qqq-02-defined-range.png" alt="QQQ state view pinned between two adjacent strikes" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 05</span>
+                <span class="study-type">QQQ state · pin</span>
+              </div>
+              <div class="study-title">Pinned between two strikes, defined range</div>
+              <p class="study-copy">State view shows QQQ compressing between two adjacent strikes. Both walls absorb moves toward their edge and price reverses back inside. Tight pinning means a low-vol environment, and mean reversion works until pinning breaks.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-ndx-01-put-iv-expensive.png" alt="NDX-NQ state view with expensive put IV and respected negative gamma" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 06</span>
+                <span class="study-type">NDX / NQ state · skew</span>
+              </div>
+              <div class="study-title">Put IV expensive, positive gamma levels respected</div>
+              <p class="study-copy">On NDX/NQ, put IV reprices higher while the underlying respects each positive gamma strike on the way down. Expensive put skew means hedgers are paying up, and dealer positive gamma keeps catching the move at each level underneath. Lean long off these levels until either skew calms down or one of them breaks.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-state-02-neg-gamma-support.png" alt="State view negative gamma strike acting as support" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 07</span>
+                <span class="study-type">State view · support</span>
+              </div>
+              <div class="study-title">Negative gamma as support</div>
+              <p class="study-copy">In the state view, a negative gamma strike catches the flush and turns into support. Each test arrives with weaker downside momentum and price reclaims off the level. As long as the level holds, lean long; if it gives way, the next positive gamma strike below is the target.</p>
+            </div>
+          </article>
+
+          <article class="study-card">
+            <div class="study-image">
+              <img src="/pattern-recognition/assets/gex/gx-state-03-iv-dot-patterns.png" alt="State view IV dot patterns marking the path of least resistance" loading="lazy" />
+            </div>
+            <div class="study-body">
+              <div class="study-meta">
+                <span class="study-id">GX Study 08</span>
+                <span class="study-type">State view · IV dots</span>
+              </div>
+              <div class="study-title">IV dot patterns, path of least resistance</div>
+              <p class="study-copy">Each dot is IV at a strike. The dotted line connects the cheapest IV across the chain, marking the route through gamma space with least friction. Cheap IV travels easily; expensive IV stacks up and stalls the move.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div style="display:none"><!-- GX-01: Pin to Call Wall -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-01</span>
+            <span class="pcard-tag neutral">pinning</span>
+          </div>
+          <div class="pcard-title">Pin to call wall</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Pin to call wall">
+              <!-- call wall level -->
+              <line x1="20" y1="35" x2="360" y2="35" stroke="rgba(155,180,212,.5)" stroke-width="1.5" stroke-dasharray="0"/>
+              <text x="22" y="29" font-family="JetBrains Mono" font-size="8" fill="#9bb4d4">+γ CALL WALL — PEAK POSITIVE GAMMA</text>
+              <!-- price oscillating below call wall -->
+              <polyline points="20,90 45,80 65,70 85,58 100,47 114,38 122,35 130,38 140,45 155,55 170,62 188,68 208,60 225,50 238,38 244,35 250,38 260,47 275,58 295,65 325,60 355,55" fill="none" stroke="#e8e5de" stroke-width="1.5"/>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">price keeps reaching call wall and getting pinned</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price approaches the peak positive gamma level (call wall) repeatedly. Each time it touches, dealer hedging flows create a natural ceiling — as price rises toward the strike, dealer long gamma means they sell into the rally to rebalance.</p>
+            <ul class="pcard-signals">
+              <li>Price repeatedly tags the call wall but cannot hold above it</li>
+              <li>Intraday trend days above positive gamma are rare — expect oscillation</li>
+              <li>Breakouts above require sustained institutional initiative and real vol expansion</li>
+              <li>Above zero gamma: hedging mutes moves, favors mean reversion</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(155,180,212,.08);border:1px solid var(--blue-border);">
+              <span class="read-label" style="color:var(--blue)">Trade implication</span>
+              <p style="color:var(--text-2)">Fade the touch of the call wall when order flow confirms (absorption or exhaustion). Do not hold shorts into a genuine breakout with tape acceptance on the other side.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GX-02: Flush to Put Wall and Bounce -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-02</span>
+            <span class="pcard-tag bullish">mean reversion</span>
+          </div>
+          <div class="pcard-title">Flush to put wall and bounce</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Put wall flush and bounce">
+              <!-- put wall -->
+              <line x1="20" y1="90" x2="360" y2="90" stroke="rgba(255,90,90,.45)" stroke-width="1.5"/>
+              <text x="22" y="85" font-family="JetBrains Mono" font-size="8" fill="#ff6b6b">-γ PUT WALL — PEAK NEGATIVE GAMMA</text>
+              <!-- price flush down and bounce -->
+              <polyline points="20,30 50,35 80,42 110,52 135,65 155,78 168,88 172,92 175,95 178,92 184,85 195,75 212,64 235,52 265,42 305,34 350,28" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <circle cx="175" cy="95" r="4" fill="none" stroke="#ff6b6b" stroke-width="1.5"/>
+              <text x="190" y="112" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">flushes to put wall → sharp bounce</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Price flushes down aggressively to the peak negative gamma level (put wall). At the put wall, dealer hedging dynamics can reverse — short gamma can amplify the move in, but once price stabilizes there, even small buying can reverse sharply.</p>
+            <ul class="pcard-signals">
+              <li>Capitulation move into the put wall with expanding tape</li>
+              <li>Price touches the wall and shows sudden buying response</li>
+              <li>Order flow: sharp sell exhaustion, then buy aggression with follow-through</li>
+              <li>Below zero gamma: moves can be sharper and more volatile in both directions</li>
+            </ul>
+            <div class="pcard-read" style="background:var(--green-dim);border:1px solid var(--green-border);">
+              <span class="read-label" style="color:var(--green)">Trade implication</span>
+              <p style="color:var(--text-2)">Long on confirmed absorption at the put wall. Confirm with footprint showing buy response. This is a counter-trend entry — require stronger confirmation than usual.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GX-03: Zero Gamma Expansion -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-03</span>
+            <span class="pcard-tag neutral">regime shift</span>
+          </div>
+          <div class="pcard-title">Break of zero gamma — regime shift</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Zero gamma regime shift">
+              <!-- zero gamma line -->
+              <line x1="20" y1="55" x2="360" y2="55" stroke="rgba(212,177,90,.5)" stroke-width="2"/>
+              <text x="22" y="49" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">ZERO GAMMA — REGIME BOUNDARY</text>
+              <!-- price above: slow/pinned -->
+              <polyline points="20,30 60,32 95,28 120,34 148,30 168,55" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+              <text x="80" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6e6e6e">above: pinning regime</text>
+              <!-- price below: expanding -->
+              <polyline points="168,55 178,64 192,74 212,88 240,100 278,110 320,115 360,118" fill="none" stroke="rgba(255,90,90,.7)" stroke-width="2"/>
+              <text x="280" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#ff6b6b">below: expansion risk</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>The zero gamma level marks the transition between regimes. Above it, positive dealer gamma typically creates a dampening effect — moves get absorbed more easily. Below it, negative gamma can cause dealers to hedge in the same direction as price, amplifying moves.</p>
+            <ul class="pcard-signals">
+              <li>Above zero gamma: expect rotation, mean reversion, fades at extremes</li>
+              <li>Below zero gamma: expect expansion risk, sharper trends, bigger swings</li>
+              <li>Break of zero gamma: regime is shifting — adjust bias immediately</li>
+              <li>Check: did price accept below or is this a momentary poke?</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">Treat the zero gamma level as the most important daily reference in addition to auction structure. A confirmed break below it opens the door to bigger, faster moves that are harder to fade.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GX-04: Negative Gamma Acceleration -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-04</span>
+            <span class="pcard-tag bearish">expansion</span>
+          </div>
+          <div class="pcard-title">Negative gamma — sell acceleration</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Negative gamma acceleration">
+              <!-- zero gamma broken -->
+              <line x1="20" y1="30" x2="360" y2="30" stroke="rgba(212,177,90,.3)" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="22" y="25" font-family="JetBrains Mono" font-size="7" fill="#d4b15a">zero gamma (broken)</text>
+              <!-- accelerating down move -->
+              <polyline points="20,30 50,38 75,50 95,64 110,78 120,90 128,100 134,108" fill="none" stroke="rgba(255,90,90,.8)" stroke-width="2.5"/>
+              <!-- bounce attempts getting weaker -->
+              <polyline points="134,108 140,100 145,108 151,100 156,108 162,102 168,108" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">bounces fail — negative gamma amplifies downside</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>Below zero gamma, dealer hedging can amplify moves rather than dampen them. As price falls, dealers who are short gamma need to sell to hedge — which adds fuel to the decline. Bounces tend to be shallow and quickly fade.</p>
+            <ul class="pcard-signals">
+              <li>Price is clearly below zero gamma level</li>
+              <li>Bounces on intraday timeframes struggle and reverse</li>
+              <li>Tape: each bounce attempt shows diminishing buy pressure</li>
+              <li>Trend day environment — do not expect mean reversion</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(160,0,0,.08);border:1px solid var(--accent-border);">
+              <span class="read-label" style="color:#ff6b6b">Trade implication</span>
+              <p style="color:var(--text-2)">Respect continuation until real absorption appears. Do not fade too early just because the move feels stretched. In negative gamma, stretched becomes more stretched.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GX-05: Charm Drift Into Close -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-05</span>
+            <span class="pcard-tag neutral">time decay</span>
+          </div>
+          <div class="pcard-title">Charm drift — late session pull toward strike</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Charm drift pattern">
+              <!-- strike level -->
+              <line x1="20" y1="55" x2="360" y2="55" stroke="rgba(212,177,90,.4)" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="22" y="49" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">key strike / max pain</text>
+              <!-- session behavior: moves early, pulls toward close -->
+              <polyline points="20,30 55,28 90,32 120,40 148,48 170,52 195,55 220,55 250,56 285,55 325,55 360,55" fill="none" stroke="#e8e5de" stroke-width="1.8"/>
+              <text x="22" y="112" font-family="JetBrains Mono" font-size="8" fill="#6e6e6e">AM</text>
+              <text x="320" y="112" font-family="JetBrains Mono" font-size="8" fill="#6e6e6e">CLOSE</text>
+              <text x="190" y="108" text-anchor="middle" font-family="Inter" font-size="11" fill="#6e6e6e">gravitates toward strike into close</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>As expiration approaches, charm (time decay of dealer delta) causes dealer hedges to unwind gradually, pulling price toward the largest open interest strike — sometimes called "max pain." This creates a slow, persistent drift late in the session or week.</p>
+            <ul class="pcard-signals">
+              <li>Late session with expiry approaching (0DTE, weekly, monthly)</li>
+              <li>Price gravitates slowly toward the key strike — not a sharp move</li>
+              <li>Morning deviations often mean-revert toward max pain by afternoon</li>
+              <li>Effect is strongest into the final hour of expiry day</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">Late-day trades in the direction of the key strike have a subtle structural tailwind. Do not overweight this — trend and order flow still dominate — but note it as a supporting factor.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GX-06: Event Spike and GEX Reset -->
+        <div class="pcard">
+          <div class="pcard-head">
+            <span class="pcard-id">GX-06</span>
+            <span class="pcard-tag neutral">event risk</span>
+          </div>
+          <div class="pcard-title">Event spike — GEX reset and new regime</div>
+          <div class="pcard-viz">
+            <svg viewBox="0 0 380 120" aria-label="Event spike and GEX reset">
+              <!-- calm period -->
+              <polyline points="20,65 60,63 95,66 128,64 155,65" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+              <!-- event spike down -->
+              <polyline points="155,65 162,78 168,95 172,112" fill="none" stroke="rgba(255,90,90,.8)" stroke-width="2"/>
+              <!-- new range after event -->
+              <polyline points="172,112 182,105 195,98 215,93 245,90 280,88 320,87 360,86" fill="none" stroke="rgba(212,177,90,.7)" stroke-width="1.8"/>
+              <!-- event marker -->
+              <text x="165" y="58" font-family="JetBrains Mono" font-size="8" fill="#ff6b6b">EVENT</text>
+              <line x1="165" y1="60" x2="165" y2="68" stroke="rgba(255,90,90,.5)" stroke-width="1"/>
+              <text x="265" y="78" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#d4b15a">new GEX regime</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <p>A large event (FOMC, CPI, earnings) reprices volatility instantly. Old gamma levels may no longer be relevant — the event can move price well past them. After the spike, a new GEX profile establishes itself and a new regime begins.</p>
+            <ul class="pcard-signals">
+              <li>Price blows through multiple GEX levels in a single candle</li>
+              <li>Old walls do not hold — repricing overrides static structure</li>
+              <li>Volatility expands sharply — move size does not conform to prior patterns</li>
+              <li>After the spike settles, build the new map from current positioning</li>
+            </ul>
+            <div class="pcard-read" style="background:rgba(212,177,90,.08);border:1px solid var(--gold-border);">
+              <span class="read-label" style="color:var(--gold)">Trade implication</span>
+              <p style="color:var(--text-2)">Do not use pre-event GEX levels as structure during the event itself. Use smaller size. After the move, rebuild the map from scratch before committing to a new directional bias.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </details>
+
+    <div class="footer-note">
+      <strong>How to use this database:</strong> study each pattern until you can describe its signature, cause, and typical implication from memory. When you encounter a live situation, you should recognize the pattern immediately and know what question to ask next — not recite a checklist. Recognition is the goal. Speed of recognition is the edge.
+    </div>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:13 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Neural Pattern Recognition | BSS Academy":"神经模式识别 | BSS学院","Module 03 &middot; Gamma":"模块 03·伽玛","Exposure":"接触","Foundations":"基础","Convexity Masterclass":"凸性大师班","Neural GEX Recognition":"神经GEX识别","Phase 1 · Reading the Market · Module 03":"第一阶段·解读市场·模块 03","Neural":"神经","Pattern":"图案","Recognition":"认出","Pattern recognition is not memorising shapes — it is building a library of cause-and-effect relationships. Every pattern here is a situation the market produces repeatedly. Each one has a visible signature, a structural cause, and a typical outcome. Study them until you do not need to think. You just see.":"模式识别不是记住形状——而是建立一个因果关系库。这里的每一种形态都是市场反复产生的一种情况。每一个都有一个明显的特征、一个结构性原因和一个典型的结果。研究它们直到你不需要思考为止。你只要看到。","Three market lenses":"三大市场镜头","Three layers, one read: participation, liquidity, and regime.":"三层，一层：参与、流动性和制度。","Order Flow":"订单流程","— footprint and tape behaviour at structural levels":"- 结构层面的足迹和磁带行为","Heatmap":"热图","— how resting liquidity builds, reloads, and disappears":"— 静止流动性如何建立、重新加载和消失","— how gamma exposure shapes price regime and reversals":"— 伽马暴露如何影响价格机制和逆转","Footprint &amp; Tape":"封装和胶带","Read order flow as cause and effect: who is pressing, what price does in response, and whether the auction is accepting or rejecting the move.":"将订单流视为因果关系：谁在施压，价格如何反应，以及拍卖是接受还是拒绝这一举动。","Core visualizations":"核心可视化","Reference Reads":"参考读物","These are the clean schematic versions. Use them to train the sequence before moving to live charts.":"这些是干净的原理图版本。在使用实时图表之前，使用它们来训练序列。","1. location":"1. 地点","2. aggression":"2. 攻击性","3. response":"3.回应","4. acceptance or failure":"4. 接受或失败","OF Study 04":"OF 研究 04","Reclaim":"回收","Resistance reclaimed as support":"阻力位转为支撑位","Previous resistance is reclaimed, then holds as support on the retest. Higher sell absorption confirms that the level is being defended, which gives the entry.":"之前的阻力位被收回，然后在重新测试时作为支撑位。较高的卖出吸收确认该水平正在被捍卫，从而提供入场机会。","OF Study 05":"OF 研究 05","Retest defense":"重新测试防守","Absorption at the retest":"复测时的吸收率","Absorption increases on the retest, showing that buyers are defending the same level where the original aggression began. That defense is the confirmation.":"重新测试时吸收率增加，表明买家正在捍卫最初进攻开始时的同一水平。那个辩护就是确认。","OF Study 06":"OF 研究 06","Failed auction":"拍卖失败","Base failure and reversal":"碱基失效和逆转","The auction fails at the lows. Once price leaves the base, reversal odds improve sharply, and higher absorption confirms that the market is ready to rotate away from the failed auction.":"拍卖在低点失败。一旦价格离开底部，反转的可能性就会急剧提高，而更高的吸收量则证实市场已准备好摆脱失败的拍卖。","OF Study 07":"OF 研究 07","Value re-entry":"价值重入","Failed auction below value":"拍卖失败，低于价值","The auction fails beneath the value-area extreme. Entry comes when price re-enters value and starts rotating higher. At the opposite value-area edge you can go to breakeven; on trend days this setup can produce the largest risk-to-reward expansions.":"拍卖失败于价值区域极限之下。当价格重新进入价值并开始走高时，入场就会到来。在相反的价值区域边缘，您可以达到盈亏平衡；在趋势日，这种设置可以产生最大的风险回报率扩展。","Real-world samples":"真实世界的样本","Live Chart Reads":"实时图表读数","These are the actual order-flow samples. Read them the same way: control, absorption, reclaim, and continuation.":"这些是实际的订单流示例。以同样的方式解读它们：控制、吸收、回收和延续。","control":"控制","absorption":"吸收","reclaim":"回收","continuation":"延续","OF Study 01":"OF 研究 01","Buy control":"购买控制","Buyers control the auction":"买家控制拍卖","The first big trade confirms that buyers are in control. When sellers get absorbed at the bottom of the candle, that adds confirmation that the auction is being pushed higher. The large buy inside the candle, marked 79, shows buyers reloading for continuation.":"第一笔大交易证实买家处于掌控之中。当卖家被蜡烛底部吸收时，这进一步证实了拍卖正在被推高。蜡烛内的大量买入标记为 79，表明买家正在重新加载以继续买入。","OF Study 02":"OF 研究 02","Absorption, reclaim, continuation":"吸收、回收、延续","Sellers are absorbed, and at the same location buyers begin showing effort that actually produces result. The seller absorption around 70 confirms intent. Once the area where the earlier big sell stalled price, marked 94, gets reclaimed, continuation higher is confirmed by another aggressive big trade at 80.":"卖家全神贯注，在同一地点买家开始表现出真正产生结果的努力。卖家吸纳70左右证实了意向。一旦早期大卖停顿价格（标记为 94）的区域得到恢复，另一次激进的大交易（80）将确认继续走高。","OF Study 03":"OF 研究 03","Liquidity wall":"流动性墙","Aggression into passive liquidity":"进军被动流动性","Buyers begin in control, but price runs into a passive liquidity wall where heavy absorption appears. Control flips once the large sells inside the candle confirm that sellers are now the aggressive side and the wall is holding.":"买家开始控制，但价格遇到被动流动性墙，出现大量吸收。一旦蜡烛内的大量卖盘确认卖家现在是激进的一方并且墙正在坚守，控制权就会翻转。","fade":"褪色","Stop hunt and reclaim":"停止狩猎并夺回","Price pokes through an obvious high or low, triggers resting orders, then immediately re-enters prior value without any acceptance on the other side.":"价格突破明显的高点或低点，触发挂单，然后立即重新输入先前的值，而另一方没有任何接受。","Price tags the obvious level with one candle, no follow-through":"价格用一根蜡烛标记明显的水平，没有后续","Tape: burst of activity at the extreme, then rapid pace drop":"磁带：活动爆发至极点，然后快速下降","Delta: large at the spike, then flips directionally on the reversal candle":"Delta：在峰值处较大，然后在反转蜡烛上定向翻转","Price closes back inside prior value — confirmation":"价格收盘回到之前的价值范围内 — 确认","Trade implication":"贸易影响","Fade the sweep from inside value. Stop above/below the spike extreme. Target VPOC or opposing value edge.":"淡化内部值的扫描。停止在尖峰极限之上/之下。目标 VPOC 或相反值边缘。","with trend":"有趋势","Initiative continuation":"倡议延续","Price breaks through a structural level, briefly retests it from the new side (old resistance now support), and then continues in the direction of the break.":"价格突破结构性水平，从新的一侧短暂重新测试（旧的阻力位现在为支撑位），然后继续沿着突破的方向前进。","Break of prior structure with conviction — not a one-tick poke":"坚定地打破现有结构——不是一击即破","Retest stays on the new side — no close back below":"重新测试仍处于新的一面——下方没有收盘","Delta: buy delta on the retest, price holds":"达美航空：重新测试时买入达美航空，价格保持不变","Next reference level is in open space or thin zone":"下一个参考水平位于开放空间或稀疏区域","Join the direction on the retest hold. Stop back below the broken level. Do not fade — trust the acceptance.":"加入重新测试保持的方向。止回到突破水平下方。不会褪色——相信接受。","Failed auction — responsive fade":"拍卖失败——响应式淡入淡出","Price reaches a known structural reference (VAH, prior high, key gamma level), aggressive buying hits the tape, but the market fails to accept above and rotates back.":"价格达到已知的结构性参考（VAH、前期高点、关键伽马水平），激进的买盘出现在磁带上，但市场未能接受上方并反转。","Large buy delta at the reference — effort is visible":"参考文献中的大量买入增量——努力是可见的","Price fails to sustain above — the auction is rejecting the value":"价格未能维持在上方——拍卖拒绝该价值","Candle closes back below the reference — confirmation":"蜡烛收盘价回到参考价下方 — 确认","Context: balanced market or above zero gamma amplifies signal quality":"背景：平衡的市场或高于零的伽马值可增强信号质量","Short the failed break. Stop above the rejection high. Target VPOC or lower value area edge.":"缩短失败的中断。停在拒绝高点之上。目标 VPOC 或较低值区域边缘。","warning":"警告","Delta divergence — exhaustion signal":"Delta 背离 — 耗尽信号","Price makes a new swing high, but the buy delta at each successive high is smaller than the one before. The bulls are making less effort to reach further. Fuel is running out.":"价格创出新的波动高点，但每个连续高点的买入增量都小于前一个。多头正在减少进一步的努力。燃料即将耗尽。","Price: higher highs on each wave":"价格：每波更高的高点","Delta: lower peak on each wave — divergence":"Delta：每波的峰值较低 — 背离","Often coincides with three-wave exhaustion sequence":"通常与三波耗尽序列同时发生","Most powerful when it appears at a known structural reference":"当它出现在已知的结构参考中时最强大","Not a standalone entry signal — a warning to tighten targets and watch for reversal confirmation. Wait for a close below a key short-term level before fading.":"不是一个独立的进场信号——收紧目标并观察逆转确认的警告。等待收盘价低于关键短期水平后再回落。","mean reversion":"均值回归","VPOC magnetic pull":"VPOC磁力拉力","Price regularly gravitates back toward the session VPOC, especially when the market is in a balanced regime and no strong directional auction is developing. VPOC is the negotiated center — the market keeps returning there.":"价格经常会回到交易时段 VPOC，特别是当市场处于平衡状态并且没有出现强烈的定向拍卖时。 VPOC 是谈判中心——市场不断回归那里。","Balanced session, no strong directional initiative":"会议均衡，没有强烈的定向主动性","Price moves away from VPOC but finds no new acceptance":"价格远离 VPOC 但没有发现新的接受","Return to VPOC often trades quickly with little friction":"返回 VPOC 通常交易速度快，摩擦很小","Strongest when the VPOC sits inside a thick HVN":"当 VPOC 位于厚 HVN 内时最强","In a balanced session, VPOC is often a scalp target from either edge. Do not try to hold through it — it is the negotiated center, not a breakout catalyst.":"在平衡的交易中，VPOC 通常是任一边缘的剥头皮目标。不要试图坚持下去——它是协商的中心，而不是突破的催化剂。","context-dependent":"依赖于上下文的","Gap fill vs. gap continuation":"间隙填充与间隙延续","A gap on open either fills (price trades back to prior close) or continues (price accepts the new level and expands). The first 15-30 minutes of RTH decides which.":"开盘缺口要么被填补（价格回到之前的收盘价），要么继续（价格接受新水平并扩大）。 RTH 的前 15-30 分钟决定了哪一个。","Gap fill: price quickly trades back toward prior close, poor acceptance of the gap":"缺口填补：价格迅速回升至前收盘价，对缺口的接受度较差","Continuation: price holds away from prior close, builds new value above/below":"延续：价格远离前收盘价，在上方/下方建立新价值","Check: is the gap into a known structural reference or into thin space?":"检查：间隙是否进入已知结构参考或狭窄空间？","Check: does the opening tape show responsive or initiative behavior?":"检查：开头的磁带是否表现出响应性或主动性行为？","Wait for the first 15 minutes to resolve before committing to either scenario. The open declares the premise — do not front-run it.":"等待前 15 分钟解决问题，然后再进行任一方案。开盘宣告了前提——不要抢先交易。","Order Book":"订单簿","These patterns describe how visible order book liquidity behaves — where it sits, whether it reloads or disappears, and what that means for price. Never read heatmap patterns in isolation: combine book behavior with price response and tape pace.":"这些模式描述了可见订单簿流动性的行为方式——它位于何处，是否重新加载或消失，以及这对价格意味着什么。切勿孤立地阅读热图模式：将书籍行为与价格反应和磁带节奏结合起来。","Book Behavior":"图书行为","Start with the clean diagrams. These are the recurring order-book mechanics you want to recognize before moving to live heatmap screenshots.":"从干净的图表开始。这些是您在使用实时热图屏幕截图之前需要识别的重复订单簿机制。","reload":"重新加载","flip":"翻动","sweep":"扫","iceberg":"冰山","HM Visual 01":"HM视觉01","Reload":"重新加载","Bid reload":"出价重新加载","In consolidation, support around 110 wants to be filled on the bid. That validates the long idea from below, but you still need to stay alert for spoofing before trusting the wall.":"盘整中，110 左右的支撑位需要在买盘上得到填补。这验证了下面的长期想法，但在信任隔离墙之前，您仍然需要对欺骗保持警惕。","HM Visual 02":"HM视觉02","Flip":"翻动","Book flip":"翻书","A large liquidity level breaks, then gets retested from below. The door closes when liquidity is re-added above price, confirming that the level has flipped from support into resistance.":"流动性水平大幅突破，然后从下方重新测试。当流动性重新增加到价格之上时，大门就会关闭，确认该水平已从支撑位转变为阻力位。","HM Visual 03":"HM视觉03","Sweep":"扫","Book sweep":"扫书","Book sweeping usually comes with fast movement, especially near the extremes of a range. Once liquidity is cleared, price can accelerate quickly through the opened space.":"图书扫描通常伴随着快速的移动，尤其是在接近范围的极限时。一旦流动性被清除，价格就会迅速加速穿过开放空间。","HM Visual 04":"HM视觉04","Iceberg":"冰山","Iceberg defense":"冰山防御","Iceberg liquidity is invisible on the heatmap. Small size gets added algorithmically to hide the fact that a much larger order is being worked in the market.":"冰山流动性在热图上是不可见的。通过算法添加小尺寸，以隐藏市场上正在处理更大订单的事实。","Real-world examples":"现实世界的例子","Live Heatmap Reads":"实时热图读取","These are the live chart examples. Read them in red: where liquidity sits, whether it trades or pulls, and how price responds once that behavior becomes obvious.":"这些是实时图表示例。阅读红色部分：流动性位于何处，是交易还是拉动，以及一旦这种行为变得明显，价格将如何反应。","breakout":"突破","auction":"拍卖","wall":"墙","HM Real 01":"HM真实01","Absorption":"吸收","Liquidity cluster walls":"流动性集群墙","The first test gets absorbed at the wall. On the second test price cannot go higher, which is a clean failed-auction tell. Seller aggression then confirms that the auction has flipped.":"第一个测试被墙壁吸收。在第二次测试中，价格无法走高，这是一个明显的拍卖失败的迹象。卖家的侵略行为证实了拍卖已经发生。","HM Real 02":"HM真实02","The Grill":"烧烤店","Aggressive movement keeps eating all liquidity above while fresh liquidity is constantly reloaded underneath to fuel the move higher. Nothing meaningful gets reloaded above price, so the path stays clear for continuation.":"激进的走势不断吞噬上方的所有流动性，而下方不断重新加载新的流动性，以推动上涨。没有任何有意义的内容会被重新加载到高于价格的位置，因此继续的路径保持畅通。","HM Real 03":"HM真实03","Flip of the auction":"拍卖翻转","Buyers try to get aggressive but cannot produce result because liquidity blocks the move. Sellers take control, and once support breaks it gets protected by fresh liquidity from above, confirming the flip.":"买家试图采取激进行动，但无法产生结果，因为流动性阻碍了行动。卖家占据控制权，一旦支撑位被打破，它就会受到上方新流动性的保护，从而确认翻转。","HM Real 04":"HM真实04","Buyers reload":"买家充值","Resting liquidity acts as a protection wall and sellers get absorbed three times into it, creating a mean-reversion edge at that level. Big buys confirm aggression and intent to move higher, then buyers reload passive liquidity for continuation. Entry can be taken off the reload, with the stop behind the large absorption below it.":"静态流动性充当保护墙，卖家会被吸收三倍，从而在该水平上形成均值回归优势。大笔买入确认了攻击性和走高的意图，然后买家重新加载被动流动性以继续。入口可以从重装上取下，停在其下方的大吸收器后面。","HM Real 05":"HM真实05","Iceberg long":"冰山长","The special indicator shows that sellers found a wall even though there was not much resting liquidity visible on the heatmap itself. Price still gets absorbed there, which is the giveaway that hidden liquidity is doing the work.":"该特殊指标显示，尽管热图本身没有太多可见的静止流动性，但卖家还是发现了一堵墙。价格仍然被吸收在那里，这表明隐藏的流动性正在发挥作用。","HM Real 06":"HM真实06","Iceberg short":"冰山短","Multiple iceberg orders show up on the way higher. The third one finally stops the advance, hidden supply takes over, and the move begins to collapse from there.":"多个冰山订单出现上涨。第三个最终停止了上涨，隐藏供应接管，走势从那里开始崩溃。","HM Real 07":"HM真实07","Book reload":"书籍重新加载","When you are long-biased and looking for a rebound, the key read is the liquidity walls building underneath. Book reload plus seller absorption confirms support. The stop can sit below the liquidity area underneath, and the target is the next meaningful resting-liquidity zone above.":"当你持有多头倾向并寻求反弹时，关键的阅读内容是下面建立的流动性墙。书籍重新加载加上卖家吸收确认了支撑。止损可以位于下方流动性区域下方，目标是上方下一个有意义的静止流动性区域。","HM Real 08":"HM真实08","Support cluster":"支持集群","A strong cluster of multiple liquidity levels stacks underneath as support and gets filled. Once that base holds, the path of least resistance is higher and the auction can move up into the next overhead liquidity.":"多个流动性水平的强大集群堆积在下方作为支撑并被填充。一旦该基础保持不变，阻力最小的路径就会更高，拍卖可以进入下一个间接流动性。","defensive":"防御性的","Absorption — resting wall holds":"吸收——靠墙支撑","The same level keeps reloading. Aggressive buyers keep hitting it, but the passive seller is refreshing their position every time a layer gets taken. The aggressive side is spending capital and getting nowhere.":"同一关卡不断重新加载。积极的买家不断地敲击它，而被动的卖家则在每次被占领时刷新他们的位置。激进的一面是花钱却一事无成。","Same price shows large size repeatedly after being hit":"同价被击后反复显示大尺寸","Buy aggression visible on tape but price cannot advance":"买入在磁带上可见的侵略性，但价格无法上涨","Wall reloads after each aggressor pull":"每次攻击者拉动后，墙都会重新加载","Price gradually drifts lower as buyers exhaust":"随着买家的耗尽，价格逐渐走低","Fade the aggressor once pace slows. Confirm with a close away from the wall. Stop just above the defended level.":"一旦速度减慢，就让攻击者消失。靠近墙壁进行确认。停在防御水平上方。","trap":"陷阱","Phantom protection — wall gets pulled":"幻影保护——墙壁被拉扯","A large visible passive order creates the appearance of protection. Late traders lean against it expecting a bounce. The order is pulled right before contact, creating a vacuum — price jumps through with no resistance.":"大量可见的被动秩序创造了保护的外观。后期交易者倾向于看空它，期待反弹。订单在接触前被取消，形成真空——价格毫无阻力地跳跃。","Visible large order sitting as apparent defense":"可见的大订单作为明显的防御","Order disappears as price gets close — it was never going to trade":"当价格接近时订单消失——它永远不会交易","Price accelerates through the cleared space":"价格通过清理空间加速","Traders who leaned on the \"fence\" are immediately trapped":"靠在“栅栏”上的交易者立即陷入困境","Never assume a wall will hold just because it's large and visible. Confirm whether it reloads or pulls. If it pulls, the move can be fast — do not chase it.":"永远不要仅仅因为一堵墙大且可见就认为它能支撑住。确认是重载还是拉取。如果它拉动，移动可能会很快——不要追它。","Layered cluster — stacked defense":"分层集群——堆叠防御","Multiple nearby layers of resting orders sit close together. Price pushes through the first layer, slows at the second, and stalls or reverses into the third. The cluster strengthens the rejection because each layer absorbed part of the aggression.":"附近的多个搁置订单层紧密相连。价格突破第一层，在第二层放缓，并在第三层停滞或逆转。簇强化了排斥，因为每一层都吸收了部分攻击。","Several distinct size bands within a small price range":"较小的价格范围内有多个不同的尺寸带","Each layer absorbs some aggression, decelerating price":"每一层都会吸收一些攻击，从而降低价格","Reversal is cleaner than a single-layer defense":"逆转比单层防守更干净","Look for delta to peak as price hits the cluster":"随着价格触及集群，寻找增量达到峰值","Better risk-reward than a single wall fade. Entry on confirmed deceleration within the cluster. Stop above all layers.":"比单一的墙体褪色具有更好的风险回报。确认集群内减速后进入。停在所有层之上。","dynamic defense":"动态防御","Defense thickens on approach":"防守在接近时变厚","As price approaches a level, fresh liquidity is actively added in steps — not already there, but appearing dynamically as price gets near. The defense grows stronger at the moment of contact.":"当价格接近某一水平时，新的流动性会逐步积极地增加——不是已经存在，而是随着价格接近而动态出现。防御力在接触的瞬间变得更强。","Size appears at the level only as price approaches — not sitting idle":"只有当价格接近时，规模才会出现在水平上——而不是闲着","Multiple fresh injections layered in front of price":"多重新鲜注入在价格面前分层","Reversal is sharper because defense accumulated right at contact":"逆转更加剧烈，因为防守在接触时就积累起来","Trap: can also indicate spoofing — confirm with actual price behavior":"陷阱：也可以表示欺骗——用实际价格行为进行确认","Watch whether the fresh size actually trades or pulls. If it trades and price reverses, that is genuine defense. If it pulls as price contacts, it is the phantom wall pattern instead.":"观察新鲜尺寸是否实际交易或拉动。如果交易并且价格反转，那就是真正的防御。如果它随着价格接触而拉动，则它是幻影墙模式。","auction flip":"拍卖翻转","Break, protect, and travel":"破坏、保护和旅行","Price breaks through a level decisively, then retests it from the new side. Book liquidity shifts — what was passive sellers above is now passive buyers below. The retest holds, and price travels toward the next liquidity pool.":"价格果断突破某个水平，然后从新的方向重新测试。账面流动性发生变化——上面的被动卖家现在变成了下面的被动买家。重新测试成立，价格流向下一个流动性池。","Clear break of the level — not a one-tick poke":"水平的明显突破——不是一击戳","Retest: price touches from the new side, book shows buy support below":"重新测试：价格触及新面，帐面显示下方买入支撑","Retest holds — no close back through the flipped level":"重新测试持有——没有通过翻转水平收盘","Next destination is in open space or thin zone":"下一个目的地是空地或稀疏区域","Buy the retest hold. Stop back through the flipped level. Target the next meaningful liquidity reference.":"买入重新测试持有。通过翻转的水平停止返回。瞄准下一个有意义的流动性参考。","hidden size":"隐藏尺寸","Iceberg order — displayed vs. real":"冰山订单——显示与真实","An iceberg order hides most of its size. Only a fraction shows on the book at any time — as each visible layer trades, a fresh slice appears automatically. The level seems like it should clear, but it never does.":"冰山订单隐藏了其大部分规模。任何时候，书中只显示一小部分——当每个可见层进行交易时，会自动出现一个新的切片。水平似乎应该清晰，但事实并非如此。","Level keeps refreshing with the same displayed size after each trade":"每次交易后，水平会以相同的显示尺寸不断刷新","Price cannot clear the level despite aggressive buying/selling":"尽管积极买入/卖出，价格仍无法清除该水平","Displayed size looks small relative to the resistance it provides":"相对于它提供的电阻，显示的尺寸看起来很小","Often stacks with institutional participation at known references":"通常与已知参考文献中的机构参与叠加","Iceberg orders make passive defense look smaller than it is. Read price response rather than book size. If price cannot move despite repeated aggression, respect the hidden depth.":"冰山订单让被动防御看起来比实际要小。阅读价格反应而不是书籍尺寸。如果价格在反复上涨后仍无法移动，请尊重隐藏的深度。","Gamma Exposure":"伽玛曝光","GEX defines regime, not entries. Use it to frame behavior and location, then let order flow confirm execution.":"GEX 定义的是制度，而不是条目。用它来构建行为和位置，然后让订单流确认执行。","Classic view":"经典景观","Regime &amp; Structure Reads":"制度和结构阅读","GEXBot classic-view sessions on SPX. Zero gamma sets the regime, and the surrounding strikes set the structure inside it.":"SPX 上的 GEXBot 经典视图会话。零伽马设定了政权，周围的撞击设定了其内部的结构。","zero gamma":"零伽玛","above vs below":"上面与下面","stack of strikes":"罢工堆栈","walls hold or fail":"墙壁保持或失败","GX Study 01":"GX研究01","SPX classic · regime":"SPX经典·政权","Downtrend vs uptrend, zero gamma defines the regime":"下降趋势与上升趋势，零伽玛定义了状态","One session showing both behaviors. While price stays above zero gamma it rotates and bounces hold. Once it loses zero gamma the move expands and bounces fail. Same day, same instrument, two different markets either side of one level.":"一次会话显示两种行为。当价格保持在零伽玛以上时，它会旋转并反弹。一旦失去零伽玛，移动就会扩大并且弹跳失败。同一天，同一种工具，同一水平两侧有两个不同的市场。","GX Study 02":"GX研究02","SPX classic · trend":"SPX经典·潮流","Stair-step bullish, climbing the positive gamma stack":"阶梯式看涨，攀登正伽玛堆栈","Above zero gamma, price walks from one positive strike to the next instead of running. Each strike caps the move, gets digested, then holds as support on the pullback. The whole climb happens in stair steps without a real breakout.":"伽玛值高于零时，价格会从一个积极的冲击移动到下一个，而不是奔跑。每次罢工都会限制走势，被消化，然后作为回调的支撑。整个攀登过程都是在楼梯上进行，没有真正的突破。","GX Study 03":"GX研究03","SPX classic · support":"SPX经典·支持","Max negative gamma, floor of the day":"最大负伽玛值，当天下限","The largest negative gamma strike defined the low of the session. Price tagged it once, held, and rallied back above zero gamma for the rest of the day. Max negative gamma can set the low without repeated tests, and reclaiming zero gamma above it is what confirms the rotation higher.":"最大的负伽马冲击定义了交易日的低点。价格一度对其进行标记，保持住，并在当天剩余时间内反弹至零伽玛上方。最大负伽玛可以设置低值而无需重复测试，并且在其之上回收零伽玛可以确认旋转更高。","GX Study 04":"GX研究04","SPX classic · dynamic support":"SPX经典·动态支持","Zero gamma as dynamic support":"零伽马作为动态支持","Zero gamma is not a static line. It drifts intraday as positioning shifts. Price tags the moving level, holds, and ramps higher each time. As long as the dynamic zero gamma keeps catching price, it is the level to lean against on pullbacks.":"零伽马不是静态线。随着仓位的变化，它在盘中会发生漂移。价格标记移动水平，每次保持并上升。只要动态零伽玛继续追赶价格，它就是回调的支撑水平。","State gamma view":"状态伽马视图","IV-Aware Reads":"IV 感知读取","State-view reads where IV across strikes adds the second dimension. Map IV skew alongside the gamma levels to know which ones still matter.":"状态视图读取 IV 跨越罢工增加了第二个维度。地图 IV 与伽马水平一起倾斜，以了解哪些水平仍然重要。","strike pin":"撞针","put IV skew":"放置 IV 偏斜","IV dots":"静脉注射点","path of least resistance":"阻力最小的路径","GX Study 05":"GX 研究 05","QQQ state · pin":"QQQ状态·pin","Pinned between two strikes, defined range":"固定在两次打击之间，确定范围","State view shows QQQ compressing between two adjacent strikes. Both walls absorb moves toward their edge and price reverses back inside. Tight pinning means a low-vol environment, and mean reversion works until pinning breaks.":"状态视图显示 QQQ 在两个相邻攻击之间进行压缩。两堵墙都吸收了向其边缘移动的趋势，价格反转回到内部。紧密钉扎意味着低波动环境，均值回归一直有效，直到钉扎破坏。","GX Study 06":"GX研究06","NDX / NQ state · skew":"NDX/NQ状态·偏斜","Put IV expensive, positive gamma levels respected":"尊重 IV 昂贵的正伽玛水平","On NDX/NQ, put IV reprices higher while the underlying respects each positive gamma strike on the way down. Expensive put skew means hedgers are paying up, and dealer positive gamma keeps catching the move at each level underneath. Lean long off these levels until either skew calms down or one of them breaks.":"在 NDX/NQ 上，看跌期权 IV 重新定价更高，而标的资产则尊重下跌过程中的每个正伽马冲击。昂贵的看跌期权倾斜意味着套期保值者正在付出代价，而交易商的正伽玛不断追赶下方各个水平的走势。长期远离这些水平，直到偏差平静下来或其中一个突破。","GX Study 07":"GX研究07","State view · support":"国家观点·支持","Negative gamma as support":"负伽玛作为支撑","In the state view, a negative gamma strike catches the flush and turns into support. Each test arrives with weaker downside momentum and price reclaims off the level. As long as the level holds, lean long; if it gives way, the next positive gamma strike below is the target.":"在状态视图中，负伽马冲击抓住了同花并转变为支撑。每次测试到来时，下行动力都会减弱，价格也会从该水平回升。只要该水平保持不变，就做多；如果它让位，下面的下一个正伽马冲击就是目标。","GX Study 08":"GX研究08","State view · IV dots":"状态视图·IV 点","IV dot patterns, path of least resistance":"IV 点图案，阻力最小的路径","Each dot is IV at a strike. The dotted line connects the cheapest IV across the chain, marking the route through gamma space with least friction. Cheap IV travels easily; expensive IV stacks up and stalls the move.":"每个点都是击球时的 IV。虚线连接了整个链上最便宜的 IV，标记了通过伽玛空间的摩擦最小的路线。便宜的 IV 出行方便；昂贵的 IV 堆积起来并阻碍了行动。","pinning":"固定","Pin to call wall":"固定电话墙","Price approaches the peak positive gamma level (call wall) repeatedly. Each time it touches, dealer hedging flows create a natural ceiling — as price rises toward the strike, dealer long gamma means they sell into the rally to rebalance.":"价格反复接近正伽马峰值水平（看涨墙）。每次触及它时，交易商的对冲流量都会创造一个自然的上限——随着价格上涨到罢工水平，交易商做多伽马意味着他们会在反弹中卖出以重新平衡。","Price repeatedly tags the call wall but cannot hold above it":"价格反复标记呼叫墙但无法保持在其上方","Intraday trend days above positive gamma are rare — expect oscillation":"日内趋势日高于正伽马值的情况很少见——预计会出现振荡","Breakouts above require sustained institutional initiative and real vol expansion":"上述突破需要持续的机构主动性和实际成交量扩张","Above zero gamma: hedging mutes moves, favors mean reversion":"伽马值高于零：对冲抑制走势，有利于均值回归","Fade the touch of the call wall when order flow confirms (absorption or exhaustion). Do not hold shorts into a genuine breakout with tape acceptance on the other side.":"当订单流确认（吸收或耗尽）时，淡出呼叫墙的触摸。不要将短裤固定在真正的突破中，而另一侧则接受胶带。","Flush to put wall and bounce":"冲墙并弹跳","Price flushes down aggressively to the peak negative gamma level (put wall). At the put wall, dealer hedging dynamics can reverse — short gamma can amplify the move in, but once price stabilizes there, even small buying can reverse sharply.":"价格大幅下跌至负伽马峰值水平（看跌墙）。在看跌墙，交易商的对冲动态可能会逆转——空头伽马可以放大走势，但一旦价格稳定在那里，即使是小额买盘也可能急剧逆转。","Capitulation move into the put wall with expanding tape":"用膨胀胶带投降进入墙内","Price touches the wall and shows sudden buying response":"价格触及墙壁并显示出突然的购买反应","Order flow: sharp sell exhaustion, then buy aggression with follow-through":"订单流：急剧卖出耗尽，然后积极买入并跟进","Below zero gamma: moves can be sharper and more volatile in both directions":"伽马值低于零：两个方向的走势可能更加剧烈且波动更大","Long on confirmed absorption at the put wall. Confirm with footprint showing buy response. This is a counter-trend entry — require stronger confirmation than usual.":"长期确认看涨墙的吸收。通过显示购买响应的足迹进行确认。这是一个反趋势入场——需要比平时更强的确认。","regime shift":"政权更迭","Break of zero gamma — regime shift":"零伽马的突破——政权转变","The zero gamma level marks the transition between regimes. Above it, positive dealer gamma typically creates a dampening effect — moves get absorbed more easily. Below it, negative gamma can cause dealers to hedge in the same direction as price, amplifying moves.":"零伽玛水平标志着制度之间的过渡。在其之上，正的庄家伽玛通常会产生抑制效应——走势更容易被吸收。低于该值，负伽玛可能会导致交易商以与价格相同的方向进行对冲，从而放大走势。","Above zero gamma: expect rotation, mean reversion, fades at extremes":"伽玛值高于零：预期旋转、均值回归、极端情况下的衰减","Below zero gamma: expect expansion risk, sharper trends, bigger swings":"伽马值低于零：预期扩张风险、更尖锐的趋势、更大的波动","Break of zero gamma: regime is shifting — adjust bias immediately":"零伽玛的突破：制度正在转变——立即调整偏差","Check: did price accept below or is this a momentary poke?":"检查：下面的价格是否接受，还是只是暂时的戳？","Treat the zero gamma level as the most important daily reference in addition to auction structure. A confirmed break below it opens the door to bigger, faster moves that are harder to fade.":"将零伽玛水平视为除拍卖结构之外最重要的日常参考。确认跌破该水平将为更大、更快且更难以消退的走势打开大门。","expansion":"扩张","Negative gamma — sell acceleration":"负伽玛——卖出加速","Below zero gamma, dealer hedging can amplify moves rather than dampen them. As price falls, dealers who are short gamma need to sell to hedge — which adds fuel to the decline. Bounces tend to be shallow and quickly fade.":"伽马值低于零时，交易商对冲可以放大而不是抑制走势。随着价格下跌，做空伽玛的交易商需要抛售以对冲——这加剧了价格下跌。反弹往往很浅并且很快就会消失。","Price is clearly below zero gamma level":"价格明显低于零伽玛水平","Bounces on intraday timeframes struggle and reverse":"盘中时间框架内的反弹挣扎和逆转","Tape: each bounce attempt shows diminishing buy pressure":"磁带：每次反弹尝试都表明购买压力正在减弱","Trend day environment — do not expect mean reversion":"趋势日环境——不要期望均值回归","Respect continuation until real absorption appears. Do not fade too early just because the move feels stretched. In negative gamma, stretched becomes more stretched.":"尊重持续性，直到出现真正的吸收。不要仅仅因为动作感觉拉伸而过早褪色。在负伽玛中，拉伸变得更加拉伸。","time decay":"时间衰减","Charm drift — late session pull toward strike":"魅力漂移——后期时段拉向罢工","As expiration approaches, charm (time decay of dealer delta) causes dealer hedges to unwind gradually, pulling price toward the largest open interest strike — sometimes called \"max pain.\" This creates a slow, persistent drift late in the session or week.":"随着到期日的临近，魅力（交易商增量的时间衰减）导致交易商对冲逐渐平仓，将价格拉向最大的未平仓合约——有时称为“最大痛苦”。这会在训练或一周的后期产生缓慢、持续的漂移。","Late session with expiry approaching (0DTE, weekly, monthly)":"临近到期的晚盘（0DTE、每周、每月）","Price gravitates slowly toward the key strike — not a sharp move":"价格缓慢地向关键打击方向倾斜——而不是急剧移动","Morning deviations often mean-revert toward max pain by afternoon":"早上的偏差通常意味着到下午就会恢复到最大疼痛","Effect is strongest into the final hour of expiry day":"到期日的最后一小时效果最强","Late-day trades in the direction of the key strike have a subtle structural tailwind. Do not overweight this — trend and order flow still dominate — but note it as a supporting factor.":"尾盘交易在关键打击方向上有微妙的结构性顺风。不要过度重视这一点——趋势和订单流仍然占主导地位——但将其视为一个支持因素。","event risk":"事件风险","Event spike — GEX reset and new regime":"事件高峰——GEX 重置和新机制","A large event (FOMC, CPI, earnings) reprices volatility instantly. Old gamma levels may no longer be relevant — the event can move price well past them. After the spike, a new GEX profile establishes itself and a new regime begins.":"重大事件（FOMC、CPI、财报）会立即重新定价波动性。旧的伽玛水平可能不再相关——事件可能会使价格远远超过它们。峰值过后，新的 GEX 概况自行建立，新的制度开始。","Price blows through multiple GEX levels in a single candle":"价格在一根蜡烛中突破多个 GEX 水平","Old walls do not hold — repricing overrides static structure":"旧墙已经站不住脚了——重新定价凌驾于静态结构之上","Volatility expands sharply — move size does not conform to prior patterns":"波动性急剧扩大——移动规模不符合先前的模式","After the spike settles, build the new map from current positioning":"峰值稳定后，从当前位置构建新地图","Do not use pre-event GEX levels as structure during the event itself. Use smaller size. After the move, rebuild the map from scratch before committing to a new directional bias.":"不要使用事件前的 GEX 级别作为事件本身的结构。使用较小的尺寸。移动后，从头开始重建地图，然后再提交新的方向偏差。","How to use this database:":"如何使用该数据库：","study each pattern until you can describe its signature, cause, and typical implication from memory. When you encounter a live situation, you should recognize the pattern immediately and know what question to ask next — not recite a checklist. Recognition is the goal. Speed of recognition is the edge.":"研究每种模式，直到你能根据记忆描述其特征、原因和典型含义。当你遇到现场情况时，你应该立即识别出模式并知道接下来要问什么问题——而不是背诵清单。认可是目标。识别速度是优势。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+<script>
+(function(){
+  var academy = new URLSearchParams(location.search).get('academy');
+  // Caddy rewrites /gamma-exposure/neural-recognition → /pattern-recognition/?academy=gex
+  // server-side, so the browser keeps the pretty path and location.search is empty.
+  // Recover GEX mode from the path so the section pruning still runs.
+  if (!academy && /gamma-exposure\/neural-recognition/.test(location.pathname)) {
+    academy = 'gex';
+  }
+  if (!academy) return;
+  if (academy === 'gex') {
+    var tabs = document.getElementById('gexModuleTabs');
+    if (tabs) tabs.hidden = false;
+    document.title = 'Neural GEX Recognition | BSS Academy';
+    var heading = document.querySelector('.hero h1');
+    if (heading) heading.innerHTML = 'Neural <em>GEX</em><br />Recognition';
+    var kicker = document.querySelector('.hero .kicker');
+    if (kicker) kicker.textContent = 'Gamma Exposure · Visual Pattern Library';
+  }
+  var keep = academy === 'gex' ? ['gex'] : ['order-flow', 'heatmap'];
+  document.querySelectorAll('.db-section').forEach(function(section){
+    if (keep.indexOf(section.id) === -1) section.remove();
+  });
+  document.querySelectorAll('nav a[href^="#"]').forEach(function(link){
+    if (keep.indexOf(link.getAttribute('href').slice(1)) === -1) link.remove();
+  });
+  if (academy !== 'gex') {
+    // Order-flow track covers order flow + heatmap only — drop the GEX lens
+    // from the hero panel so nothing on the page points at gamma exposure.
+    document.querySelectorAll('.hero-panel .cat-pill').forEach(function(pill){
+      var name = ((pill.querySelector('strong') || {}).textContent || '').trim().toLowerCase();
+      if (name === 'gex') pill.remove();
+    });
+    var lensLabel = document.querySelector('.hero-panel .hero-panel-label');
+    if (lensLabel) lensLabel.textContent = 'Two market lenses';
+    var lensIntro = document.querySelector('.hero-panel p');
+    if (lensIntro) lensIntro.textContent = 'Two layers, one read: participation and liquidity.';
+  }
+})();
+</script>
+</html>

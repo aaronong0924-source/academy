@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/vp-masterclass/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volume Profile</title>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --bg-card: #0c0c0c;
+      --bg-elevated: #111111;
+      --gold: #a00000;
+      --gold-light: #d14a4a;
+      --gold-dim: #6f0f14;
+      --green: #4caf50;
+      --red: #ef5350;
+      --purple: #9c7cdb;
+      --cyan: #4dd0e1;
+      --text: #eae6de;
+      --text-muted: #918a7c;
+      --text-dim: #5a5650;
+      --border: #1e1e1e;
+      --border-gold: rgba(212, 168, 67, 0.18);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    /* Dark scrollbar (Firefox + WebKit) */
+    html { scrollbar-color: #2A2A2A #060606; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #060606; }
+    ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 6px; border: 2px solid #060606; }
+    ::-webkit-scrollbar-thumb:hover { background: #383838; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.75;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    .suite-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 6, 6, 0.94);
+      backdrop-filter: blur(14px);
+    }
+    .suite-nav-shell {
+      width: 100%;
+      position: relative;
+    }
+    .suite-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 14px;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .suite-nav-toggle::-webkit-details-marker { display: none; }
+    .suite-nav-toggle::after {
+      content: '▾';
+      font-size: 10px;
+      transition: transform .2s;
+    }
+    .suite-nav-shell[open] .suite-nav-toggle::after { transform: rotate(180deg); }
+    .suite-nav-panel {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .suite-nav-links, .suite-nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .suite-nav-link, .suite-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: all .2s;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover {
+      border-color: rgba(212,168,67,.35);
+      color: var(--gold-light);
+      background: rgba(212,168,67,.06);
+    }
+    .suite-nav-link.active {
+      color: var(--gold-light);
+      border-color: rgba(212,168,67,.35);
+      background: rgba(212,168,67,.08);
+    }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1000px;
+      height: 1000px;
+      background: radial-gradient(ellipse, rgba(212,168,67,.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 200px;
+      background: linear-gradient(to top, var(--bg), transparent);
+      pointer-events: none;
+    }
+    .hero-label { font-size: .65rem; letter-spacing: .4em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 1s .2s forwards; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 8vw, 7.5rem); font-weight: 300; line-height: 1.02; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 1s .4s forwards; }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero .subtitle { font-size: 1.1rem; color: var(--text-muted); max-width: 580px; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 1s .6s forwards; font-weight: 300; }
+    .hero-image {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto 3rem;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(212,168,67,.04);
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 1.1s .75s forwards;
+      background: var(--bg-elevated);
+    }
+    .hero-image img { display: block; width: 100%; height: auto; }
+    .hero-image::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 75%, rgba(6,4,4,.45) 100%);
+      pointer-events: none;
+    }
+    .hero-image .caption {
+      position: absolute;
+      bottom: .9rem;
+      left: 1.1rem;
+      right: 1.1rem;
+      display: flex;
+      gap: .75rem;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(232,229,222,.78);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .hero-image .caption .tag { color: var(--gold-light); }
+    @media (max-width: 720px) {
+      .hero-image { margin-bottom: 2rem; border-radius: 8px; }
+      .hero-image .caption { font-size: .54rem; letter-spacing: .14em; bottom: .5rem; left: .65rem; right: .65rem; }
+    }
+    .hero .scroll-cue { opacity: 0; animation: fadeUp 1s .95s forwards; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: var(--text-dim); font-size: .6rem; letter-spacing: .25em; text-transform: uppercase; }
+    .hero .scroll-cue .line { width: 1px; height: 56px; background: linear-gradient(to bottom, var(--gold-dim), transparent); animation: pulse 2.5s ease-in-out infinite; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(35px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+    .chapter-index { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 2rem; }
+    .chapter-index h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 400; color: var(--gold-dim); margin-bottom: 1.25rem; letter-spacing: .05em; }
+    .chapter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; }
+    .chapter-link { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none; transition: all .35s; position: relative; overflow: hidden; }
+    .chapter-link::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .4s; }
+    .chapter-link:hover { border-color: var(--border-gold); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+    .chapter-link:hover::after { transform: scaleX(1); }
+    .chapter-link .ch-num { font-family: 'JetBrains Mono', monospace; font-size: .58rem; color: var(--gold-dim); letter-spacing: .1em; }
+    .chapter-link .ch-title { font-family: 'Playfair Display', serif; font-size: .88rem; color: var(--text); font-weight: 400; line-height: 1.3; }
+    section { padding: 7rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-size: .6rem; letter-spacing: .4em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 1rem; }
+    .section-label::before { content: ''; width: 40px; height: 1px; background: linear-gradient(to right, var(--gold), transparent); }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 4.5vw, 3.8rem); font-weight: 300; line-height: 1.12; margin-bottom: 1.5rem; }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .section-desc { color: var(--text-muted); max-width: 680px; font-size: 1.05rem; margin-bottom: 3.5rem; }
+    .divider { max-width: 1200px; margin: 0 auto; padding: 0 2rem; height: 1px; position: relative; }
+    .divider::after { content: ''; display: block; height: 1px; background: linear-gradient(to right, transparent 0%, var(--border) 20%, var(--gold-dim) 50%, var(--border) 80%, transparent 100%); }
+    .concepts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .profile-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 2rem; }
+    .concept-card, .profile-type, .node-card, .flow-node, .strategy-card, .rb-panel, .migration-box, .interactive-section, .vp-diagram, .principle-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .concept-card { padding: 1.75rem 2rem 2rem; transition: all .4s; position: relative; overflow: hidden; }
+    .concept-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(to right, var(--gold), transparent); opacity: 0; transition: opacity .4s; }
+    .concept-card:hover { border-color: var(--border-gold); transform: translateY(-4px); box-shadow: 0 24px 64px rgba(0,0,0,.5); }
+    .concept-card:hover::before { opacity: 1; }
+    .concept-card .cc-visual {
+      height: 88px;
+      margin: -.5rem -.5rem 1.25rem;
+      padding: 8px 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .concept-card .cc-visual svg { width: 100%; height: 100%; display: block; }
+    .concept-card .number { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 300; color: var(--gold-dim); opacity: .35; line-height: 1; margin-bottom: .5rem; }
+    .concept-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 400; margin-bottom: .65rem; }
+
+    /* Subchapter — used inside HVN & LVN for HVN-context / LVN-context */
+    .subchapter { margin-top: 3rem; }
+    .subchapter-head { margin-bottom: 1.5rem; padding-bottom: .75rem; border-bottom: 1px dashed rgba(212,168,67,.18); }
+    .subchapter-head .subchapter-eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: .25rem .7rem;
+      border: 1px solid var(--border-gold);
+      background: rgba(212,168,67,.05);
+      border-radius: 999px;
+      margin-bottom: .85rem;
+    }
+    .subchapter-head h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: .4rem;
+    }
+    .subchapter-head h3 em { font-style: italic; color: var(--gold); }
+    .subchapter-head p {
+      font-size: .92rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0;
+    }
+
+    /* Continuation visualization (Chapter 06) */
+    .continuation-visual {
+      margin: 3rem auto 1rem;
+      max-width: 920px;
+      padding: 2rem 2rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .continuation-visual h4 { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 400; color: var(--gold); margin-bottom: .25rem; }
+    .continuation-visual .cv-sub { text-align: center; font-size: .72rem; color: var(--text-dim); margin-bottom: 1.25rem; letter-spacing: .08em; }
+    .continuation-visual .cv-svg { width: 100%; height: auto; display: block; }
+
+    /* Placeholder visual — for diagrams the user will create later */
+    .placeholder-visual {
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(135deg, rgba(212,168,67,0.03) 0 16px, transparent 16px 32px),
+        var(--bg-card);
+      border: 1px dashed rgba(212,168,67,.28);
+    }
+    .placeholder-visual .cv-placeholder-inner { text-align: center; padding: 1.5rem; }
+    .placeholder-visual .cv-placeholder-eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: .3rem .8rem;
+      border: 1px solid var(--border-gold);
+      background: rgba(212,168,67,.06);
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+    .concept-card p, .profile-type p, .node-card p, .strategy-card p { color: var(--text-muted); font-size: .9rem; line-height: 1.7; }
+    .vp-diagram { margin: 3rem auto; max-width: 800px; padding: 2.5rem 2.5rem 2rem; position: relative; overflow: hidden; }
+    .vp-diagram::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, rgba(212,168,67,.03), transparent 60%); pointer-events: none; }
+    .vp-diagram h4 { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 400; margin-bottom: .25rem; color: var(--gold); }
+    .vp-diagram .vp-sub { text-align: center; font-size: .75rem; color: var(--text-dim); margin-bottom: 2rem; letter-spacing: .1em; }
+    .vp-chart { display: flex; gap: 0; position: relative; padding-right: 64px; }
+    .vp-profile-side { display: flex; flex-direction: column; gap: 2px; width: 240px; flex-shrink: 0; }
+    .vp-bar-row { display: flex; align-items: center; height: 22px; position: relative; }
+    .vp-bar { height: 100%; border-radius: 0 3px 3px 0; min-width: 2px; position: relative; transition: filter .25s; }
+    .vp-bar.is-poc {
+      box-shadow: 0 0 0 1px rgba(212,168,67,.55), 0 0 22px rgba(212,168,67,.5);
+      border-radius: 0 4px 4px 0;
+      filter: brightness(1.15);
+      z-index: 1;
+    }
+    .vp-bar.is-poc::after {
+      content: 'POC';
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      font-weight: 700;
+      color: #1a1407;
+    }
+    .vp-right-side { flex: 1; position: relative; min-height: 100%; }
+    /* Reference line stops short of the right-side label chip so the line never penetrates it */
+    .vp-hline { position: absolute; left: 0; right: 56px; height: 0; z-index: 2; }
+    .vp-hline-label {
+      position: absolute;
+      right: 0;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+      z-index: 3;
+      backdrop-filter: blur(2px);
+    }
+    .hvn-lvn-grid, .strategy-cards, .range-break-container, .migration-grid, .pd-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .node-card, .profile-type, .rb-panel, .strategy-card, .migration-cell, .pd-zone { padding: 2rem; position: relative; overflow: hidden; }
+    .node-card::after, .strategy-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+    .node-card.hvn::after { background: linear-gradient(to right, var(--gold), transparent); }
+    .node-card.lvn::after { background: linear-gradient(to right, var(--cyan), transparent); }
+    .node-visual-h, .profile-visual-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 1.5rem; padding: .5rem 0; max-width: 55%; }
+    .node-visual-h .nhbar, .profile-visual-h .hbar { height: 9px; border-radius: 0 4px 4px 0; }
+    .node-tag, .tag { display: inline-block; font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; padding: .2rem .65rem; border-radius: 20px; border: 1px solid; margin-bottom: .75rem; }
+    .node-card.hvn .node-tag, .tag.neutral { color: var(--gold); border-color: var(--gold-dim); background: rgba(212,168,67,.06); }
+    .node-card.lvn .node-tag, .tag.info { color: var(--cyan); border-color: rgba(77,208,225,.25); background: rgba(77,208,225,.05); }
+    .tag.bullish { color: var(--green); border-color: rgba(76,175,80,.25); background: rgba(76,175,80,.06); }
+    .tag.bearish { color: var(--red); border-color: rgba(239,83,80,.25); background: rgba(239,83,80,.06); }
+    .tag.purple-tag { color: var(--purple); border-color: rgba(156,124,219,.25); background: rgba(156,124,219,.05); }
+    .migration-box { overflow: hidden; }
+    .migration-header { padding: 2rem 2.5rem 1rem; border-bottom: 1px solid var(--border); }
+    .migration-header h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 400; margin-bottom: .25rem; }
+    .migration-header .mig-sub { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-dim); }
+    .migration-cell:first-child, .pd-zone.premium { border-right: 1px solid var(--border); }
+    .migration-cell h4, .profile-type h4, .rb-panel h4, .strategy-card h3, .pd-zone h3, .flow-node h4, .fractal-level h3 { font-family: 'Playfair Display', serif; font-weight: 400; }
+    .migration-cell.ranging h4 { color: var(--purple); }
+    .migration-cell.trending h4 { color: var(--green); }
+    .migration-cell .mig-label, .pd-zone .level-label, .rb-panel .rb-sub, .strategy-card .condition, .fractal-level .timeframe { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 1rem; }
+    .migration-cell .mig-rule, .fractal-level .key-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: .75rem 1rem; font-size: .82rem; color: var(--text-muted); margin-top: .75rem; }
+    .migration-cell .mig-rule strong, .fractal-level .key-box strong, .gold { color: var(--gold); }
+    .mig-check { display: flex; align-items: flex-start; gap: .5rem; margin-top: .4rem; font-size: .82rem; color: var(--text-muted); }
+    .mig-check .ck { color: var(--green); font-size: .75rem; margin-top: 2px; flex-shrink: 0; }
+    .rb-panel .rb-desc { color: var(--text-muted); font-size: .85rem; line-height: 1.65; margin-top: 1.25rem; text-align: center; }
+    .rb-svg { width: 100%; height: auto; display: block; }
+    .fractal-timeline { position: relative; margin-top: 3rem; }
+    .fractal-timeline::before { content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--gold), var(--gold-dim) 60%, transparent); }
+    .fractal-level { position: relative; padding-left: 80px; margin-bottom: 3rem; opacity: 0; animation: fadeUp .8s forwards; }
+    .fractal-level:nth-child(1){animation-delay:.1s}.fractal-level:nth-child(2){animation-delay:.15s}.fractal-level:nth-child(3){animation-delay:.2s}.fractal-level:nth-child(4){animation-delay:.25s}.fractal-level:nth-child(5){animation-delay:.3s}.fractal-level:nth-child(6){animation-delay:.35s}
+    .fractal-level .dot { position: absolute; left: 20px; top: 8px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--gold); background: var(--bg); z-index: 2; }
+    .fractal-level .dot::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--gold); }
+    .fractal-level p { color: var(--text-muted); font-size: .92rem; max-width: 620px; }
+    .pd-zone.premium { background: linear-gradient(160deg, rgba(239,83,80,.05) 0%, var(--bg-card) 100%); }
+    .pd-zone.discount { background: linear-gradient(160deg, var(--bg-card) 0%, rgba(76,175,80,.05) 100%); }
+    .pd-zone.premium h3 { color: var(--red); }
+    .pd-zone.discount h3 { color: var(--green); }
+    .pd-zone ul { list-style: none; margin-top: 1rem; }
+    .pd-zone ul li { color: var(--text-muted); font-size: .82rem; padding: .35rem 0 .35rem 1.25rem; position: relative; }
+    .pd-zone ul li::before { content: '→'; position: absolute; left: 0; color: var(--gold-dim); }
+    .principle-box { margin: 3.5rem 0; padding: 3rem; display: grid; grid-template-columns: 280px 1fr; gap: 3rem; align-items: start; position: relative; overflow: hidden; }
+    .principle-box::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--gold), transparent); }
+    .principle-box .left-label { font-size: .6rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 1rem; }
+    .principle-box .left-quote { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-style: italic; line-height: 1.4; }
+    .principle-box .step { margin-bottom: 1.25rem; }
+    .principle-box .step .step-num { color: var(--gold); font-weight: 600; font-size: .88rem; }
+    .principle-box .step .step-title { font-weight: 600; font-size: .88rem; }
+    .principle-box .step p { color: var(--text-muted); font-size: .88rem; margin-top: .2rem; }
+    .strategy-card.mr::after { background: linear-gradient(to right, var(--purple), transparent); }
+    .strategy-card.bo::after { background: linear-gradient(to right, var(--gold), transparent); }
+    a.strategy-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    a.strategy-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-gold);
+      box-shadow: 0 20px 56px rgba(0,0,0,.55);
+    }
+    .strategy-card h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .strategy-card .sc-link-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: .25rem .65rem;
+      border: 1px solid var(--border-gold);
+      background: rgba(212,168,67,.05);
+      border-radius: 999px;
+      opacity: .85;
+      transition: opacity .25s, background .25s;
+    }
+    a.strategy-card:hover .sc-link-tag { opacity: 1; background: rgba(212,168,67,.12); }
+    .strategy-card .icon-area { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.3rem; font-family: 'Playfair Display', serif; font-weight: 300; }
+    .strategy-card.mr .icon-area { background: rgba(156,124,219,.08); border: 1px solid rgba(156,124,219,.18); color: var(--purple); }
+    .strategy-card.bo .icon-area { background: rgba(212,168,67,.08); border: 1px solid rgba(212,168,67,.18); color: var(--gold); }
+    .strategy-card .steps, .checklist { list-style: none; counter-reset: step; }
+    .strategy-card .steps li, .checklist li { padding: .5rem 0 .5rem 2rem; position: relative; color: var(--text-muted); font-size: .83rem; border-bottom: 1px solid rgba(255,255,255,.025); }
+    .strategy-card .steps li:last-child, .checklist li:last-child { border-bottom: none; }
+    .strategy-card .steps li::before { content: counter(step, decimal-leading-zero); counter-increment: step; position: absolute; left: 0; font-family: 'JetBrains Mono', monospace; font-size: .65rem; color: var(--gold-dim); }
+    .flowchart { margin: 3rem auto; display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .flow-node { padding: 1.25rem 2rem; text-align: center; max-width: 500px; width: 100%; transition: all .3s; }
+    .flow-node:hover { border-color: var(--border-gold); }
+    .flow-node.gold-border { border-color: var(--gold-dim); background: rgba(212,168,67,.03); }
+    .flow-node.green-border { border-color: rgba(76,175,80,.25); background: rgba(76,175,80,.03); }
+    .flow-node.green-border h4 { color: var(--green); }
+    .flow-node.purple-border { border-color: rgba(156,124,219,.25); background: rgba(156,124,219,.03); }
+    .flow-node.purple-border h4 { color: var(--purple); }
+    .flow-node h4 { font-size: 1.05rem; color: var(--gold); }
+    .flow-node p { font-size: .78rem; color: var(--text-muted); margin-top: .2rem; }
+    .flow-connector { width: 1px; height: 28px; background: var(--gold-dim); position: relative; }
+    .flow-connector::after { content: '▾'; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: .7rem; color: var(--gold-dim); }
+    .flow-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; width: 100%; max-width: 600px; position: relative; }
+    .flow-split::before { content: ''; position: absolute; top: -14px; left: 25%; right: 25%; height: 1px; background: var(--gold-dim); }
+    .interactive-section { margin: 3rem 0; padding: 2.5rem; }
+    .tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .tab { padding: .75rem 1.5rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all .3s; background: none; border-top: none; border-left: none; border-right: none; font-family: 'DM Sans', sans-serif; font-weight: 400; }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeUp .4s forwards; }
+    .checklist li::before { content: '◇'; position: absolute; left: 0; color: var(--gold); font-size: .75rem; }
+    footer { padding: 5rem 2rem 3rem; text-align: center; border-top: 1px solid var(--border); margin-top: 4rem; position: relative; }
+    footer::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 600px; height: 200px; background: radial-gradient(ellipse, rgba(212,168,67,.03), transparent 70%); pointer-events: none; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 300; color: var(--gold); margin-bottom: .5rem; }
+    .footer-tagline { color: var(--text-dim); font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 2rem; }
+    .footer-heart { color: var(--text-muted); font-size: .85rem; }
+    .footer-heart span { color: var(--red); }
+    .key-level { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: .68rem; padding: .12rem .5rem; border-radius: 4px; border: 1px solid; margin: 0 .1rem; }
+    .key-level.vah { color: var(--red); border-color: rgba(239,83,80,.25); background: rgba(239,83,80,.06); }
+    .key-level.val { color: var(--green); border-color: rgba(76,175,80,.25); background: rgba(76,175,80,.06); }
+    .key-level.poc { color: var(--gold); border-color: rgba(212,168,67,.25); background: rgba(212,168,67,.06); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: .85em; }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(.25,.46,.45,.94), transform .8s cubic-bezier(.25,.46,.45,.94); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .suite-nav { padding: 10px 12px; }
+      .suite-nav-toggle { display: inline-flex; }
+      .suite-nav-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(12, 12, 12, 0.98);
+        box-shadow: 0 18px 48px rgba(0,0,0,.45);
+      }
+      .suite-nav-shell[open] .suite-nav-panel { display: grid; }
+      .suite-nav-panel .suite-nav-links,
+      .suite-nav-panel .suite-nav-actions { display: grid; }
+      .suite-nav-panel .suite-nav-link,
+      .suite-nav-panel .suite-nav-btn { width: 100%; justify-content: flex-start; }
+      .chapter-grid { grid-template-columns: repeat(3, 1fr); }
+      .pd-container, .strategy-cards, .hvn-lvn-grid, .range-break-container, .migration-grid, .flow-split { grid-template-columns: 1fr; }
+      .pd-zone.premium, .migration-cell:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .principle-box { grid-template-columns: 1fr; gap: 2rem; }
+      .fractal-level { padding-left: 60px; }
+      section { padding: 5rem 1.25rem; }
+      .concepts-grid, .profile-types { grid-template-columns: 1fr; }
+      .vp-profile-side { width: 160px; }
+    }
+    @media (max-width: 500px) {
+      .chapter-grid { grid-template-columns: repeat(2, 1fr); }
+      .vp-price { width: 38px; }
+    }
+    @media (min-width: 901px) {
+      .suite-nav-toggle { display: none; }
+      .suite-nav-panel {
+        display: flex !important;
+        position: static;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+    html[data-theme="light"] { color-scheme: light; scrollbar-color: #D6D2CA #F7F4EF; }
+    html[data-theme="light"] {
+      --bg: #F7F4EF;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F0EDE8;
+      --gold: #A00000;
+      --gold-light: #C00000;
+      --gold-dim: rgba(160,0,0,0.12);
+      --green: #16a34a;
+      --red: #dc2626;
+      --text: #1C1A18;
+      --text-muted: #6F6B62;
+      --text-dim: #7C786F;
+      --border: #D6D2CA;
+      --border-gold: rgba(160,0,0,0.22);
+    }
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn { border-color: rgba(0,0,0,.10); background: rgba(0,0,0,.03); }
+    html[data-theme="light"] .strategy-card .steps li,
+    html[data-theme="light"] .checklist li { border-bottom-color: rgba(0,0,0,.07); }
+  
+    /* ── Premium polish — dark-luxe, more contrast + hierarchy (appended last) ── */
+    .section-head, .head-bar { position: relative; }
+    .section-head h2, .head-bar h2 { letter-spacing: -0.015em; }
+    .callout, .principle-box, .pattern-block { transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s; }
+    .callout:hover { box-shadow: 0 8px 24px -16px rgba(0,0,0,0.6); }
+    .module-card, .concept-card, .study-card, .pcard, .pattern-block, .card, .strategy-card, .fractal-level, .setup-box, .regime-panel, .phase {
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover, .concept-card:hover, .study-card:hover, .pcard:hover, .pattern-block:hover, .card:hover, .strategy-card:hover, .setup-box:hover, .regime-panel:hover, .phase:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -16px rgba(0,0,0,0.65);
+    }
+    /* Cleaner visited links — kill browser purple */
+    .shell a:visited, .shell a:active,
+    main a:visited, main a:active,
+    .pcard a:visited, .pcard a:active { color: inherit; }
+    /* Tighter, sharper bullet lists */
+    .pcard-signals li, .card ul li, .pattern-block ul li, .signal-table td, .hedge-table td { line-height: 1.55; }
+    /* Subtle inner highlight on card surfaces */
+    .pcard, .concept-card, .card, .study-card, .strategy-card, .regime-panel, .phase, .setup-box, .pattern-block {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-label">Auction Market Theory · Volume Profile · Order Flow</div>
+    <h1>Read the <em>Auction</em><br />Find <em>Fair Value</em></h1>
+    <p class="subtitle">A fractal method for discovering bias, key levels, and high-probability trades through composite volume profiles, from the monthly down to every movement leg.</p>
+    <figure class="hero-image">
+      <img src="/vp-masterclass/hero.jpg" alt="Five consecutive session volume profiles annotated with break out, low-volume nodes, market shift, and a failed auction — the full picture of multi-session continuation." loading="lazy" />
+    </figure>
+    <div class="scroll-cue"><span>Explore</span><div class="line"></div></div>
+  </div>
+
+  <div class="chapter-index" id="index">
+    <h3>Chapters</h3>
+    <div class="chapter-grid">
+      <a href="#anatomy" class="chapter-link"><span class="ch-num">01</span><span class="ch-title">Reading the Profile</span></a>
+      <a href="#profiles" class="chapter-link"><span class="ch-num">02</span><span class="ch-title">Profile Distributions</span></a>
+      <a href="#nodes" class="chapter-link"><span class="ch-num">03</span><span class="ch-title">HVN &amp; LVN</span></a>
+      <a href="#continuation" class="chapter-link"><span class="ch-num">04</span><span class="ch-title">Multi-Session Continuation</span></a>
+      <a href="#strategy" class="chapter-link"><span class="ch-num">05</span><span class="ch-title">Ranging, Breakout &amp; Strategy</span></a>
+      <a href="#fractals" class="chapter-link"><span class="ch-num">06</span><span class="ch-title">Framework &amp; Execution</span></a>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <section id="anatomy">
+    <div class="reveal"><div class="section-label">Chapter 01</div><h2 class="section-title">Reading the <em>Profile</em></h2><p class="section-desc">Every market is an auction. Price moves to facilitate trade between buyers and sellers, and the volume profile records where the most business was transacted. Learn the language of the auction first. Then read every shape it makes.</p></div>
+
+    <div class="vp-diagram reveal">
+      <h4>Session Volume Profile</h4>
+      <p class="vp-sub">Horizontal volume · VAH / POC / VAL reference lines</p>
+      <div class="vp-chart"><div class="vp-profile-side" id="vpBars"></div><div class="vp-right-side" id="vpRight"></div></div>
+    </div>
+
+    <div class="concepts-grid reveal">
+      <div class="concept-card">
+        <div class="number">01</div>
+        <h3>Fair Value <span class="mono gold">(POC)</span></h3>
+        <p>The Point of Control is the price with the highest traded volume. The market&rsquo;s consensus on fair value. Price gravitates toward the POC when rotational.</p>
+      </div>
+      <div class="concept-card">
+        <div class="number">02</div>
+        <h3>Value Area <span class="mono">(VA)</span></h3>
+        <p>The range containing 70% of all traded volume, bounded by <span class="key-level vah">VAH</span> and <span class="key-level val">VAL</span>. Outside this range, price trades away from the consensus.</p>
+      </div>
+      <div class="concept-card">
+        <div class="number">03</div>
+        <h3>Price Discovery</h3>
+        <p>When the market rejects a price (low volume, quick withdrawal) it signals discovery. The auction probes until it finds acceptance at new levels.</p>
+      </div>
+      <div class="concept-card">
+        <div class="number">04</div>
+        <h3>Acceptance vs. Rejection</h3>
+        <p>Acceptance means time and volume at a price. Rejection means a quick departure with thin volume. The profile records this permanently.</p>
+      </div>
+      <div class="concept-card">
+        <div class="number">05</div>
+        <h3>Balance &amp; Imbalance</h3>
+        <p>Balanced markets rotate between VAH and VAL. Imbalanced markets break out, accept new prices, and search for new fair value. That is trend.</p>
+      </div>
+      <div class="concept-card">
+        <div class="number">06</div>
+        <h3>Composite Profiles</h3>
+        <p>Aggregating volume across sessions reveals macro structure. Monthly and weekly composites show where the largest participants have positioned.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="profiles">
+    <div class="reveal"><div class="section-label">Chapter 02</div><h2 class="section-title">Profile <em>Distributions</em></h2><p class="section-desc">The shape of the volume profile tells you the market's state. Each distribution type signals a different condition. Learn to recognize them instantly.</p></div>
+    <div class="profile-types reveal" id="profileTypes"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="nodes">
+    <div class="reveal"><div class="section-label">Chapter 03</div><h2 class="section-title">High &amp; Low <em>Volume Nodes</em></h2><p class="section-desc">The profile is not smooth. It has peaks and valleys that reveal where the market finds support, resistance, and rapid movement. Context decides whether they hold or break.</p></div>
+
+    <div class="hvn-lvn-grid reveal">
+      <div class="node-card hvn"><div class="node-visual-h" id="hvnVisual"></div><span class="node-tag">Support &amp; Resistance</span><h3>High Volume Node <span class="mono gold">(HVN)</span></h3><p>A price level where heavy volume was transacted. The market spent time here and found agreement. HVNs act as magnets. Price slows, consolidates, and rotates around them.</p></div>
+      <div class="node-card lvn"><div class="node-visual-h" id="lvnVisual"></div><span class="node-tag">Fast Movement Zones</span><h3>Low Volume Node <span class="mono" style="color:var(--cyan)">(LVN)</span></h3><p>A price level with very little volume. The market moved through quickly, rejecting these prices. LVNs are speed zones. Price accelerates through them with no established value to anchor it.</p></div>
+    </div>
+
+    <div class="subchapter reveal">
+      <div class="subchapter-head">
+        <span class="subchapter-eyebrow">In context</span>
+        <h3>HVN &middot; <em>What the magnet actually does</em></h3>
+        <p>A High Volume Node is not just a level on the chart. Whether it pulls, holds, or fails depends on where the auction enters it and how aggressively each side defends.</p>
+      </div>
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <div class="number">01</div>
+          <h3>Magnet Pull</h3>
+          <p>When price drifts away from value but the auction is not committing, the prior HVN attracts price back. Rotational sessions revolve around it. The gravity is the trade.</p>
+        </div>
+        <div class="concept-card">
+          <div class="number">02</div>
+          <h3>Defended Shelf</h3>
+          <p>On a re-test from outside, the HVN becomes a shelf. Passive size on the resting side absorbs aggression, and price rotates back. Hold the shelf. Trade the rotation.</p>
+        </div>
+        <div class="concept-card">
+          <div class="number">03</div>
+          <h3>Failed Defense</h3>
+          <p>When aggressive participation overwhelms the HVN, the shelf breaks. That break is information. The prior value is no longer accepted and the next level becomes the new magnet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="subchapter reveal">
+      <div class="subchapter-head">
+        <span class="subchapter-eyebrow">In context</span>
+        <h3>LVN &middot; <em>Speed lane or trapdoor</em></h3>
+        <p>Low Volume Nodes either accelerate price or reject it hard. The difference is context, acceptance, and who is pressing the tape.</p>
+      </div>
+      <div class="concepts-grid">
+        <div class="concept-card">
+          <div class="number">01</div>
+          <h3>Speed Zone</h3>
+          <p>When price enters an LVN with momentum and finds no meaningful opposing participation, it usually travels fast. Once through, the next HVN or POC becomes the first structural target.</p>
+        </div>
+        <div class="concept-card">
+          <div class="number">02</div>
+          <h3>Rejection Point</h3>
+          <p>At the edge of a prior distribution, an LVN can behave like a trapdoor that never opens. Price probes it, fails to gain acceptance, and snaps back into the prior value area.</p>
+        </div>
+        <div class="concept-card">
+          <div class="number">03</div>
+          <h3>Context Shift</h3>
+          <p>An LVN break often signals balance turning into imbalance. A failed break signals the opposite: a breakout that could not hold and a likely return to value.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-box reveal">
+      <div>
+        <div class="left-label">The Virgin POC</div>
+        <div class="left-quote">&ldquo;A POC that was never retested still owes the market a visit. Price remembers it like a magnet remembers iron.&rdquo;</div>
+      </div>
+      <div class="right-content">
+        <div class="step"><span class="step-num">01 &middot; </span><span class="step-title">Definition</span><p>A prior session&rsquo;s <span class="key-level poc">POC</span> that price has not traded back through since it printed. It sits untouched in the composite, unfinished business.</p></div>
+        <div class="step"><span class="step-num">02 &middot; </span><span class="step-title">The pull</span><p>Virgin POCs tend to get tested. The auction prefers symmetry: an accepted price that was the day&rsquo;s fair value rarely stays unvisited for long. Multi-day rotations magnetise toward them.</p></div>
+        <div class="step"><span class="step-num">03 &middot; </span><span class="step-title">Use it</span><p>Mark every virgin <span class="key-level poc">POC</span> in your last 5&ndash;10 sessions. They are higher-priority targets than untested HVNs because they carry both volume <em>and</em> the &ldquo;unfinished&rdquo; gravity.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="continuation">
+    <div class="reveal"><div class="section-label">Chapter 04</div><h2 class="section-title">Multi-Session <em>Continuation</em></h2><p class="section-desc">Migration is one day&rsquo;s read. Continuation is the read across days. Markets carry momentum across sessions like a truck at speed carries inertia. The trend does not stop on the first push back.</p></div>
+
+    <div class="principle-box reveal">
+      <div>
+        <div class="left-label">The drift principle</div>
+        <div class="left-quote">&ldquo;Even when we start to brake at 200&nbsp;km/h, there is a drift. We cannot come to a stop immediately.&rdquo;</div>
+        <p style="font-size:.85rem;color:var(--text-muted);margin-top:1.25rem;line-height:1.65">A trend cannot be reversed at the first push-back any more than a truck at 200&nbsp;km/h can stop on a dime. Trade <em>with</em> the drift until the engine genuinely slows.</p>
+      </div>
+      <div class="right-content">
+        <div class="step"><span class="step-num">01 · </span><span class="step-title">Read the previous sessions</span><p>Context is not yesterday. Context is the previous sessions stacked: which side has been winning, and where has value been migrating? That is the bias entering today.</p></div>
+        <div class="step"><span class="step-num">02 · </span><span class="step-title">Direction in motion stays in motion</span><p>If sellers won the prior session and today opens with sellers defending the <span class="key-level vah">VAH</span>, the inertia is intact. The default expectation is more downside, not a reversal.</p></div>
+        <div class="step"><span class="step-num">03 · </span><span class="step-title">Reversals respect inertia</span><p>A real reversal must absorb the carry first. One sharp counter-rotation rarely flips the regime. The engine has to slow before it can change direction.</p></div>
+      </div>
+    </div>
+
+    <div class="continuation-visual reveal placeholder-visual">
+      <div class="cv-placeholder-inner">
+        <div class="cv-placeholder-eyebrow">Diagram coming soon</div>
+        <h4>Bearish Continuation &middot; Anatomy of the Re-Test</h4>
+        <p class="cv-sub">Prior session sellers win &middot; Current session sellers defend the prior <span class="key-level vah">VAH</span>↔<span class="key-level poc">POC</span> wall</p>
+      </div>
+    </div>
+
+    <div class="concepts-grid reveal">
+      <div class="concept-card">
+        <div class="number">01</div>
+        <h3>Previous Session Context</h3>
+        <p>Before reading today&rsquo;s profile, mark the previous sessions: who won, where value migrated, and where prior <span class="key-level poc">POCs</span> sit. The stack of these levels is your map.</p>
+      </div>
+
+      <div class="concept-card">
+        <div class="number">02</div>
+        <h3>The Continuation Read</h3>
+        <p>The prior session closes below value, sellers in control. Today opens with sellers defending the prior <span class="key-level vah">VAH</span>. That defense is the seller&rsquo;s footprint. The regime is continuing.</p>
+      </div>
+
+      <div class="concept-card">
+        <div class="number">03</div>
+        <h3>Where the Wall Lives</h3>
+        <p>On bearish continuation, the wall sellers defend sits between the prior <span class="key-level poc">POC</span> and the prior <span class="key-level vah">VAH</span>. On bullish continuation, it&rsquo;s between the prior <span class="key-level poc">POC</span> and the prior <span class="key-level val">VAL</span>. That zone is where the carry is offered to you again.</p>
+      </div>
+    </div>
+
+    <div class="migration-box reveal">
+      <div class="migration-header"><h3>Two Faces of Continuation</h3><div class="mig-sub">The standard re-test versus the super-directional sprint</div></div>
+      <div class="migration-grid">
+        <div class="migration-cell ranging"><h4>Standard Continuation</h4><div class="mig-label">Re-test &amp; carry</div><p>The common case after two same-direction sessions. The market pulls back to the prior day's <span class="key-level poc">POC</span>↔<span class="key-level vah">VAH</span> band (shorts) or <span class="key-level poc">POC</span>↔<span class="key-level val">VAL</span> band (longs), defends it, and continues.</p><div class="mig-rule"><strong>For bearish continuation, sellers defend:</strong></div><div class="mig-check"><span class="ck">✓</span>Prior session <span class="key-level vah">VAH</span> as the ceiling</div><div class="mig-check"><span class="ck">✓</span>Prior session <span class="key-level poc">POC</span> as the floor of the wall</div><div class="mig-check"><span class="ck">✓</span>Re-test into this band is the entry, not the exit</div><div class="mig-rule" style="margin-top:.75rem"><strong>For bullish continuation:</strong> mirror it. Buyers defend the prior <span class="key-level val">VAL</span>↔<span class="key-level poc">POC</span> band.</div><p style="margin-top:.75rem">This is the bread-and-butter trend-follow setup. Trade <em>with</em> the carry as it bounces off the prior shelf.</p></div>
+        <div class="migration-cell trending"><h4>Super-Directional Day</h4><div class="mig-label">No retest</div><p>The minority case. The market does not respect the standard wall. It rejects the far edge of prior value (<span class="key-level val">VAL</span> for shorts, <span class="key-level vah">VAH</span> for longs) and goes. No re-test, no second chance.</p><div class="mig-rule"><strong>What to look for:</strong></div><div class="mig-check"><span class="ck">✓</span>Open outside prior value with no acceptance attempt</div><div class="mig-check"><span class="ck">✓</span>Far edge rejected on the first probe</div><div class="mig-check"><span class="ck">✓</span>Volume builds away from the prior day immediately</div><div class="mig-rule" style="margin-top:.75rem"><strong>Reality check:</strong> super-directional days are rare. Do not pre-position for them. If you miss the open, you miss the day.</div><p style="margin-top:.75rem">Recognise it after the fact and stand aside from the standard re-test trade. The wall is not going to hold.</p></div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="strategy">
+    <div class="reveal"><div class="section-label">Chapter 05</div><h2 class="section-title"><em>Ranging</em>, Breakout &amp; Strategy</h2><p class="section-desc">Two modes of the auction: rotating within established value, or breaking out to discover new. Two reads tell you which mode you are in: where the day opens, and where value has migrated.</p></div>
+
+    <div class="migration-box reveal">
+      <div class="migration-header"><h3>Reading Balance vs Imbalance</h3><div class="mig-sub">Open location at the bell &middot; value migration across the day</div></div>
+      <div class="migration-grid">
+        <div class="migration-cell ranging">
+          <h4>Balance: Stay Inside Value</h4>
+          <div class="mig-label">Open inside &middot; value areas overlap</div>
+          <p>The session opens inside the prior value area and today&rsquo;s VAH, VAL, and POC stay <strong>inside or largely overlapping</strong> yesterday&rsquo;s. The auction is satisfied with current fair value. Rotation is the default.</p>
+          <div class="mig-rule"><strong>Signal stack:</strong></div>
+          <div class="mig-check"><span class="ck">✓</span>Open price inside prior <span class="key-level vah">VAH</span>↔<span class="key-level val">VAL</span> band</div>
+          <div class="mig-check"><span class="ck">✓</span>Today&rsquo;s <span class="key-level vah">VAH</span>, <span class="key-level val">VAL</span>, <span class="key-level poc">POC</span> all sit inside prior value</div>
+          <div class="mig-check"><span class="ck">✓</span>No directional drift of value across the session</div>
+          <div class="mig-rule" style="margin-top:.75rem"><strong>Practical read:</strong> fade the edges, target the vol-weighted <span class="key-level poc">POC</span>. An LVN just beyond the edge is your invalidation zone.</div>
+        </div>
+        <div class="migration-cell trending">
+          <h4>Imbalance: Value is Migrating</h4>
+          <div class="mig-label">Open outside &middot; value shifts directionally</div>
+          <p>The session opens outside prior value, <em>or</em> all three of VAH, VAL, POC shift in one direction. The auction is testing new prices and finding acceptance. That is trend.</p>
+          <div class="mig-rule"><strong>For longs, all three must confirm:</strong></div>
+          <div class="mig-check"><span class="ck">✓</span><span class="key-level vah">VAH</span> above previous <span class="key-level vah">VAH</span></div>
+          <div class="mig-check"><span class="ck">✓</span><span class="key-level val">VAL</span> above previous <span class="key-level val">VAL</span></div>
+          <div class="mig-check"><span class="ck">✓</span><span class="key-level poc">POC</span> above previous <span class="key-level poc">POC</span></div>
+          <div class="mig-rule" style="margin-top:.75rem"><strong>For shorts:</strong> all three below previous levels. If only one or two shift, migration is <em>incomplete</em>. Treat with caution.</div>
+          <p style="margin-top:.75rem">Trade <em>with</em> the migration. LVN pullbacks and acceptance tests become continuation entries, not automatic fades.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="range-break-container reveal">
+      <div class="rb-panel"><h4>Mean Reversion</h4><div class="rb-sub">Rotating within value</div><svg class="rb-svg" viewBox="0 0 420 300" fill="none"><defs><marker id="aR" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#EF5350" opacity=".8"/></marker><marker id="aG" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="#4CAF50" opacity=".8"/></marker></defs><g opacity=".55"><rect x="0" y="30" width="14" rx="1" height="9" fill="#D4A843" opacity=".2"/><rect x="0" y="41" width="24" rx="1" height="9" fill="#D4A843" opacity=".25"/><rect x="0" y="52" width="40" rx="1" height="9" fill="#D4A843" opacity=".35"/><rect x="0" y="63" width="58" rx="1" height="9" fill="#D4A843" opacity=".45"/><rect x="0" y="74" width="78" rx="1" height="9" fill="#D4A843" opacity=".55"/><rect x="0" y="85" width="92" rx="1" height="9" fill="#D4A843" opacity=".65"/><rect x="0" y="96" width="104" rx="1" height="9" fill="#D4A843" opacity=".75"/><rect x="0" y="107" width="115" rx="1" height="11" fill="#D4A843" opacity=".95"/><rect x="0" y="120" width="108" rx="1" height="9" fill="#D4A843" opacity=".8"/><rect x="0" y="131" width="96" rx="1" height="9" fill="#D4A843" opacity=".7"/><rect x="0" y="142" width="82" rx="1" height="9" fill="#D4A843" opacity=".55"/><rect x="0" y="153" width="64" rx="1" height="9" fill="#D4A843" opacity=".45"/><rect x="0" y="164" width="46" rx="1" height="9" fill="#D4A843" opacity=".35"/><rect x="0" y="175" width="28" rx="1" height="9" fill="#D4A843" opacity=".25"/><rect x="0" y="186" width="16" rx="1" height="9" fill="#D4A843" opacity=".2"/></g><text x="48" y="116" font-family="Playfair Display,serif" font-size="13" fill="#D4A843" opacity=".4" font-style="italic">70%</text><line x1="0" y1="60" x2="420" y2="60" stroke="#EF5350" stroke-width="1" stroke-dasharray="6,4" opacity=".6"/><rect x="355" y="50" width="48" height="18" rx="4" fill="#EF5350" opacity=".12" stroke="#EF5350" stroke-width=".5"/><text x="379" y="63" font-family="JetBrains Mono,monospace" font-size="9" fill="#EF5350" text-anchor="middle" letter-spacing="1">VAH</text><line x1="0" y1="178" x2="420" y2="178" stroke="#4CAF50" stroke-width="1" stroke-dasharray="6,4" opacity=".6"/><rect x="355" y="168" width="48" height="18" rx="4" fill="#4CAF50" opacity=".12" stroke="#4CAF50" stroke-width=".5"/><text x="379" y="181" font-family="JetBrains Mono,monospace" font-size="9" fill="#4CAF50" text-anchor="middle" letter-spacing="1">VAL</text><line x1="0" y1="112" x2="420" y2="112" stroke="#D4A843" stroke-width=".5" opacity=".2"/><text x="379" y="108" font-family="JetBrains Mono,monospace" font-size="7" fill="#D4A843" opacity=".4" text-anchor="middle" letter-spacing="1">POC</text><rect x="125" y="60" width="235" height="118" fill="#D4A843" opacity=".025"/><polyline points="135,68 152,80 163,62 182,100 198,150 210,172 222,165 235,90 248,65 260,72 275,140 288,170 298,158 312,85 325,63 338,75 350,120" stroke="#EAE6DE" stroke-width="1.8" fill="none" opacity=".75" stroke-linejoin="round" stroke-linecap="round"/><line x1="163" y1="48" x2="163" y2="62" stroke="#EF5350" stroke-width="1.5" marker-end="url(#aR)" opacity=".65"/><line x1="248" y1="48" x2="248" y2="65" stroke="#EF5350" stroke-width="1.5" marker-end="url(#aR)" opacity=".65"/><line x1="325" y1="48" x2="325" y2="63" stroke="#EF5350" stroke-width="1.5" marker-end="url(#aR)" opacity=".65"/><line x1="210" y1="195" x2="210" y2="172" stroke="#4CAF50" stroke-width="1.5" marker-end="url(#aG)" opacity=".65"/><line x1="288" y1="195" x2="288" y2="170" stroke="#4CAF50" stroke-width="1.5" marker-end="url(#aG)" opacity=".65"/><text x="210" y="260" font-family="DM Sans,sans-serif" font-size="8.5" fill="#918A7C" text-anchor="middle" letter-spacing="2">PRICE ROTATES WITHIN VALUE AREA</text></svg><p class="rb-desc">Price bounces between VAH and VAL, rejected at the edges. The value area holds, fade premium, buy discount, target POC.</p></div>
+      <div class="rb-panel"><h4>Value Acceptance</h4><div class="rb-sub">Breaking out · retest · new value</div><svg class="rb-svg" viewBox="0 0 420 300" fill="none"><defs><marker id="aR2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#EF5350" opacity=".6"/></marker><marker id="aG2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#4CAF50" opacity=".6"/></marker></defs><g opacity=".5"><rect x="0" y="12" width="12" rx="1" height="9" fill="#D4A843" opacity=".2"/><rect x="0" y="23" width="24" rx="1" height="9" fill="#D4A843" opacity=".3"/><rect x="0" y="34" width="42" rx="1" height="9" fill="#D4A843" opacity=".4"/><rect x="0" y="45" width="60" rx="1" height="9" fill="#D4A843" opacity=".5"/><rect x="0" y="56" width="78" rx="1" height="9" fill="#D4A843" opacity=".6"/><rect x="0" y="67" width="92" rx="1" height="9" fill="#D4A843" opacity=".7"/><rect x="0" y="78" width="105" rx="1" height="11" fill="#D4A843" opacity=".9"/><rect x="0" y="91" width="96" rx="1" height="9" fill="#D4A843" opacity=".7"/><rect x="0" y="102" width="78" rx="1" height="9" fill="#D4A843" opacity=".55"/><rect x="0" y="113" width="55" rx="1" height="9" fill="#D4A843" opacity=".4"/><rect x="0" y="124" width="35" rx="1" height="9" fill="#D4A843" opacity=".3"/><rect x="0" y="135" width="18" rx="1" height="9" fill="#D4A843" opacity=".2"/></g><line x1="0" y1="38" x2="350" y2="38" stroke="#EF5350" stroke-width="1" stroke-dasharray="6,4" opacity=".45"/><rect x="352" y="28" width="48" height="18" rx="4" fill="#EF5350" opacity=".12" stroke="#EF5350" stroke-width=".5"/><text x="376" y="41" font-family="JetBrains Mono,monospace" font-size="9" fill="#EF5350" text-anchor="middle" letter-spacing="1">VAH</text><line x1="0" y1="84" x2="350" y2="84" stroke="#D4A843" stroke-width="1" stroke-dasharray="4,3" opacity=".35"/><rect x="352" y="74" width="48" height="18" rx="4" fill="#D4A843" opacity=".1" stroke="#D4A843" stroke-width=".5"/><text x="376" y="87" font-family="JetBrains Mono,monospace" font-size="9" fill="#D4A843" text-anchor="middle" letter-spacing="1" opacity=".55">POC</text><line x1="0" y1="130" x2="350" y2="130" stroke="#4CAF50" stroke-width="1" stroke-dasharray="6,4" opacity=".65"/><rect x="352" y="120" width="48" height="18" rx="4" fill="#4CAF50" opacity=".12" stroke="#4CAF50" stroke-width=".5"/><text x="376" y="133" font-family="JetBrains Mono,monospace" font-size="9" fill="#4CAF50" text-anchor="middle" letter-spacing="1">VAL</text><rect x="115" y="38" width="200" height="92" fill="#D4A843" opacity=".02"/><polyline points="125,48 140,58 150,42 165,80 178,115 186,125 195,112 208,58 218,42 228,50 240,95 250,122 258,130" stroke="#EAE6DE" stroke-width="1.5" fill="none" opacity=".6" stroke-linejoin="round" stroke-linecap="round"/><line x1="150" y1="25" x2="150" y2="42" stroke="#EF5350" stroke-width="1.5" marker-end="url(#aR2)" opacity=".5"/><line x1="218" y1="25" x2="218" y2="42" stroke="#EF5350" stroke-width="1.5" marker-end="url(#aR2)" opacity=".5"/><line x1="186" y1="148" x2="186" y2="125" stroke="#4CAF50" stroke-width="1.5" marker-end="url(#aG2)" opacity=".5"/><circle cx="258" cy="130" r="5" fill="none" stroke="#EF5350" stroke-width="1.5" opacity=".85"/><circle cx="258" cy="130" r="2" fill="#EF5350" opacity=".85"/><polyline points="258,130 263,143 267,156 270,166 272,172" stroke="#EF5350" stroke-width="2.2" fill="none" opacity=".85" stroke-linejoin="round" stroke-linecap="round"/><polyline points="272,172 268,158 264,143 261,133 259,130" stroke="#EF5350" stroke-width="1.6" fill="none" opacity=".5" stroke-dasharray="4,3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="259" cy="131" r="4" fill="none" stroke="#EF5350" stroke-width="1.2" opacity=".65"/><circle cx="259" cy="131" r="1.5" fill="#EF5350" opacity=".65"/><text x="237" y="148" font-family="JetBrains Mono,monospace" font-size="7" fill="#EF5350" opacity=".45" text-anchor="middle" letter-spacing="1.5">retest</text><polyline points="259,131 263,142 268,158 274,178 280,200 286,222 292,242 297,258" stroke="#EF5350" stroke-width="2.2" fill="none" opacity=".85" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280" cy="200" r="4" fill="none" stroke="#EF5350" stroke-width="1.2" opacity=".6"/><circle cx="280" cy="200" r="1.5" fill="#EF5350" opacity=".6"/><circle cx="297" cy="258" r="4" fill="none" stroke="#EF5350" stroke-width="1.2" opacity=".5"/><circle cx="297" cy="258" r="1.5" fill="#EF5350" opacity=".5"/><g opacity=".3"><rect x="282" y="196" width="30" rx="1" height="7" fill="#EF5350"/><rect x="282" y="205" width="46" rx="1" height="7" fill="#EF5350" opacity=".8"/><rect x="282" y="214" width="56" rx="1" height="7" fill="#EF5350" opacity=".6"/><rect x="282" y="223" width="46" rx="1" height="7" fill="#EF5350" opacity=".5"/><rect x="282" y="232" width="30" rx="1" height="7" fill="#EF5350" opacity=".3"/></g><text x="368" y="218" font-family="DM Sans,sans-serif" font-size="7.5" fill="#EF5350" opacity=".55" letter-spacing="1.5">NEW</text><text x="368" y="228" font-family="DM Sans,sans-serif" font-size="7.5" fill="#EF5350" opacity=".55" letter-spacing="1.5">VALUE</text><text x="210" y="290" font-family="DM Sans,sans-serif" font-size="8.5" fill="#918A7C" text-anchor="middle" letter-spacing="2">BREAKDOWN · RETEST · NEW FAIR VALUE</text></svg><p class="rb-desc">Price breaks through VAL, retests it from below, gets rejected, and builds volume at new lower levels. The old discount is the new premium.</p></div>
+    </div>
+    <div class="strategy-cards reveal">
+      <a class="strategy-card mr" href="/balance-model/"><div class="icon-area">↔</div><h3>Mean Reversion Model <span class="sc-link-tag">Balance Model →</span></h3><div class="condition">Balanced · Ranging · Rotational</div><p>When in balance, the market rotates between the edges. Fade premium, buy discount, target POC.</p><ul class="steps"><li>Identify balanced profile (D-shape) and overlapping value areas</li><li>Wait for price to reach VAH (premium) or VAL (discount)</li><li>Confirm absorption at the edge, passive orders holding</li><li>Enter toward POC with tight stop beyond the value edge</li><li>Target opposite edge or POC, manage at mid-range</li></ul></a>
+      <a class="strategy-card bo" href="/momentum-model/"><div class="icon-area">→</div><h3>Breakout &amp; Acceptance Model <span class="sc-link-tag">Momentum Model →</span></h3><div class="condition">Imbalanced · Trending · Directional</div><p>When the market breaks out and all three levels migrate, VAH, VAL, POC, it is searching for new fair value. Follow the direction.</p><ul class="steps"><li>Identify value area migration, all three levels shifting directionally</li><li>Confirm acceptance, volume building outside the prior value area</li><li>Look for pullback to newly established POC or breakout edge</li><li>Enter on order flow confirmation at the pullback level</li><li>Target next key level from a higher fractal, trail with structure</li></ul></a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="fractals">
+    <div class="reveal"><div class="section-label">Chapter 06</div><h2 class="section-title">Framework &amp; <em>Execution</em></h2><p class="section-desc">Start from the biggest picture and drill down. At each level identify value area, premium, and discount. Key levels are where multiple fractals overlap. At the bottom of the drill-down, order flow times the entry.</p></div>
+    <div class="fractal-timeline reveal">
+      <div class="fractal-level"><div class="dot"></div><h3>Monthly Composite</h3><div class="timeframe">Macro Structure · Institutional Positioning</div><p>The monthly composite reveals where the largest participants have built positions. These levels frame everything below them.</p><div class="key-box"><strong>Mark:</strong> Monthly <span class="key-level vah">VAH</span> <span class="key-level poc">POC</span> <span class="key-level val">VAL</span>. Price above monthly VAH = macro premium. Below monthly VAL = macro discount.</div></div>
+      <div class="fractal-level"><div class="dot"></div><h3>Weekly Composite</h3><div class="timeframe">Swing Context · Directional Bias</div><p>Where is this week's value developing relative to last week? A shift in the weekly value area signals acceptance of new prices.</p><div class="key-box"><strong>Overlay:</strong> Where do weekly and monthly <span class="key-level vah">VAH</span> / <span class="key-level val">VAL</span> converge? These confluences are the strongest levels.</div></div>
+      <div class="fractal-level"><div class="dot"></div><h3>Daily Profile</h3><div class="timeframe">Session Framing · Key Level Identification</div><p>Frame the prior session's value area. Find levels with two or more reactions across sessions. Check whether VAH, VAL, and POC are all shifting in one direction. That is migration.</p><div class="key-box"><strong>Key Level Rule:</strong> A level becomes key when it has caused two or more reactions. Overlapping <span class="key-level vah">VAH</span> / <span class="key-level val">VAL</span> / <span class="key-level poc">POC</span> from different timeframes = highest-probability zones.</div></div>
+      <div class="fractal-level"><div class="dot"></div><h3>Globex / Pre-Market</h3><div class="timeframe">Electronic Session · Overnight Context</div><p>Before cash opens, mark the Globex session's value area. Where did overnight activity establish value?</p><div class="key-box"><strong>Frame:</strong> Globex <span class="key-level vah">VAH</span> and <span class="key-level val">VAL</span> as immediate premium and discount. Opening inside Globex value = balance. Outside = gap scenario.</div></div>
+      <div class="fractal-level"><div class="dot"></div><h3>Initial Balance (First 30 Min)</h3><div class="timeframe">IB · Opening Range · Directional Permission</div><p>Observe for the first 30 minutes. Let the IB print before committing to a model. IB width and location determines the playbook.</p><div class="key-box"><strong>Bias Filter:</strong> Narrow IB favors breakout. Wide IB favors rotation. IB break and accept = trend-follow. IB rejection = mean-revert the edges.</div></div>
+      <div class="fractal-level"><div class="dot"></div><h3>Intraday Movement Legs</h3><div class="timeframe">Micro Structure · Execution Level</div><p>Profile each swing. The micro <span class="key-level poc">POC</span> within a leg is where the move found agreement. On pullbacks, it becomes support or resistance.</p><div class="key-box"><strong>Execution:</strong> At key levels, switch to order flow. Watch for absorption and aggression. The trigger is below.</div></div>
+    </div>
+
+    <div class="migration-box reveal" style="margin-top:3rem">
+      <div class="migration-header"><h3>Choose the Model</h3><div class="mig-sub">After the IB prints, one of two reads applies</div></div>
+      <div class="migration-grid">
+        <div class="migration-cell ranging">
+          <h4>Mean Reversion</h4>
+          <div class="mig-label">Inside value · overlapping value areas</div>
+          <p>Fade premium, buy discount, target POC. Stop beyond the value edge.</p>
+          <div class="mig-check"><span class="ck">✓</span>Open inside prior <span class="key-level vah">VAH</span>↔<span class="key-level val">VAL</span></div>
+          <div class="mig-check"><span class="ck">✓</span>Today's value areas largely overlapping prior</div>
+          <div class="mig-check"><span class="ck">✓</span>No directional drift of value across the session</div>
+        </div>
+        <div class="migration-cell trending">
+          <h4>Trend Follow</h4>
+          <div class="mig-label">Value migrating · all three levels shifting</div>
+          <p>Trade with the migration. LVN pullbacks and acceptance tests are continuation entries.</p>
+          <div class="mig-check"><span class="ck">✓</span>All three (<span class="key-level vah">VAH</span>, <span class="key-level val">VAL</span>, <span class="key-level poc">POC</span>) shifting in one direction</div>
+          <div class="mig-check"><span class="ck">✓</span>Volume accepting outside the prior value area</div>
+          <div class="mig-check"><span class="ck">✓</span>If only one or two shift, migration is incomplete</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="interactive-section reveal" style="margin-top:2rem">
+      <div class="tab-bar"><button class="tab active" data-tab="session">Session Workflow</button><button class="tab" data-tab="triggers">Order Flow Triggers</button></div>
+      <div class="tab-content active" id="tab-session"><h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.5rem">During the Session</h3><p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1rem">The first 30 minutes are observational. Let the IB print, then commit to a model.</p><ul class="checklist"><li>First 30 min: observe, let the IB establish, mean-revert edges only</li><li>After IB: measure width vs average. Narrow = breakout tendency. Wide = rotation tendency.</li><li>Choose model: mean-reverting within value or trend-following a breakout</li><li>Profile each movement leg, build micro volume profiles on every swing</li><li>At key levels, switch to order flow. Watch for absorption and aggression.</li><li>If price accepts outside value, update model. Value is migrating.</li><li>Target next key level, risk at micro-<span class="key-level poc">POC</span> of entry leg</li></ul></div>
+      <div class="tab-content" id="tab-triggers"><h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.5rem">Order Flow Triggers</h3><p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1rem">Level found via the fractal drill-down. Now time the entry with order flow.</p><ul class="checklist"><li><strong class="gold">Absorption:</strong> Large passive orders absorbing aggressive flow at a key level. The level holds.</li><li><strong class="gold">Exhaustion:</strong> Aggressive orders hitting the level repeatedly, failing to move price. Participants trapped.</li><li><strong class="gold">Flip:</strong> After absorption, aggression shifts to the opposite side. The turning point.</li><li><strong class="gold">Delta Divergence:</strong> Price makes a new extreme but delta diverges. Momentum fading.</li><li><strong class="gold">Stacked Bids/Asks:</strong> Passive orders stacking at your level. Institutional participation.</li><li><strong class="gold">Sweep &amp; Reclaim:</strong> Price sweeps beyond key level, triggers stops, reclaims. Liquidity grab complete.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <footer>
+    <div class="footer-logo">Volume Profile</div>
+    <div class="footer-tagline">Auction Market Theory · Fractal Value Analysis · Order Flow Execution</div>
+    <p class="footer-heart">Made with <span>❤️</span> for the Blood, Sweat & Scalps community</p>
+  </footer>
+
+<script>
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const t = tab.dataset.tab;
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + t).classList.add('active');
+      });
+    });
+
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    const vpData = [
+      {vol:12,zone:'premium'},{vol:18,zone:'premium'},{vol:28,zone:'premium'},{vol:42,zone:'vah'},
+      {vol:58,zone:'value'},{vol:72,zone:'value'},{vol:85,zone:'value'},{vol:100,zone:'poc'},
+      {vol:82,zone:'value'},{vol:68,zone:'value'},{vol:52,zone:'value'},{vol:38,zone:'val'},
+      {vol:24,zone:'discount'},{vol:14,zone:'discount'},{vol:8,zone:'discount'},{vol:5,zone:'discount'}
+    ];
+    const vpC = document.getElementById('vpBars'), vpR = document.getElementById('vpRight');
+    const mx = Math.max(...vpData.map(d => d.vol));
+    vpData.forEach(d => {
+      const row = document.createElement('div'); row.className = 'vp-bar-row';
+      const bar = document.createElement('div'); bar.className = 'vp-bar';
+      // POC protrudes: normal bars scale to 88% max width, POC bar goes to 100% — visibly past the rest
+      const widthPct = d.zone === 'poc' ? 100 : (d.vol / mx * 88);
+      bar.style.width = widthPct + '%';
+      const colors = { premium:'rgba(239,83,80,0.30)', vah:'rgba(239,83,80,0.55)', value:'rgba(212,168,67,0.28)', poc:'var(--gold)', val:'rgba(76,175,80,0.55)', discount:'rgba(76,175,80,0.28)' };
+      bar.style.background = colors[d.zone];
+      if (d.zone === 'poc') bar.classList.add('is-poc');
+      row.appendChild(bar); vpC.appendChild(row);
+    });
+    const rowH = 24; vpR.style.height = (vpData.length * rowH) + 'px';
+    // Reference lines + label chips. The line stops short of the chip so it doesn't penetrate it.
+    function addLine(idx, label, color) {
+      const y = idx * rowH + 12;
+      const line = document.createElement('div'); line.className = 'vp-hline'; line.style.top = y + 'px';
+      line.style.borderTop = label === 'POC' ? '1px solid ' + color : '1px dashed ' + color;
+      line.style.opacity = label === 'POC' ? '.8' : '.6';
+      const lbl = document.createElement('div'); lbl.className = 'vp-hline-label'; lbl.style.top = y + 'px'; lbl.style.color = color;
+      lbl.style.background = color + '1A'; lbl.style.border = '1px solid ' + color + '55'; lbl.textContent = label;
+      vpR.appendChild(line); vpR.appendChild(lbl);
+    }
+    addLine(vpData.findIndex(d => d.zone === 'vah'), 'VAH', '#EF5350');
+    addLine(vpData.findIndex(d => d.zone === 'poc'), 'POC', '#D4A843');
+    addLine(vpData.findIndex(d => d.zone === 'val'), 'VAL', '#4CAF50');
+
+    const hvnBars=[8,18,35,60,85,100,95,78,48,25,10], lvnBars=[80,45,15,5,3,2,3,5,15,45,80];
+    [{id:'hvnVisual',bars:hvnBars,c:'var(--gold)'},{id:'lvnVisual',bars:lvnBars,c:'var(--cyan)'}].forEach(cfg => {
+      const el = document.getElementById(cfg.id), m = Math.max(...cfg.bars);
+      cfg.bars.forEach(v => { const b = document.createElement('div'); b.className = cfg.id === 'hvnVisual' ? 'nhbar' : 'nhbar'; b.style.width = (v / m * 100) + '%'; b.style.background = cfg.c; b.style.opacity = .2 + (v / m) * .75; el.appendChild(b); });
+    });
+
+    const profiles = [
+      {name:'D-Shape (Balanced)',tag:'Ranging',tagClass:'neutral',desc:'Symmetric bell curve. Market in balance, rotating between VAH and VAL. Mean reversion is the play.',bars:[5,10,20,38,62,85,100,85,62,38,20,10,5],color:'var(--gold)'},
+      {name:'P-Shape (Bullish)',tag:'Acceptance Up',tagClass:'bullish',desc:'Volume builds at the top. Price drove up and built acceptance at higher value — value migrating up. Often a short-covering print; chase-buyers up high can become trapped if higher value does not hold.',bars:[100,95,88,75,55,35,18,10,5,3,2,1,1],color:'var(--green)'},
+      {name:'b-Shape (Bearish)',tag:'Acceptance Down',tagClass:'bearish',desc:'Volume builds at the bottom. Price drove down and built acceptance at lower value — value migrating down. Often a long-liquidation print; late sellers down low can become trapped if lower value does not hold.',bars:[1,1,2,3,5,10,18,35,55,75,88,95,100],color:'var(--red)'},
+      {name:'B-Shape (Bimodal)',tag:'Consolidation',tagClass:'info',desc:'Two peaks with a thin valley between. Two competing value areas, indecision. Watch for a breakout from one.',bars:[25,55,88,100,70,22,8,22,70,100,88,55,25],color:'var(--cyan)'}
+    ];
+    const ptC = document.getElementById('profileTypes');
+    profiles.forEach(p => {
+      const card = document.createElement('div'); card.className = 'profile-type';
+      const vis = document.createElement('div'); vis.className = 'profile-visual-h';
+      const m = Math.max(...p.bars);
+      p.bars.forEach(v => { const b = document.createElement('div'); b.className = 'hbar'; b.style.width = (v / m * 100) + '%'; b.style.background = p.color; b.style.opacity = .2 + (v / m) * .75; vis.appendChild(b); });
+      const tag = document.createElement('span'); tag.className = 'tag ' + p.tagClass; tag.textContent = p.tag;
+      const ti = document.createElement('h4'); ti.textContent = p.name;
+      const de = document.createElement('p'); de.textContent = p.desc;
+      card.appendChild(vis); card.appendChild(tag); card.appendChild(ti); card.appendChild(de); ptC.appendChild(card);
+    });
+</script>
+<script>
+(() => {
+  const SUITE_ANALYTICS_VISIT_URL = '/journal/api/visit';
+  const pathName = (window.location.pathname || '/').replace(/^\/|\/$/g, '') || 'home';
+
+  function trackSuiteVisit() {
+    const payload = {
+      path: pathName,
+      page: window.location.pathname || `/${pathName}/`,
+      referrer: document.referrer || '',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      language: navigator.language || '',
+      screen: window.screen?.width && window.screen?.height ? `${window.screen.width}x${window.screen.height}` : '',
+    };
+
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        navigator.sendBeacon(SUITE_ANALYTICS_VISIT_URL, blob);
+        return;
+      }
+    } catch {}
+
+    fetch(SUITE_ANALYTICS_VISIT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', trackSuiteVisit, { once: true });
+  } else {
+    trackSuiteVisit();
+  }
+})();
+</script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Volume Profile":"体积概况","Auction Market Theory · Volume Profile · Order Flow":"拍卖市场理论 · 成交量概况 · 订单流","Read the":"阅读","Auction":"拍卖","Find":"寻找","Fair Value":"公允价值","A fractal method for discovering bias, key levels, and high-probability trades through composite volume profiles, from the monthly down to every movement leg.":"一种分形方法，用于通过综合成交量概况（从每月下跌到每个走势阶段）发现偏差、关键水平和高概率交易。","Explore":"探索","Chapters":"章节","Reading the Profile":"阅读简介","Profile Distributions":"概况分布","HVN &amp; LVN":"高值和低值","Multi-Session Continuation":"多会话延续","Ranging, Breakout &amp; Strategy":"范围、突破和策略","Framework &amp; Execution":"框架与执行","Chapter 01":"第01章","Reading the":"正在阅读","Profile":"轮廓","Every market is an auction. Price moves to facilitate trade between buyers and sellers, and the volume profile records where the most business was transacted. Learn the language of the auction first. Then read every shape it makes.":"每个市场都是一场拍卖。价格变动促进了买家和卖家之间的交易，成交量概况记录了交易最多的地方。首先学习拍卖的语言。然后阅读它形成的每个形状。","Session Volume Profile":"会话量概况","Horizontal volume · VAH / POC / VAL reference lines":"水平体积·VAH/POC/VAL参考线","(POC)":"（POC）","The Point of Control is the price with the highest traded volume. The market&rsquo;s consensus on fair value. Price gravitates toward the POC when rotational.":"控制点是交易量最高的价格。市场对公允价值的共识。当价格旋转时，价格会倾向于 POC。","Value Area":"价值区","(VA)":"（弗吉尼亚州）","The range containing 70% of all traded volume, bounded by":"该范围包含所有交易量的 70%，边界为","and":"和",". Outside this range, price trades away from the consensus.":"。在此范围之外，价格交易偏离共识。","Price Discovery":"价格发现","When the market rejects a price (low volume, quick withdrawal) it signals discovery. The auction probes until it finds acceptance at new levels.":"当市场拒绝某个价格（低成交量、快速撤回）时，就标志着发现。拍卖会进行探索，直到找到新水平的接受为止。","Acceptance vs. Rejection":"接受与拒绝","Acceptance means time and volume at a price. Rejection means a quick departure with thin volume. The profile records this permanently.":"接受意味着时间和数量的价格。拒绝意味着成交量稀少的快速离开。配置文件会永久记录这一点。","Balance &amp; Imbalance":"平衡与不平衡","Balanced markets rotate between VAH and VAL. Imbalanced markets break out, accept new prices, and search for new fair value. That is trend.":"平衡市场在 VAH 和 VAL 之间轮换。不平衡的市场爆发，接受新的价格，并寻找新的公允价值。这就是趋势。","Composite Profiles":"复合型材","Aggregating volume across sessions reveals macro structure. Monthly and weekly composites show where the largest participants have positioned.":"跨会话的总交易量揭示了宏观结构。每月和每周的综合数据显示最大的参与者的位置。","Chapter 02":"第02章","Distributions":"发行版","The shape of the volume profile tells you the market's state. Each distribution type signals a different condition. Learn to recognize them instantly.":"成交量曲线的形状告诉您市场的状态。每种分布类型表示不同的条件。学会立即识别它们。","Chapter 03":"第03章","High &amp; Low":"高低","Volume Nodes":"卷节点","The profile is not smooth. It has peaks and valleys that reveal where the market finds support, resistance, and rapid movement. Context decides whether they hold or break.":"轮廓不光滑。它有高峰和低谷，揭示了市场在哪里找到支撑、阻力和快速波动。上下文决定它们是否成立或破裂。","Support &amp; Resistance":"支撑与阻力","High Volume Node":"高容量节点","A price level where heavy volume was transacted. The market spent time here and found agreement. HVNs act as magnets. Price slows, consolidates, and rotates around them.":"交易量大的价格水平。市场在这里花了一些时间并达成了共识。 HVN 起到磁铁的作用。价格放缓、整合并围绕它们旋转。","Fast Movement Zones":"快速移动区","Low Volume Node":"低容量节点","A price level with very little volume. The market moved through quickly, rejecting these prices. LVNs are speed zones. Price accelerates through them with no established value to anchor it.":"成交量很小的价格水平。市场迅速变化，拒绝了这些价格。 LVN 是速度区。价格在它们中加速增长，但没有既定的价值来锚定它。","In context":"在上下文中","HVN &middot;":"高压N·","What the magnet actually does":"磁铁的实际作用是什么","A High Volume Node is not just a level on the chart. Whether it pulls, holds, or fails depends on where the auction enters it and how aggressively each side defends.":"高交易量节点不仅仅是图表上的一个水平。它是拉动、持有还是失败取决于拍卖进入的位置以及双方防守的积极程度。","Magnet Pull":"磁铁拉力","When price drifts away from value but the auction is not committing, the prior HVN attracts price back. Rotational sessions revolve around it. The gravity is the trade.":"当价格偏离价值但拍卖未承诺时，先前的 HVN 会将价格吸引回来。轮换会议围绕它展开。引力就是贸易。","Defended Shelf":"防御架","On a re-test from outside, the HVN becomes a shelf. Passive size on the resting side absorbs aggression, and price rotates back. Hold the shelf. Trade the rotation.":"从外部重新测试时，HVN 变成了架子。静止一侧的被动规模吸收了攻击性，价格则回落。握住架子。交易轮换。","Failed Defense":"防御失败","When aggressive participation overwhelms the HVN, the shelf breaks. That break is information. The prior value is no longer accepted and the next level becomes the new magnet.":"当积极的参与压倒了 HVN 时，架子就会破裂。那个中断就是信息。先前的值不再被接受，下一个级别成为新的磁铁。","LVN &middot;":"LVN·","Speed lane or trapdoor":"快速车道或活板门","Low Volume Nodes either accelerate price or reject it hard. The difference is context, acceptance, and who is pressing the tape.":"低容量节点要么加速价格上涨，要么坚决拒绝。区别在于背景、接受度以及谁在按磁带。","Speed Zone":"速度区","When price enters an LVN with momentum and finds no meaningful opposing participation, it usually travels fast. Once through, the next HVN or POC becomes the first structural target.":"当价格带着动力进入 LVN 并且发现没有有意义的反对参与时，它通常会快速移动。一旦通过，下一个 HVN 或 POC 就成为第一个结构目标。","Rejection Point":"拒绝点","At the edge of a prior distribution, an LVN can behave like a trapdoor that never opens. Price probes it, fails to gain acceptance, and snaps back into the prior value area.":"在先前发行版的边缘，LVN 的行为就像一扇永远不会打开的活板门。价格对其进行探索，但未能获得接受，并迅速回到之前的价值区域。","Context Shift":"语境转换","An LVN break often signals balance turning into imbalance. A failed break signals the opposite: a breakout that could not hold and a likely return to value.":"LVN 突破通常预示着平衡转变为不平衡。失败的突破预示着相反的信号：突破无法保持，并且可能回归价值。","The Virgin POC":"处女 POC","&ldquo;A POC that was never retested still owes the market a visit. Price remembers it like a magnet remembers iron.&rdquo;":"“从未重新测试过的 POC 仍然值得市场关注。普莱斯会记住它，就像磁铁记住铁一样。”","01 &middot;":"01·","Definition":"定义","A prior session&rsquo;s":"之前的会议","that price has not traded back through since it printed. It sits untouched in the composite, unfinished business.":"该价格自印出以来一直没有回升。它在复合的、未完成的事业中原封不动地坐着。","02 &middot;":"02 ·","The pull":"拉力","Virgin POCs tend to get tested. The auction prefers symmetry: an accepted price that was the day&rsquo;s fair value rarely stays unvisited for long. Multi-day rotations magnetise toward them.":"原始 POC 往往会接受测试。拍卖更喜欢对称：作为当天公允价值的公认价格很少会长时间无人问津。多日的轮换对他们有吸引力。","03 &middot;":"03·","Use it":"使用它","Mark every virgin":"标记每一个处女","in your last 5&ndash;10 sessions. They are higher-priority targets than untested HVNs because they carry both volume":"在您最近的 5-10 次训练中。它们是比未经测试的 HVN 更高优先级的目标，因为它们具有两种容量","the &ldquo;unfinished&rdquo; gravity.":"“未完成”的重力。","Chapter 04":"第04章","Multi-Session":"多会话","Continuation":"延续","Migration is one day&rsquo;s read. Continuation is the read across days. Markets carry momentum across sessions like a truck at speed carries inertia. The trend does not stop on the first push back.":"迁移是一天的阅读量。延续是跨天的阅读。市场在各个时段都具有动力，就像高速行驶的卡车具有惯性一样。趋势不会在第一次回调时停止。","The drift principle":"漂移原理","&ldquo;Even when we start to brake at 200&nbsp;km/h, there is a drift. We cannot come to a stop immediately.&rdquo;":"“即使我们以 200 公里/小时的速度开始制动，也会出现漂移。我们无法立即停下来。”","A trend cannot be reversed at the first push-back any more than a truck at 200&nbsp;km/h can stop on a dime. Trade":"就像时速 200 公里的卡车不可能立刻停下来一样，趋势不可能在第一次出现逆转时逆转。贸易","with":"和","the drift until the engine genuinely slows.":"漂移直到发动机真正减速。","Read the previous sessions":"阅读之前的课程","Context is not yesterday. Context is the previous sessions stacked: which side has been winning, and where has value been migrating? That is the bias entering today.":"背景不是昨天。背景是之前的会话：哪一方获胜，价值转移到哪里？这就是今天出现的偏见。","Direction in motion stays in motion":"运动方向保持运动","If sellers won the prior session and today opens with sellers defending the":"如果卖家在前一交易日获胜并且今天开盘时卖家捍卫了",", the inertia is intact. The default expectation is more downside, not a reversal.":"，惯性完好无损。默认预期是更多的下行，而不是逆转。","Reversals respect inertia":"逆转尊重惯性","A real reversal must absorb the carry first. One sharp counter-rotation rarely flips the regime. The engine has to slow before it can change direction.":"真正的反转必须首先吸收利差。一次剧烈的逆转很少会颠覆政权。发动机必须减速才能改变方向。","Diagram coming soon":"图表即将推出","Bearish Continuation &middot; Anatomy of the Re-Test":"看跌持续·重新测试剖析","Prior session sellers win &middot; Current session sellers defend the prior":"前一交易日卖家获胜·当前交易日卖家捍卫前一交易日","wall":"墙","Previous Session Context":"上一届会议背景","Before reading today&rsquo;s profile, mark the previous sessions: who won, where value migrated, and where prior":"在阅读今天的简介之前，请标记之前的会议：谁赢了、价值迁移到哪里以及之前的情况","POCs":"概念验证","sit. The stack of these levels is your map.":"坐。这些级别的堆栈就是您的地图。","The Continuation Read":"继续阅读","The prior session closes below value, sellers in control. Today opens with sellers defending the prior":"前一交易日收盘价低于价值，卖方占据主导地位。今天开盘，卖家捍卫先前的观点",". That defense is the seller&rsquo;s footprint. The regime is continuing.":"。这种防御就是卖方的足迹。该政权仍在继续。","Where the Wall Lives":"墙住的地方","On bearish continuation, the wall sellers defend sits between the prior":"在看跌持续的情况下，卖墙者的防守位于先前的价格之间","and the prior":"和之前的",". On bullish continuation, it&rsquo;s between the prior":"。在看涨持续时，它介于之前的之间",". That zone is where the carry is offered to you again.":"。该区域是再次向您提供进位的地方。","Two Faces of Continuation":"延续的两个方面","The standard re-test versus the super-directional sprint":"标准重测与超定向冲刺","Standard Continuation":"标准延续","Re-test &amp; carry":"重新测试并携带","The common case after two same-direction sessions. The market pulls back to the prior day's":"两次同向会话后的常见情况。市场回调至前一日水平","band (shorts) or":"乐队（短裤）或","band (longs), defends it, and continues.":"带（多头），捍卫它，然后继续。","For bearish continuation, sellers defend:":"对于看跌持续，卖家辩护：","Prior session":"之前的会议","as the ceiling":"作为天花板","as the floor of the wall":"就像墙的地板一样","Re-test into this band is the entry, not the exit":"重新测试进入该频段是进入，而不是退出","For bullish continuation:":"对于看涨延续：","mirror it. Buyers defend the prior":"镜像它。买家捍卫先前的","band.":"乐队。","This is the bread-and-butter trend-follow setup. Trade":"这是最基本的趋势跟踪设置。贸易","the carry as it bounces off the prior shelf.":"当它从前一个架子上弹出时进行携带。","Super-Directional Day":"超级定向日","No retest":"无需重新测试","The minority case. The market does not respect the standard wall. It rejects the far edge of prior value (":"少数派案例。市场不尊重标准墙。它拒绝先验值的远边缘（","for shorts,":"对于短裤，","for longs) and goes. No re-test, no second chance.":"多头）然后继续。没有重新测试，没有第二次机会。","What to look for:":"寻找什么：","Open outside prior value with no acceptance attempt":"在先前值之外打开，不尝试接受","Far edge rejected on the first probe":"远边在第一个探头上被拒绝","Volume builds away from the prior day immediately":"成交量立即远离前一天","Reality check:":"现实检验：","super-directional days are rare. Do not pre-position for them. If you miss the open, you miss the day.":"超级定向的日子很少见。不要为他们预先定位。如果你错过了开放时间，你就错过了这一天。","Recognise it after the fact and stand aside from the standard re-test trade. The wall is not going to hold.":"事后认识到这一点，并远离标准的重新测试交易。墙是站不住的。","Chapter 05":"第05章","Ranging":"测距",", Breakout &amp; Strategy":", 突破与策略","Two modes of the auction: rotating within established value, or breaking out to discover new. Two reads tell you which mode you are in: where the day opens, and where value has migrated.":"拍卖的两种模式：在既定价值内轮换，或突破发现新价值。两次读数会告诉您处于哪种模式：当天开盘的位置以及价值已迁移的位置。","Reading Balance vs Imbalance":"阅读平衡与不平衡","Open location at the bell &middot; value migration across the day":"敲钟开仓·全天价值迁移","Balance: Stay Inside Value":"平衡：保持在价值范围内","Open inside &middot; value areas overlap":"内部开放·价值区域重叠","The session opens inside the prior value area and today&rsquo;s VAH, VAL, and POC stay":"交易时段开盘于先前值区域内，今天的 VAH、VAL 和 POC 保持不变","inside or largely overlapping":"内部或大部分重叠","yesterday&rsquo;s. The auction is satisfied with current fair value. Rotation is the default.":"昨天的。本次拍卖对当前公允价值感到满意。旋转是默认值。","Signal stack:":"信号栈：","Open price inside prior":"之前开盘价","band":"乐队","Today&rsquo;s":"今天的","all sit inside prior value":"全部位于先验值内","No directional drift of value across the session":"整个会话期间价值没有方向性漂移","Practical read:":"实用阅读：","fade the edges, target the vol-weighted":"淡化边缘，瞄准音量加权",". An LVN just beyond the edge is your invalidation zone.":"。超出边缘的 LVN 是您的失效区域。","Imbalance: Value is Migrating":"失衡：价值正在迁移","Open outside &middot; value shifts directionally":"对外开放·价值定向转移","The session opens outside prior value,":"会话开盘超出先前值，","or":"或者","all three of VAH, VAL, POC shift in one direction. The auction is testing new prices and finding acceptance. That is trend.":"VAH、VAL、POC 三个值均向一个方向移动。此次拍卖正在测试新价格并寻求接受。这就是趋势。","For longs, all three must confirm:":"对于多头，三者都必须确认：","above previous":"高于上一个","For shorts:":"对于短裤：","all three below previous levels. If only one or two shift, migration is":"所有三个都低于之前的水平。如果只有一两个班次，则迁移","incomplete":"不完整的",". Treat with caution.":"。谨慎对待。","Trade":"贸易","the migration. LVN pullbacks and acceptance tests become continuation entries, not automatic fades.":"迁移。 LVN 回调和验收测试成为延续条目，而不是自动淡出。","Mean Reversion":"均值回归","Rotating within value":"在价值范围内旋转","Price bounces between VAH and VAL, rejected at the edges. The value area holds, fade premium, buy discount, target POC.":"价格在 VAH 和 VAL 之间反弹，在边缘被拒绝。价值区域持有，溢价淡出，买入折扣，目标POC。","Value Acceptance":"价值接受","Breaking out · retest · new value":"突破·重新测试·新价值","Price breaks through VAL, retests it from below, gets rejected, and builds volume at new lower levels. The old discount is the new premium.":"价格突破 VAL，从下方重新测试，被拒绝，并在新的较低水平上建立成交量。旧的折扣是新的溢价。","Mean Reversion Model":"均值回归模型","Balance Model →":"平衡模型 →","Balanced · Ranging · Rotational":"平衡·测距·旋转","When in balance, the market rotates between the edges. Fade premium, buy discount, target POC.":"当平衡时，市场在边缘之间旋转。淡出溢价、购买折扣、目标 POC。","Identify balanced profile (D-shape) and overlapping value areas":"识别平衡轮廓（D 形）和重叠价值区域","Wait for price to reach VAH (premium) or VAL (discount)":"等待价格达到 VAH（溢价）或 VAL（折扣）","Confirm absorption at the edge, passive orders holding":"确认边缘吸纳，被动持单","Enter toward POC with tight stop beyond the value edge":"进入 POC，并在价值边缘之外严格止损","Target opposite edge or POC, manage at mid-range":"瞄准相反的边缘或 POC，在中端进行管理","Breakout &amp; Acceptance Model":"突破和验收模型","Momentum Model →":"动量模型 →","Imbalanced · Trending · Directional":"不平衡·趋势·方向","When the market breaks out and all three levels migrate, VAH, VAL, POC, it is searching for new fair value. Follow the direction.":"当市场爆发，VAH、VAL、POC这三个层次全部迁移时，它正在寻找新的公允价值。遵循方向。","Identify value area migration, all three levels shifting directionally":"确定价值区域迁移，所有三个层面都发生方向性转变","Confirm acceptance, volume building outside the prior value area":"确认验收，在先前价值区域之外建立成交量","Look for pullback to newly established POC or breakout edge":"寻找回调至新建立的 POC 或突破边缘","Enter on order flow confirmation at the pullback level":"在回调级别输入订单流确认","Target next key level from a higher fractal, trail with structure":"从更高的分形、结构轨迹瞄准下一个关键水平","Chapter 06":"第06章","Framework &amp;":"框架 ＆","Execution":"执行","Start from the biggest picture and drill down. At each level identify value area, premium, and discount. Key levels are where multiple fractals overlap. At the bottom of the drill-down, order flow times the entry.":"从最大的图景开始，逐层深入。在每个级别确定价值范围、溢价和折扣。关键级别是多个分形重叠的地方。在向下钻取的底部，订单流乘以条目。","Monthly Composite":"月度综合","Macro Structure · Institutional Positioning":"宏观结构·制度定位","The monthly composite reveals where the largest participants have built positions. These levels frame everything below them.":"月度综合数据揭示了最大的参与者在哪里建立了头寸。这些层次构成了它们下面的一切。","Mark:":"标记：","Monthly":"每月",". Price above monthly VAH = macro premium. Below monthly VAL = macro discount.":"。高于每月 VAH 的价格 = 宏观溢价。低于每月 VAL = 宏观折扣。","Weekly Composite":"每周综合","Swing Context · Directional Bias":"挥杆环境·方向偏差","Where is this week's value developing relative to last week? A shift in the weekly value area signals acceptance of new prices.":"与上周相比，本周的价值发展在哪里？每周价值区域的变化表明接受新价格。","Overlay:":"覆盖：","Where do weekly and monthly":"每周和每月在哪里","converge? These confluences are the strongest levels.":"收敛？这些汇合是最强的水平。","Daily Profile":"每日概况","Session Framing · Key Level Identification":"会话框架·关键级别识别","Frame the prior session's value area. Find levels with two or more reactions across sessions. Check whether VAH, VAL, and POC are all shifting in one direction. That is migration.":"确定前一阶段的价值区域。查找跨会话有两个或多个反应的级别。检查VAH、VAL、POC是否都向一个方向移动。那就是迁移。","Key Level Rule:":"关键级别规则：","A level becomes key when it has caused two or more reactions. Overlapping":"当一个水平引起两个或多个反应时，它就成为关键。重叠","from different timeframes = highest-probability zones.":"来自不同时间范围的=最高概率区域。","Globex / Pre-Market":"Globex / 上市前","Electronic Session · Overnight Context":"电子会议·隔夜背景","Before cash opens, mark the Globex session's value area. Where did overnight activity establish value?":"在现金开盘之前，标记 Globex 交易时段的价值区域。隔夜活动在哪里创造价值？","Frame:":"框架：","Globex":"格洛贝克斯","as immediate premium and discount. Opening inside Globex value = balance. Outside = gap scenario.":"作为即时溢价和折扣。 Globex 内部开仓价值 = 余额。外部 = 间隙场景。","Initial Balance (First 30 Min)":"初始余额（前 30 分钟）","IB · Opening Range · Directional Permission":"IB · 开仓范围 · 方向许可","Observe for the first 30 minutes. Let the IB print before committing to a model. IB width and location determines the playbook.":"观察前 30 分钟。在提交模型之前让 IB 打印。 IB 的宽度和位置决定了 playbook。","Bias Filter:":"偏置滤波器：","Narrow IB favors breakout. Wide IB favors rotation. IB break and accept = trend-follow. IB rejection = mean-revert the edges.":"窄幅 IB 有利于突破。宽IB有利于轮换。 IB 突破并接受 = 趋势跟随。 IB 拒绝 = 均值恢复边缘。","Intraday Movement Legs":"日内走势腿","Micro Structure · Execution Level":"微观结构·执行层面","Profile each swing. The micro":"记录每次挥杆动作。微","within a leg is where the move found agreement. On pullbacks, it becomes support or resistance.":"在一条腿之内是移动达成一致的地方。在回调时，它变成支撑或阻力。","Execution:":"执行：","At key levels, switch to order flow. Watch for absorption and aggression. The trigger is below.":"在关键层面，切换到订单流。留意吸收和攻击行为。触发器如下。","Choose the Model":"选择型号","After the IB prints, one of two reads applies":"IB 打印后，应用两个读取之一","Inside value · overlapping value areas":"内部值·重叠值区域","Fade premium, buy discount, target POC. Stop beyond the value edge.":"淡出溢价、购买折扣、目标 POC。超出价值边缘时停止。","Open inside prior":"事先打开里面","Today's value areas largely overlapping prior":"今天的价值领域很大程度上与以前重叠","Trend Follow":"趋势追踪","Value migrating · all three levels shifting":"价值迁移·三级转移","Trade with the migration. LVN pullbacks and acceptance tests are continuation entries.":"与移民进行贸易。 LVN 回调和验收测试是延续条目。","All three (":"所有三个（",") shifting in one direction":") 向一个方向移动","Volume accepting outside the prior value area":"接受先前价值区域之外的交易量","If only one or two shift, migration is incomplete":"如果只有一两个班次，迁移是不完整的","Session Workflow":"会话工作流程","Order Flow Triggers":"订单流触发器","During the Session":"会议期间","The first 30 minutes are observational. Let the IB print, then commit to a model.":"前 30 分钟是观察性的。让 IB 打印，然后提交模型。","First 30 min: observe, let the IB establish, mean-revert edges only":"前 30 分钟：观察，让 IB 建立仅均值恢复边缘","After IB: measure width vs average. Narrow = breakout tendency. Wide = rotation tendency.":"IB 之后：测量宽度与平均值。窄=突破趋势。宽=旋转趋势。","Choose model: mean-reverting within value or trend-following a breakout":"选择模型：均值-价值内回归或趋势-突破后","Profile each movement leg, build micro volume profiles on every swing":"描绘每条运动腿，在每次挥杆时建立微体积轮廓","At key levels, switch to order flow. Watch for absorption and aggression.":"在关键层面，切换到订单流。留意吸收和攻击行为。","If price accepts outside value, update model. Value is migrating.":"如果价格接受外部值，则更新模型。价值正在迁移。","Target next key level, risk at micro-":"瞄准下一个关键水平，微观风险","of entry leg":"入口腿的","Level found via the fractal drill-down. Now time the entry with order flow.":"通过分形钻取找到的水平。现在用订单流计时。","Absorption:":"吸收：","Large passive orders absorbing aggressive flow at a key level. The level holds.":"大量被动订单在关键层面吸收了激进的资金流。水平保持不变。","Exhaustion:":"疲惫：","Aggressive orders hitting the level repeatedly, failing to move price. Participants trapped.":"激进的订单反复触及该水平，未能推动价格。参与者被困。","Flip:":"翻动：","After absorption, aggression shifts to the opposite side. The turning point.":"吸收后，攻击性就会转移到相反的一侧。转折点。","Delta Divergence:":"德尔塔散度：","Price makes a new extreme but delta diverges. Momentum fading.":"价格出现新的极端，但三角洲出现背离。势头减弱。","Stacked Bids/Asks:":"堆积买价/卖价：","Passive orders stacking at your level. Institutional participation.":"被动订单堆积在您的级别。机构参与。","Sweep &amp; Reclaim:":"清扫和回收：","Price sweeps beyond key level, triggers stops, reclaims. Liquidity grab complete.":"价格突破关键水平，触发止损、回收。流动性抢夺完成。","Auction Market Theory · Fractal Value Analysis · Order Flow Execution":"拍卖市场理论·分形价值分析·订单流执行","Made with":"制成","for the Blood, Sweat & Scalps community":"为血液、汗水和头皮社区服务"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

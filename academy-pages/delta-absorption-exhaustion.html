@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/delta-absorption-exhaustion/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Flow | BSS Academy</title>
+  <meta name="description" content="Order Flow — Reading Footprint, Delta & Tape. Absorption, exhaustion, continuation, tape behaviour, and executable setups in one complete module." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606; --surface: #111111; --surface-2: #1a1a1a; --surface-3: #222222;
+      --border: #2a2a2a; --border-2: #383838;
+      --text: #e8e5de; --text-2: #b8b8b8; --muted: #6e6e6e; --dim: #444444;
+      --accent: #a00000; --accent-dim: rgba(160,0,0,.14); --accent-border: rgba(160,0,0,.45);
+      --green: #4ade80; --green-dim: rgba(74,222,128,.12); --green-border: rgba(74,222,128,.35);
+      --blue: #9bb4d4; --blue-dim: rgba(155,180,212,.12); --blue-border: rgba(155,180,212,.35);
+      --gold: #d4b15a; --gold-dim: rgba(212,177,90,.12); --gold-border: rgba(212,177,90,.35);
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px; --max: 1180px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+
+    .suite-nav { position: sticky; top: 0; z-index: 1000; padding: 6px 14px; border-bottom: 1px solid rgba(255,255,255,.06); background: rgba(6,6,6,.92); backdrop-filter: blur(10px); }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+    .suite-nav-links, .suite-nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .suite-nav-link, .suite-nav-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); color: var(--text-2); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); color: var(--text); }
+
+    .hero { border-bottom: 1px solid var(--border); background: radial-gradient(circle at 50% 0%, rgba(160,0,0,.18), transparent 40%), linear-gradient(180deg, #111 0%, #060606 80%); }
+    .hero-inner { max-width: var(--max); margin: 0 auto; padding: 56px 24px 48px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: end; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--text-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-family: var(--font-serif); font-size: clamp(38px,6.5vw,70px); font-weight: 600; line-height: .97; letter-spacing: -.03em; margin-bottom: 16px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-copy p { max-width: 660px; color: var(--text-2); font-size: 15px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .btn.ghost { background: transparent; border-color: var(--border-2); color: var(--text-2); }
+    .hero-panel { background: rgba(17,17,17,.88); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 24px 64px rgba(0,0,0,.4); }
+    .hero-panel-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .principle-quote { font-family: var(--font-serif); font-size: 22px; line-height: 1.35; margin-bottom: 14px; }
+    .principle-quote em { color: var(--accent); font-style: italic; }
+    .permission-note { font-size: 13px; color: var(--text-2); padding-top: 14px; border-top: 1px solid var(--border); }
+
+    .shell { max-width: var(--max); margin: 0 auto; padding: 28px 24px 80px; }
+    .anchor-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 28px; }
+    .anchor-nav a { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .section { margin-bottom: 56px; }
+    .section-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .section-head h2 { font-family: var(--font-serif); font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+    .section-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); padding: 3px 7px; border: 1px solid var(--accent-border); border-radius: 4px; background: var(--accent-dim); }
+    .section-desc { color: var(--muted); font-size: 12px; margin-left: auto; }
+    .lead { color: var(--text-2); font-size: 15px; margin-bottom: 22px; max-width: 820px; line-height: 1.72; }
+
+    .grid-2, .grid-3 { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--card-top, var(--accent)), transparent 70%); opacity: .7; }
+    .card.green::before { --card-top: var(--green); }
+    .card.gold::before { --card-top: var(--gold); }
+    .card.blue::before { --card-top: var(--blue); }
+    .card h3 { font-family: var(--font-serif); font-size: 21px; margin-bottom: 10px; }
+    .card p, .card li { color: var(--text-2); font-size: 14px; line-height: 1.65; }
+    .card ul { list-style: none; margin-top: 10px; }
+    .card li { padding-left: 16px; position: relative; margin-top: 8px; }
+    .card li::before { content: '—'; position: absolute; left: 0; color: var(--accent); font-size: 11px; }
+    .card.green li::before { color: var(--green); }
+    .card.gold li::before { color: var(--gold); }
+
+    .concept-chip { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+    .chip-red { color: #ff6b6b; background: rgba(255,90,90,.1); border: 1px solid rgba(255,90,90,.25); }
+    .chip-green { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+    .chip-gold { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border); }
+
+    .viz-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 22px; overflow-x: auto; }
+    .viz-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .viz-svg { width: 100%; max-width: 860px; display: block; margin: 0 auto; }
+
+    /* ── TAPE SIMULATION ── */
+    .tape-shell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+    .tape-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .tape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .tape-column { display: flex; flex-direction: column; gap: 4px; }
+    .tape-col-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; text-align: center; margin-bottom: 6px; }
+    .tape-col-label.acceptance { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+    .tape-col-label.absorption { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border); }
+    .tape-col-label.exhaustion { color: #ff6b6b; background: rgba(255,90,90,.1); border: 1px solid rgba(255,90,90,.25); }
+    .tape-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 5px; background: var(--surface-2); border: 1px solid rgba(255,255,255,.04); }
+    .tape-size { font-family: var(--font-mono); font-size: 11px; font-weight: 600; min-width: 48px; text-align: right; }
+    .tape-dir { width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+    .tape-dir.buy { background: rgba(74,222,128,.25); color: var(--green); }
+    .tape-dir.sell { background: rgba(160,0,0,.25); color: #ff6b6b; }
+    .tape-price { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); margin-left: auto; }
+    .tape-note { font-family: var(--font-mono); font-size: 8px; color: var(--muted); }
+    .tape-divider { height: 1px; background: rgba(255,255,255,.04); margin: 4px 0; }
+    .tape-read-box { margin-top: 10px; padding: 10px 12px; border-radius: 6px; }
+    .tape-read-box p { font-size: 13px; color: var(--text-2); }
+    .tape-read-box .tape-read-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+
+    /* ── BEHAVIOUR / SIGNAL TABLE ── */
+    .signal-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+    .signal-table { width: 100%; border-collapse: collapse; }
+    .signal-table th { padding: 11px 16px; text-align: left; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .signal-table td { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13.5px; color: var(--text-2); vertical-align: top; line-height: 1.55; }
+    .signal-table tr:last-child td { border-bottom: none; }
+    .signal-table .key { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); font-weight: 600; white-space: nowrap; }
+    .signal-table .label { color: var(--text); font-weight: 600; font-size: 12px; }
+    .tag { display: inline-block; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; margin-right: 6px; }
+    .tag-red { color: #ff6b6b; background: rgba(255,90,90,.1); border: 1px solid rgba(255,90,90,.2); }
+    .tag-green { color: var(--green); background: var(--green-dim); border: 1px solid var(--green-border); }
+    .tag-blue { color: var(--blue); background: var(--blue-dim); border: 1px solid var(--blue-border); }
+
+    /* ── PATTERN BLOCKS ── */
+    .pattern-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .pattern-block h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .pattern-block p { font-size: 14px; color: var(--text-2); line-height: 1.65; }
+    .pattern-block ul { list-style: none; margin-top: 10px; }
+    .pattern-block li { padding-left: 14px; position: relative; margin-top: 7px; font-size: 13.5px; color: var(--text-2); }
+    .pattern-block li::before { content: '›'; position: absolute; left: 0; color: var(--accent); }
+
+    /* ── SETUP BOXES ── */
+    .setup-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .setup-box .step { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .setup-box h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 12px; }
+    .setup-box p, .setup-box li { color: var(--text-2); font-size: 14px; line-height: 1.65; }
+    .setup-box ul { list-style: none; margin-top: 10px; }
+    .setup-box li { padding-left: 16px; position: relative; margin-top: 7px; }
+    .setup-box li::before { content: '›'; position: absolute; left: 0; color: var(--accent); }
+
+    .callout { margin-top: 14px; padding: 14px 18px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border-2); }
+    .callout-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+    .callout p { font-size: 13.5px; color: var(--text-2); }
+
+    .check-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .check-group h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 14px; }
+    .check-group ul { list-style: none; }
+    .check-group li { padding: 9px 0 9px 26px; position: relative; color: var(--text-2); border-top: 1px solid rgba(255,255,255,.04); font-size: 13.5px; line-height: 1.5; }
+    .check-group li:first-child { border-top: 0; padding-top: 0; }
+    .check-group li::before { content: '☐'; position: absolute; left: 0; color: var(--accent); }
+
+    .footer-note { margin-top: 36px; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1)); color: var(--text-2); font-size: 14px; line-height: 1.65; }
+    strong { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .hero-inner, .grid-2, .grid-3, .tape-grid { grid-template-columns: 1fr; }
+      .section-desc { margin-left: 0; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding: 40px 18px 36px; }
+      .shell { padding: 20px 18px 60px; }
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .tape-row{background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .tape-divider{background:rgba(0,0,0,.06)}
+    html[data-theme="light"] .signal-table td{border-bottom-color:rgba(0,0,0,.07)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe, more contrast + hierarchy (appended last) ── */
+    .section-head, .head-bar { position: relative; }
+    .section-head h2, .head-bar h2 { letter-spacing: -0.015em; }
+    .callout, .principle-box, .pattern-block { transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s; }
+    .callout:hover { box-shadow: 0 8px 24px -16px rgba(0,0,0,0.6); }
+    .module-card, .concept-card, .study-card, .pcard, .pattern-block, .card, .strategy-card, .fractal-level, .setup-box, .regime-panel, .phase {
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover, .concept-card:hover, .study-card:hover, .pcard:hover, .pattern-block:hover, .card:hover, .strategy-card:hover, .setup-box:hover, .regime-panel:hover, .phase:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -16px rgba(0,0,0,0.65);
+    }
+    /* Cleaner visited links — kill browser purple */
+    .shell a:visited, .shell a:active,
+    main a:visited, main a:active,
+    .pcard a:visited, .pcard a:active { color: inherit; }
+    /* Tighter, sharper bullet lists */
+    .pcard-signals li, .card ul li, .pattern-block ul li, .signal-table td, .hedge-table td { line-height: 1.55; }
+    /* Subtle inner highlight on card surfaces */
+    .pcard, .concept-card, .card, .study-card, .strategy-card, .regime-panel, .phase, .setup-box, .pattern-block {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Phase 1 · Reading the Market · Module 02</div>
+        <h1><em>Order Flow</em></h1>
+        <p>
+          Delta tells you where aggression went. The tape shows you which prints were large enough to matter. Price response tells you what the market did with both. The gap between effort and result is where every real order-flow read lives. This module teaches footprint reading, tape behaviour, and how the two layers connect into one decision.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#framework">The framework</a>
+          <a class="btn ghost" href="#checklist">Checklist</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Core principle</div>
+        <div class="principle-quote">
+          <em>Effort</em> is not the trade.<br />What price does with effort<br />is the trade.
+        </div>
+        <div class="permission-note">
+          Read the footprint to see how hard the market tried. Read the tape to see which participants are pressing. Read price response to know who is winning. All three layers, in that order.
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#framework">Framework</a>
+      <a href="#absorption">Absorption</a>
+      <a href="#exhaustion">Exhaustion</a>
+      <a href="#context">Context gate</a>
+      <a href="#tape">Reading the tape</a>
+      <a href="#setups">Setups</a>
+      <a href="#signals">Signal stack</a>
+      <a href="#mistakes">Mistakes</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+
+    <!-- ── 01: FRAMEWORK ── -->
+    <section class="section" id="framework">
+      <div class="section-head">
+        <h2>The reading framework</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Three outcomes, one question</span>
+      </div>
+      <p class="lead">Every order flow read collapses into one question: <strong>did price do what the aggression tried to make it do?</strong> There are only three answers: yes (continuation), no (absorption), or a diminishing yes (exhaustion). The footprint and the tape both answer the same question at different scales. The footprint aggregates it per bar. The tape shows it print by print.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="concept-chip chip-red">Absorption</div>
+          <h3>Passive side winning</h3>
+          <p>Heavy directional aggression hits the tape, but price fails to travel. Someone on the other side is quietly taking every print without yielding. The aggressive side is spending capital and getting nothing for it.</p>
+          <ul>
+            <li>Large delta, weak price progress</li>
+            <li>Candle body small relative to delta</li>
+            <li>At structural references, not in dead space</li>
+            <li>The close stays near the open despite the fight</li>
+          </ul>
+        </article>
+        <article class="card gold">
+          <div class="concept-chip chip-gold">Exhaustion</div>
+          <h3>Fuel running out</h3>
+          <p>The move is still going but each new burst of aggression produces less result. This is a sequence, not a single print. You need multiple waves of decreasing returns before calling it.</p>
+          <ul>
+            <li>Repeated effort with progressively shorter extensions</li>
+            <li>Delta may still be directional, but pace is slowing</li>
+            <li>Late participants pressing into poor location</li>
+            <li>Often transitions into a slow drift or rotation the other way</li>
+          </ul>
+        </article>
+        <article class="card green">
+          <div class="concept-chip chip-green">Continuation</div>
+          <h3>Effort and result aligned</h3>
+          <p>Delta expands and price follows. This is not a fade setup. The market is doing exactly what the aggression asked of it. Countertrading it without structural reason is how accounts bleed.</p>
+          <ul>
+            <li>Effort and result moving together</li>
+            <li>Little opposing absorption visible</li>
+            <li>Context favors expansion</li>
+            <li>Do not fade just because size looks scary</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 02: ABSORPTION ── -->
+    <section class="section" id="absorption">
+      <div class="section-head">
+        <h2>Reading absorption on the footprint</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">The passive side winning without making noise</span>
+      </div>
+      <p class="lead">Absorption is the quietest signal in order flow. The aggressive side looks active, even dominant. But the passive side is silently taking every print without giving ground. You identify it not by what the aggressor is doing, but by what price is <em>not</em> doing.</p>
+
+      <div class="grid-2">
+        <div class="pattern-block">
+          <h4>Where absorption signals are strongest</h4>
+          <p>Absorption only matters at a level with structural meaning. The same print in dead space is noise.</p>
+          <ul>
+            <li>VAH and VAL: value area edges where the auction defined fairness</li>
+            <li>Prior session high or low: obvious references with stored stops on both sides</li>
+            <li>LVN boundary: aggression into thin space that refuses to cross</li>
+            <li>IVB edges: upper and lower bounds of the opening range</li>
+            <li>Opening drive decision points: early risk levels the market created</li>
+          </ul>
+        </div>
+        <div class="pattern-block">
+          <h4>What actually confirms absorption</h4>
+          <p>Absorption is a read, not a signal in isolation. Confirmation comes from what follows.</p>
+          <ul>
+            <li>Candle closes back inside prior value after the push</li>
+            <li>Price cannot sustain beyond the reference even when delta is one-sided</li>
+            <li>Next candle's aggression fails to re-create the same reach</li>
+            <li>Spread widens, pace slows, then direction flips</li>
+            <li>Confirming candle closes in the reversal direction without excessive size</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">Critical distinction</div>
+        <p>Absorption at a level that holds is a high-quality read. Absorption in the middle of a balanced range is often just two-sided auction activity. The level makes the read meaningful. Without it, you are pattern-matching noise.</p>
+      </div>
+    </section>
+
+    <!-- ── 03: EXHAUSTION ── -->
+    <section class="section" id="exhaustion">
+      <div class="section-head">
+        <h2>Reading exhaustion</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">The move is still going, but the engine is dying</span>
+      </div>
+      <p class="lead">Exhaustion differs from absorption because it unfolds across time. The aggressive side is still pressing and still getting some price travel, but each successive push extends less than the previous one. It is a decay pattern, not a single print. You must see the sequence.</p>
+
+      <div class="grid-2">
+        <div class="pattern-block">
+          <h4>The exhaustion sequence</h4>
+          <p>Three or more waves of the same directional aggression, each producing less price extension than the last:</p>
+          <ul>
+            <li><strong>Wave 1:</strong> Strong delta, price extends cleanly. Looks like continuation.</li>
+            <li><strong>Wave 2:</strong> Similar or less delta, price extends less. First warning.</li>
+            <li><strong>Wave 3:</strong> Delta may drop. Price barely extends. Exhaustion confirmed.</li>
+            <li><strong>Wave 4:</strong> Rejection candle, reversal, or dead stop. The fuel is gone.</li>
+          </ul>
+        </div>
+        <div class="pattern-block">
+          <h4>What distinguishes exhaustion from a normal pullback</h4>
+          <p>Healthy momentum pauses, retests shallowly, and resumes. Exhaustion looks different:</p>
+          <ul>
+            <li>No meaningful retest: price just keeps pressing and failing further</li>
+            <li>Each push creates trapped late participants who bought at the high</li>
+            <li>Volume or print size often peaks on the final, weakest push</li>
+            <li>The move looks climactic: most urgency, most noise, least result</li>
+            <li>If it reverses instead of retesting, those late entries become fuel for the other direction</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">The early call mistake</div>
+        <p>The most common exhaustion error is calling it after one large candle. One big push is a single data point. It could be initiative, a normal expansion, or the start of continuation. Exhaustion requires the sequence: multiple waves, each weaker than the last. Without at least two weakening data points, you have a guess, not a read.</p>
+      </div>
+    </section>
+
+    <!-- ── 04: CONTEXT GATE ── -->
+    <section class="section" id="context">
+      <div class="section-head">
+        <h2>The context gate</h2>
+        <span class="section-label">04</span>
+        <span class="section-desc">No location, no read. Location decides signal quality.</span>
+      </div>
+      <p class="lead">Every order flow read is conditional on where it happens. The same footprint print that signals a high-quality fade at VAH is meaningless in the middle of a balanced range. Location is not a filter. It is the entire premise of the read. Map it before the session starts, not while you're trying to decide.</p>
+
+    </section>
+
+    <!-- ── 05: READING THE TAPE ── -->
+    <section class="section" id="tape">
+      <div class="section-head">
+        <h2>Reading the tape</h2>
+        <span class="section-label">05</span>
+        <span class="section-desc">What individual prints reveal that the footprint hides</span>
+      </div>
+      <p class="lead">The footprint aggregates. The tape shows you each individual print. Large prints reveal urgency, intent, and above all, whether the market is willing to pay up or down from there. A large print is not a signal. It is raw data. The reading order is always: <strong>location first, pace second, response third.</strong></p>
+
+      <div class="grid-3">
+        <article class="card">
+          <h3>Location first</h3>
+          <p>A 400-lot in dead space is theatre. The same print at VAH, an IVB edge, a thin zone, or a prior session extreme is actionable information. Map levels before the open. Tape quality rises sharply near decision points.</p>
+          <ul>
+            <li>A level only matters if it changes your stop, target, or expected tempo</li>
+            <li>No location = no edge, regardless of print size</li>
+            <li>Map this before the session, not during</li>
+          </ul>
+        </article>
+        <article class="card gold">
+          <h3>Pace second</h3>
+          <p>One large print can be a random block fill against the direction. Repeated size in a compressed burst signals intent and urgency. Pace is what separates participation from positioning.</p>
+          <ul>
+            <li>Clustered prints beat isolated prints every time</li>
+            <li>Acceleration in one direction signals genuine intent</li>
+            <li>Sudden silence after a burst often signals exhaustion</li>
+            <li>Watch for pace shifts: they precede reversals</li>
+          </ul>
+        </article>
+        <article class="card green">
+          <h3>Response third</h3>
+          <p>Did price go with the aggression? Buyers hitting hard and price stalling means someone larger is selling into them. Buyers hitting hard and price following means the auction is accepting higher. Same print, opposite meaning.</p>
+          <ul>
+            <li>Aggression + follow-through = continuation</li>
+            <li>Aggression + stall = absorption at work</li>
+            <li>Aggression + immediate reversal = trap, classic fade setup</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 06: BEHAVIOUR READS ── -->
+    <section class="section" id="behaviour">
+      <div class="section-head">
+        <h2>Behaviour reads at the level</h2>
+        <span class="section-label">06</span>
+        <span class="section-desc">Combined footprint and tape interpretation</span>
+      </div>
+
+      <div class="signal-table-wrap">
+        <table class="signal-table">
+          <thead><tr><th>Behaviour</th><th>What you see</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="key">Acceptance</span></td>
+              <td>Large trades hit, spread stays firm, price keeps printing through and beyond the level</td>
+              <td>The auction is accepting new value. Continuation is valid. Do not fade the first push. Wait for a confirming pullback instead, then join the direction.</td>
+            </tr>
+            <tr>
+              <td><span class="key">Absorption</span></td>
+              <td>Aggressive orders keep hitting one side, but price does not advance. Footprint shows delta one-sided, candle stays flat.</td>
+              <td>A larger passive participant is taking the other side of every print. The aggressive side is burning capital without result. This is a fade setup: confirm before entry.</td>
+            </tr>
+            <tr>
+              <td><span class="key">Exhaustion</span></td>
+              <td>Each successive push extends less than the last even though size keeps hitting &mdash; often a final, climactic burst of prints that moves price the least of all. Footprint delta may stay directional, but the aggression no longer converts into progress.</td>
+              <td>The last aggressive participants entered. If price cannot extend after that burst, the move is likely finished. The reversal that follows often starts slowly then accelerates.</td>
+            </tr>
+            <tr>
+              <td><span class="key">Sweep and fail</span></td>
+              <td>Size sweeps through a level, price momentarily tags the other side, then immediately re-enters prior value</td>
+              <td>Classic stop run. Breakout traders get filled, stops get triggered, price reverses. Re-entry back inside prior value is often the highest-quality fade, especially at a known reference.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">Reading rule</div>
+        <p>Never read order flow like a scoreboard. Read it like cause and effect: size hits → what happens next → is the response consistent with the direction or inconsistent? Your trade goes with or against the response, not with the size itself.</p>
+      </div>
+    </section>
+
+    <!-- ── 07: SETUPS ── -->
+    <section class="section" id="setups">
+      <div class="section-head">
+        <h2>Executable setups</h2>
+        <span class="section-label">07</span>
+        <span class="section-desc">Where the read becomes a trigger</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="setup-box">
+          <div class="step">Setup A: Continuation through the level</div>
+          <h3>Follow the acceptance</h3>
+          <p>When size hits a level and price holds on the other side instead of returning, the auction has voted. That is not the time for a contrarian opinion. Align with what the market just confirmed.</p>
+          <ul>
+            <li>Price reaches mapped level, large prints cluster</li>
+            <li>Price does not return into prior value</li>
+            <li>Next candle holds outside the level: acceptance confirmed</li>
+            <li>Enter on the hold or on a shallow retest that stays outside</li>
+            <li>Stop: back through the reclaimed level</li>
+            <li>Target: next meaningful reference (HVN, structural boundary)</li>
+          </ul>
+        </div>
+        <div class="setup-box">
+          <div class="step">Setup B: Absorption fade</div>
+          <h3>Fade the failed effort</h3>
+          <p>Visible aggression hitting a level without making progress means the passive side is winning. Once the aggressor runs out of capital, the level snaps back. Confirm price moves first. Do not anticipate.</p>
+          <ul>
+            <li>Large prints hit the same price area multiple times</li>
+            <li>Price stalls or produces long rejection wicks</li>
+            <li>Pace remains one-sided but extension stops</li>
+            <li>Enter only after price confirms away from the failed push</li>
+            <li>Stop: clean break through the rejected level with renewed pace</li>
+            <li>Target: VPOC, HVN, or opposing value area edge</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <article class="check-group">
+          <h3>Best locations for order flow confirmation</h3>
+          <ul>
+            <li>VAH and VAL: value area edges where the auction defined balance</li>
+            <li>LVNs and air pockets: thin zones that can hold or cave</li>
+            <li>IVB high and low: opening range boundary</li>
+            <li>Prior session high, low, and VPOC: obvious references with stored stops</li>
+            <li>Opening drive decision points: early risk levels the market created itself</li>
+          </ul>
+        </article>
+        <article class="check-group">
+          <h3>What the read should answer at the level</h3>
+          <ul>
+            <li>Is the aggressive side actually moving price or just spending capital?</li>
+            <li>Is print size building, staying flat, or shrinking?</li>
+            <li>Did the market accept outside the level or snap back inside?</li>
+            <li>Did trapped traders just get created on the wrong side?</li>
+            <li>Is there structural space for a clear stop and meaningful target?</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 08: SIGNAL STACK ── -->
+    <section class="section" id="signals">
+      <div class="section-head">
+        <h2>Signal stack</h2>
+        <span class="section-label">08</span>
+        <span class="section-desc">Reads that hold up and reads that don't</span>
+      </div>
+
+      <div class="signal-table-wrap">
+        <table class="signal-table">
+          <thead><tr><th>What you see</th><th>Read</th><th>Quality</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="label">Large delta, price stalls at a known structural level</span></td>
+              <td>Absorption: passive side is defending</td>
+              <td><span class="tag tag-green">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Large delta, price stalls in dead space</span></td>
+              <td>Ambiguous: wait for context</td>
+              <td><span class="tag tag-red">Low</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Three consecutive pushes with shrinking extension</span></td>
+              <td>Exhaustion: aggressive side is losing</td>
+              <td><span class="tag tag-green">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">One big candle, no follow-through</span></td>
+              <td>Too early: single data point only</td>
+              <td><span class="tag tag-red">Low</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Delta and price aligned, context favors direction</span></td>
+              <td>Continuation: do not fade</td>
+              <td><span class="tag tag-green">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Price closes back through a structural reference after push</span></td>
+              <td>Confirmed absorption: re-entry or fade</td>
+              <td><span class="tag tag-green">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Large print cluster, price sweeps and immediately returns</span></td>
+              <td>Sweep and fail: classic fade setup</td>
+              <td><span class="tag tag-green">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="label">Busy delta in both directions, no clear control</span></td>
+              <td>Balance or chop: stand down</td>
+              <td><span class="tag tag-blue">Neutral</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 09: MISTAKES ── -->
+    <section class="section" id="mistakes">
+      <div class="section-head">
+        <h2>How traders blow this</h2>
+        <span class="section-label">09</span>
+        <span class="section-desc">The errors that repeat across every skill level</span>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>Fading every large print</h3>
+          <p>Large delta on a breakout in trending context is not a fade. It is confirmation. The habit of automatically opposing size comes from one or two lucky trades and will systematically bleed accounts in initiative markets.</p>
+        </article>
+        <article class="card">
+          <h3>Calling exhaustion after one candle</h3>
+          <p>Exhaustion is a sequence. One large candle that stalls is one data point. It could be a pause before continuation. You need to see at least two weakening waves before the read has any validity.</p>
+        </article>
+        <article class="card">
+          <h3>Chasing isolated prints</h3>
+          <p>One monster print flashing could be a block trade filling against the direction, a delta-neutral hedge, or random large retail flow. Wait for the full sequence (location, pace, and response together) before acting on size alone.</p>
+        </article>
+        <article class="card">
+          <h3>Confusing noise for urgency</h3>
+          <p>Busy tape during lunch or inside balanced chop is often two-sided recycling. If price is not going anywhere, the tape is not telling you anything useful. Urgency without directional price response is not urgency. It is noise.</p>
+        </article>
+        <article class="card">
+          <h3>Reacting to the print before the response</h3>
+          <p>The large print is the hypothesis. Price response is the test. Many traders see a large print and immediately decide direction. Do not execute on the hypothesis alone. Wait for the market to tell you what it is doing with the information.</p>
+        </article>
+        <article class="card">
+          <h3>Applying delta reads in choppy sessions</h3>
+          <p>In high-volume, two-sided, balanced markets, effort-vs-result reads become unreliable. Effort and result flip constantly. The framework works best in directional context or at clear structural boundaries, not in midday drift inside a thick HVN.</p>
+        </article>
+        <article class="card">
+          <h3>Entering without a stop plan</h3>
+          <p>Order flow reading gives you timing, not certainty. Every read needs a structural invalidation point: a place where, if price goes there, the read was simply wrong. Without a clear stop, a tape entry is a gamble dressed up as skill.</p>
+        </article>
+        <article class="card">
+          <h3>Ignoring the regime directional filter</h3>
+          <p>Absorption at VAH in a strong bullish regime is a weak fade signal: the trend can overwhelm the resistance. The same absorption in a range-bound session is a high-quality mean reversion read. Same setup, different quality. Regime always comes first.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 10: CHECKLIST ── -->
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <h2>Execution checklist</h2>
+        <span class="section-label">10</span>
+        <span class="section-desc">Before acting on any order flow read</span>
+      </div>
+      <div class="grid-2">
+        <article class="check-group">
+          <h3>Before entry</h3>
+          <ul>
+            <li>Meaningful structural level already mapped before the session</li>
+            <li>Print cluster is at that level, not in dead space</li>
+            <li>For absorption: price actually failing to advance, not just pausing</li>
+            <li>For exhaustion: at least two weakening waves visible in sequence</li>
+            <li>A confirming candle has already closed in the expected direction</li>
+            <li>Stop is structurally obvious: placed beyond the failed push</li>
+            <li>Higher-timeframe context does not strongly oppose the read</li>
+            <li>Target matches the liquidity terrain ahead: next HVN or structural reference</li>
+          </ul>
+        </article>
+        <article class="check-group">
+          <h3>Reasons to stand down</h3>
+          <ul>
+            <li>Only one data point: single large print with no sequence</li>
+            <li>No structural reference at the level in question</li>
+            <li>Market is balanced and two-sided: no directional control visible</li>
+            <li>Context favors the aggressive direction: do not fade initiative</li>
+            <li>The confirming candle has not closed yet</li>
+            <li>Entry would sit inside balanced chop with no room to breathe</li>
+            <li>You are late: the move already completed and you are chasing</li>
+            <li>You are acting on a feeling about size, not an actual read</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>The bottom line:</strong> the footprint and tape both answer the same question: did price do what the aggression intended? The footprint tells you the aggregate. The tape shows you the individual prints that mattered. Use location to know where to read, pace to know when the picture is forming, and response to know what the market has decided. If you cannot describe the level, the dominant side, and the expected price path in one sentence before you enter, you are reacting, not reading.
+    </div>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:13 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Order Flow | BSS Academy":"订单流程| BSS学院","Phase 1 · Reading the Market · Module 02":"第一阶段 · 解读市场 · 模块 02","Order Flow":"订单流程","Delta tells you where aggression went. The tape shows you which prints were large enough to matter. Price response tells you what the market did with both. The gap between effort and result is where every real order-flow read lives. This module teaches footprint reading, tape behaviour, and how the two layers connect into one decision.":"达美航空告诉您攻击性去了哪里。胶带会向您显示哪些印刷品足够大且重要。价格反应告诉您市场对两者的反应。努力和结果之间的差距是每一个真正的订单流阅读的所在。该模块教授足迹读取、磁带行为以及两层如何连接成一个决策。","The framework":"框架","Checklist":"清单","Core principle":"核心原则","Effort":"努力","is not the trade.":"不是贸易。","What price does with effort":"努力什么价","is the trade.":"是贸易。","Read the footprint to see how hard the market tried. Read the tape to see which participants are pressing. Read price response to know who is winning. All three layers, in that order.":"阅读足迹，了解市场的努力程度。阅读磁带，看看哪些参与者在施压。阅读价格反应以了解谁是赢家。所有三层，按此顺序。","Framework":"框架","Absorption":"吸收","Exhaustion":"精疲力尽","Context gate":"上下文门","Reading the tape":"读磁带","Setups":"设置","Signal stack":"信号栈","Mistakes":"错误","The reading framework":"阅读框架","Three outcomes, one question":"三个结果，一个问题","Every order flow read collapses into one question:":"每个订单流的读取都会分解为一个问题：","did price do what the aggression tried to make it do?":"价格是否做了侵略试图让它做的事情？","There are only three answers: yes (continuation), no (absorption), or a diminishing yes (exhaustion). The footprint and the tape both answer the same question at different scales. The footprint aggregates it per bar. The tape shows it print by print.":"只有三个答案：是（继续）、否（吸收）或递减的是（耗尽）。足迹和胶带都以不同的尺度回答了同一个问题。足迹将其聚合为每条。胶带显示它是逐字打印的。","Passive side winning":"被动方获胜","Heavy directional aggression hits the tape, but price fails to travel. Someone on the other side is quietly taking every print without yielding. The aggressive side is spending capital and getting nothing for it.":"猛烈的定向攻击出现在磁带上，但价格却未能上涨。另一边有人悄悄地拿走每一张照片，毫不屈服。激进的一面是花钱却一无所获。","Large delta, weak price progress":"增量较大，价格进展疲弱","Candle body small relative to delta":"烛身相对于 Delta 较小","At structural references, not in dead space":"在结构参考中，而不是在死空间中","The close stays near the open despite the fight":"尽管有战斗，收盘价仍接近开盘价","Fuel running out":"燃油耗尽","The move is still going but each new burst of aggression produces less result. This is a sequence, not a single print. You need multiple waves of decreasing returns before calling it.":"这一行动仍在继续，但每次新的攻击爆发所产生的结果都会减少。这是一个序列，而不是单个打印。在调用之前，您需要多波收益递减。","Repeated effort with progressively shorter extensions":"反复努力并逐渐缩短延伸时间","Delta may still be directional, but pace is slowing":"达美航空可能仍具有方向性，但步伐正在放缓","Late participants pressing into poor location":"迟到的参与者挤进了糟糕的位置","Often transitions into a slow drift or rotation the other way":"通常会以另一种方式转变为缓慢漂移或旋转","Continuation":"延续","Effort and result aligned":"努力与结果一致","Delta expands and price follows. This is not a fade setup. The market is doing exactly what the aggression asked of it. Countertrading it without structural reason is how accounts bleed.":"达美航空扩张，价格随之而来。这不是淡入淡出设置。市场正在按照侵略的要求行事。在没有结构性原因的情况下进行逆向交易是导致账户流失的原因。","Effort and result moving together":"努力与结果齐头并进","Little opposing absorption visible":"可见反向吸收很少","Context favors expansion":"环境有利于扩张","Do not fade just because size looks scary":"不要因为尺寸看起来吓人而褪色","Reading absorption on the footprint":"阅读足迹上的吸收","The passive side winning without making noise":"被动方不声不响获胜","Absorption is the quietest signal in order flow. The aggressive side looks active, even dominant. But the passive side is silently taking every print without giving ground. You identify it not by what the aggressor is doing, but by what price is":"吸收是订单流中最安静的信号。进攻方看起来很活跃，甚至占据主导地位。但被动的一方则默默地接受每一次印刷，不予退让。你不是通过侵略者正在做什么来识别它，而是通过价格是什么来识别它","not":"不是","doing.":"正在做。","Where absorption signals are strongest":"吸收信号最强的地方","Absorption only matters at a level with structural meaning. The same print in dead space is noise.":"吸收仅在具有结构意义的层面上才重要。死角中的相同印刷品是噪音。","VAH and VAL: value area edges where the auction defined fairness":"VAH 和 VAL：拍卖定义公平性的价值区域边缘","Prior session high or low: obvious references with stored stops on both sides":"前一时段的高点或低点：明显的参考，两边都有存储的止损","LVN boundary: aggression into thin space that refuses to cross":"LVN 边界：侵入拒绝跨越的狭窄空间","IVB edges: upper and lower bounds of the opening range":"IVB 边缘：开盘范围的上限和下限","Opening drive decision points: early risk levels the market created":"开盘驱动决策点：市场创造的早期风险水平","What actually confirms absorption":"实际证实吸收的是什么","Absorption is a read, not a signal in isolation. Confirmation comes from what follows.":"吸收是一种读取，而不是孤立的信号。确认来自以下内容。","Candle closes back inside prior value after the push":"蜡烛图在推动后收盘回到之前的值内","Price cannot sustain beyond the reference even when delta is one-sided":"即使 Delta 是单边的，价格也无法维持在参考值之上","Next candle's aggression fails to re-create the same reach":"下一根蜡烛的攻击未能重新创造相同的范围","Spread widens, pace slows, then direction flips":"价差扩大，步伐减慢，然后方向翻转","Confirming candle closes in the reversal direction without excessive size":"确认蜡烛以反转方向收盘，尺寸没有过大","Critical distinction":"关键区别","Absorption at a level that holds is a high-quality read. Absorption in the middle of a balanced range is often just two-sided auction activity. The level makes the read meaningful. Without it, you are pattern-matching noise.":"保持一定水平的吸收就是高质量的阅读。平衡区间中间的吸收通常只是双边拍卖活动。水平使阅读变得有意义。没有它，你就是模式匹配噪音。","Reading exhaustion":"阅读疲劳","The move is still going, but the engine is dying":"移动仍在继续，但引擎已熄火","Exhaustion differs from absorption because it unfolds across time. The aggressive side is still pressing and still getting some price travel, but each successive push extends less than the previous one. It is a decay pattern, not a single print. You must see the sequence.":"疲惫与吸收不同，因为它随着时间的推移而展开。激进的一方仍在施压，并仍获得一些价格波动，但每次连续的推动幅度都小于前一次。这是一个腐烂的图案，而不是一个印刷品。您必须看到顺序。","The exhaustion sequence":"耗尽序列","Three or more waves of the same directional aggression, each producing less price extension than the last:":"三波或更多波相同方向的攻击，每一波产生的价格延伸都比上一波少：","Wave 1:":"第一波：","Strong delta, price extends cleanly. Looks like continuation.":"强劲的三角洲，价格平稳延伸。看起来是继续。","Wave 2:":"第二波：","Similar or less delta, price extends less. First warning.":"类似或更少的增量，价格延伸更小。第一个警告。","Wave 3:":"第 3 波：","Delta may drop. Price barely extends. Exhaustion confirmed.":"达美航空可能会下跌。价格几乎没有延伸。已确认精疲力尽。","Wave 4:":"第 4 波：","Rejection candle, reversal, or dead stop. The fuel is gone.":"拒绝蜡烛、反转或完全停止。燃料没了。","What distinguishes exhaustion from a normal pullback":"精疲力竭与正常回调的区别是什么","Healthy momentum pauses, retests shallowly, and resumes. Exhaustion looks different:":"健康的势头暂停，浅层重新测试，然后恢复。疲惫看起来有所不同：","No meaningful retest: price just keeps pressing and failing further":"没有有意义的重新测试：价格继续受压并进一步下跌","Each push creates trapped late participants who bought at the high":"每次推动都会导致在高位买入的后期参与者陷入困境","Volume or print size often peaks on the final, weakest push":"卷或印刷尺寸通常在最后、最弱的推动时达到峰值","The move looks climactic: most urgency, most noise, least result":"这一举措看起来达到了高潮：最紧迫、最喧闹、最没有结果","If it reverses instead of retesting, those late entries become fuel for the other direction":"如果它逆转而不是重新测试，那么那些迟到的进入就会成为另一个方向的燃料","The early call mistake":"早期的呼叫错误","The most common exhaustion error is calling it after one large candle. One big push is a single data point. It could be initiative, a normal expansion, or the start of continuation. Exhaustion requires the sequence: multiple waves, each weaker than the last. Without at least two weakening data points, you have a guess, not a read.":"最常见的耗尽错误是在一根大蜡烛之后调用它。一个巨大的推动力是单个数据点。它可以是主动性、正常的扩张，或者是延续的开始。疲惫需要顺序：多个波浪，每个波浪都比上一个更弱。如果没有至少两个减弱的数据点，您只能猜测，而不是读取。","The context gate":"上下文门","No location, no read. Location decides signal quality.":"没有位置，没有阅读。位置决定信号质量。","Every order flow read is conditional on where it happens. The same footprint print that signals a high-quality fade at VAH is meaningless in the middle of a balanced range. Location is not a filter. It is the entire premise of the read. Map it before the session starts, not while you're trying to decide.":"每个订单流的读取都取决于它发生的位置。在 VAH 上表示高质量褪色的相同足迹打印在平衡范围的中间毫无意义。位置不是过滤器。这是阅读的全部前提。在会议开始之前绘制它，而不是在您试图做出决定时。","What individual prints reveal that the footprint hides":"单个指纹揭示了脚印隐藏的哪些内容","The footprint aggregates. The tape shows you each individual print. Large prints reveal urgency, intent, and above all, whether the market is willing to pay up or down from there. A large print is not a signal. It is raw data. The reading order is always:":"足迹聚集。胶带会向您显示每个单独的印刷品。大字体揭示了紧迫性、意图，最重要的是，市场是否愿意在此基础上加价或减价。大字体并不是一个信号。这是原始数据。阅读顺序始终是：","location first, pace second, response third.":"位置第一，速度第二，响应第三。","Location first":"位置第一","A 400-lot in dead space is theatre. The same print at VAH, an IVB edge, a thin zone, or a prior session extreme is actionable information. Map levels before the open. Tape quality rises sharply near decision points.":"死亡空间里有 400 个座位，是剧院。 VAH、IVB 边缘、薄区或先前会话极限的相同打印是可操作的信息。开放前的地图关卡。磁带质量在决策点附近急剧上升。","A level only matters if it changes your stop, target, or expected tempo":"仅当级别改变您的停止、目标或预期节奏时，它才有意义","No location = no edge, regardless of print size":"无位置 = 无边缘，无论打印尺寸如何","Map this before the session, not during":"在会议之前而不是会议期间绘制此图","Pace second":"配速第二","One large print can be a random block fill against the direction. Repeated size in a compressed burst signals intent and urgency. Pace is what separates participation from positioning.":"一张大的印刷品可以是逆方向随机块填充。压缩突发中的重复大小表明意图和紧迫性。速度是区分参与和定位的关键。","Clustered prints beat isolated prints every time":"聚集的打印每次都击败孤立的打印","Acceleration in one direction signals genuine intent":"向一个方向加速表明真诚的意图","Sudden silence after a burst often signals exhaustion":"爆发后突然的沉默往往表明精疲力尽","Watch for pace shifts: they precede reversals":"留意节奏变化：它们先于逆转","Response third":"回应第三","Did price go with the aggression? Buyers hitting hard and price stalling means someone larger is selling into them. Buyers hitting hard and price following means the auction is accepting higher. Same print, opposite meaning.":"价格是否与攻击性一致？买家的猛烈打击和价格停滞意味着更大的人正在向他们出售。买家的猛烈打击和价格追随意味着拍卖会接受更高的价格。相同的印刷，相反的含义。","Aggression + follow-through = continuation":"进攻+跟进=持续","Aggression + stall = absorption at work":"攻击性+停滞=专注于工作","Aggression + immediate reversal = trap, classic fade setup":"侵略+立即逆转=陷阱，经典的淡入淡出设置","Behaviour reads at the level":"行为水平阅读","Combined footprint and tape interpretation":"结合足迹和磁带解释","Behaviour":"行为","What you see":"你所看到的","What it means":"这意味着什么","Acceptance":"验收","Large trades hit, spread stays firm, price keeps printing through and beyond the level":"大宗交易袭来，价差保持坚挺，价格不断突破并超越该水平","The auction is accepting new value. Continuation is valid. Do not fade the first push. Wait for a confirming pullback instead, then join the direction.":"拍卖正在接受新的价值。继续有效。第一推不要褪色。等待确认回调，然后加入该方向。","Aggressive orders keep hitting one side, but price does not advance. Footprint shows delta one-sided, candle stays flat.":"激进的订单不断冲击一侧，但价格没有上涨。足迹显示三角洲一侧，蜡烛保持平坦。","A larger passive participant is taking the other side of every print. The aggressive side is burning capital without result. This is a fade setup: confirm before entry.":"更大的被动参与者正在占据每张印刷品的另一面。激进的一方正在烧钱却没有结果。这是淡入淡出设置：输入前确认。","Each successive push extends less than the last even though size keeps hitting &mdash; often a final, climactic burst of prints that moves price the least of all. Footprint delta may stay directional, but the aggression no longer converts into progress.":"尽管尺寸不断增加，但每一次连续的推动都比上一次的延伸要少——通常是最终的、高潮般的印刷品，其价格变动最小。足迹增量可能会保持方向性，但攻击性不再转化为进步。","The last aggressive participants entered. If price cannot extend after that burst, the move is likely finished. The reversal that follows often starts slowly then accelerates.":"最后一批激进的参与者进来了。如果价格在爆发后无法延续，则走势可能已经结束。随后的逆转往往开始缓慢，然后加速。","Sweep and fail":"扫一扫失败","Size sweeps through a level, price momentarily tags the other side, then immediately re-enters prior value":"尺寸横扫一个水平，价格暂时标记另一侧，然后立即重新进入先前的值","Classic stop run. Breakout traders get filled, stops get triggered, price reverses. Re-entry back inside prior value is often the highest-quality fade, especially at a known reference.":"经典的停跑。突破交易者被成交，止损被触发，价格反转。重新进入先前值通常是最高质量的淡入淡出，尤其是在已知的参考值下。","Reading rule":"阅读规则","Never read order flow like a scoreboard. Read it like cause and effect: size hits → what happens next → is the response consistent with the direction or inconsistent? Your trade goes with or against the response, not with the size itself.":"切勿像记分牌一样阅读订单流。像因果关系一样来解读：尺寸命中 → 接下来会发生什么 → 响应与方向一致还是不一致？你的交易与反应一致或相反，而不是与规模本身有关。","Executable setups":"可执行的设置","Where the read becomes a trigger":"读取成为触发器","Setup A: Continuation through the level":"设置 A：继续通过关卡","Follow the acceptance":"遵循验收","When size hits a level and price holds on the other side instead of returning, the auction has voted. That is not the time for a contrarian opinion. Align with what the market just confirmed.":"当规模达到一定水平并且价格保持在另一边而不是返回时，拍卖就已经投票了。现在不是提出相反意见的时候。与市场刚刚确认的情况一致。","Price reaches mapped level, large prints cluster":"价格达到地图水平，大印刷集群","Price does not return into prior value":"价格不会恢复到之前的价值","Next candle holds outside the level: acceptance confirmed":"下一根蜡烛保持在该水平之外：已确认接受","Enter on the hold or on a shallow retest that stays outside":"进入等待或留在外面的浅层重新测试","Stop: back through the reclaimed level":"停止：返回回收层","Target: next meaningful reference (HVN, structural boundary)":"目标：下一个有意义的参考（HVN，结构边界）","Setup B: Absorption fade":"设置 B：吸收衰减","Fade the failed effort":"淡化失败的努力","Visible aggression hitting a level without making progress means the passive side is winning. Once the aggressor runs out of capital, the level snaps back. Confirm price moves first. Do not anticipate.":"明显的攻击性达到一定程度但没有取得进展意味着被动方获胜。一旦侵略者耗尽资本，水平就会迅速恢复。首先确认价格变动。不要预期。","Large prints hit the same price area multiple times":"大印刷品多次触及同一价格区域","Price stalls or produces long rejection wicks":"价格停滞或产生长拒绝影线","Pace remains one-sided but extension stops":"步伐仍然一边倒，但延伸停止","Enter only after price confirms away from the failed push":"仅在价格确认后进入，远离失败的推送","Stop: clean break through the rejected level with renewed pace":"停止：以新的步伐彻底突破被拒绝的水平","Target: VPOC, HVN, or opposing value area edge":"目标：VPOC、HVN 或相反值区域边缘","Best locations for order flow confirmation":"订单流确认的最佳地点","VAH and VAL: value area edges where the auction defined balance":"VAH 和 VAL：拍卖定义余额的价值区域边缘","LVNs and air pockets: thin zones that can hold or cave":"LVN 和气穴：可以容纳或塌陷的薄区域","IVB high and low: opening range boundary":"IVB高点和低点：开盘范围边界","Prior session high, low, and VPOC: obvious references with stored stops":"前一交易日最高价、最低价和 VPOC：带有存储止损的明显参考","Opening drive decision points: early risk levels the market created itself":"开盘驱动决策点：市场自行创造的早期风险水平","What the read should answer at the level":"阅读内容应在该级别回答什么","Is the aggressive side actually moving price or just spending capital?":"激进的一方实际上是在改变价格还是只是在花费资本？","Is print size building, staying flat, or shrinking?":"打印尺寸是增大、保持不变还是缩小？","Did the market accept outside the level or snap back inside?":"市场是接受该水平之外还是反弹回到该水平内部？","Did trapped traders just get created on the wrong side?":"被困的交易者是否只是在错误的一方创建的？","Is there structural space for a clear stop and meaningful target?":"是否有结构空间来设定明确的停止点和有意义的目标？","Reads that hold up and reads that don't":"坚持的读物和不坚持的读物","Read":"读","Quality":"质量","Large delta, price stalls at a known structural level":"大三角洲，价格停滞在已知的结构水平","Absorption: passive side is defending":"吸收：被动方是防守","High":"高的","Large delta, price stalls in dead space":"大三角洲，价格停滞在死角","Ambiguous: wait for context":"不明确：等待上下文","Low":"低的","Three consecutive pushes with shrinking extension":"连续三推，延伸收缩","Exhaustion: aggressive side is losing":"疲惫：进攻方正在失败","One big candle, no follow-through":"一根大蜡烛，没有后续","Too early: single data point only":"为时过早：仅单个数据点","Delta and price aligned, context favors direction":"Delta 和价格一致，环境有利于方向","Continuation: do not fade":"续：不褪色","Price closes back through a structural reference after push":"推动后价格通过结构性参考收盘","Confirmed absorption: re-entry or fade":"确认吸收：重新进入或消失","Large print cluster, price sweeps and immediately returns":"大字集群，价格横扫，立即回报","Sweep and fail: classic fade setup":"扫描和失败：经典的淡入淡出设置","Busy delta in both directions, no clear control":"双向繁忙的三角洲，没有明确的控制","Balance or chop: stand down":"平衡或劈砍：站立","Neutral":"中性的","How traders blow this":"交易者如何吹嘘这一点","The errors that repeat across every skill level":"每个技能水平都会重复出现的错误","Fading every large print":"褪色每个大印刷品","Large delta on a breakout in trending context is not a fade. It is confirmation. The habit of automatically opposing size comes from one or two lucky trades and will systematically bleed accounts in initiative markets.":"在趋势背景下突破的大三角洲并不是褪色。这是确认。自动对抗规模的习惯来自于一两次幸运的交易，并且会系统性地让主动市场的账户流失。","Calling exhaustion after one candle":"一支蜡烛后称精疲力尽","Exhaustion is a sequence. One large candle that stalls is one data point. It could be a pause before continuation. You need to see at least two weakening waves before the read has any validity.":"疲惫是一个序列。一根停止的大蜡烛就是一个数据点。这可能是继续之前的暂停。在读数具有任何有效性之前，您需要看到至少两个减弱的波浪。","Chasing isolated prints":"追逐孤立的印花","One monster print flashing could be a block trade filling against the direction, a delta-neutral hedge, or random large retail flow. Wait for the full sequence (location, pace, and response together) before acting on size alone.":"一个闪烁的怪物图案可能是逆方向填充的大宗交易、Delta 中性对冲或随机的大额零售流量。等待完整的序列（位置、步调和响应），然后再单独根据大小采取行动。","Confusing noise for urgency":"混乱的噪音紧急","Busy tape during lunch or inside balanced chop is often two-sided recycling. If price is not going anywhere, the tape is not telling you anything useful. Urgency without directional price response is not urgency. It is noise.":"午餐时或内部平衡印章时繁忙的磁带通常是双面回收。如果价格没有任何变化，那么磁带就不会告诉你任何有用的信息。没有定向价格反应的紧迫性并不是紧迫性。这是噪音。","Reacting to the print before the response":"在响应之前对打印做出反应","The large print is the hypothesis. Price response is the test. Many traders see a large print and immediately decide direction. Do not execute on the hypothesis alone. Wait for the market to tell you what it is doing with the information.":"大字是假设。价格反应是考验。许多交易者看到大字后立即决定方向。不要仅仅根据假设来执行。等待市场告诉您它如何处理这些信息。","Applying delta reads in choppy sessions":"在不稳定的会话中应用增量读取","In high-volume, two-sided, balanced markets, effort-vs-result reads become unreliable. Effort and result flip constantly. The framework works best in directional context or at clear structural boundaries, not in midday drift inside a thick HVN.":"在大容量、双向、平衡的市场中，努力与结果的解读变得不可靠。努力和结果不断翻转。该框架在方向环境或清晰的结构边界中效果最佳，而不是在厚厚的 HVN 内的正午漂移中。","Entering without a stop plan":"无停留计划进入","Order flow reading gives you timing, not certainty. Every read needs a structural invalidation point: a place where, if price goes there, the read was simply wrong. Without a clear stop, a tape entry is a gamble dressed up as skill.":"订单流读数为您提供了时机，而不是确定性。每次读取都需要一个结构失效点：如果价格到达那里，读取就会完全错误。如果没有明确的止损点，磁带入场就是一场伪装成技巧的赌博。","Ignoring the regime directional filter":"忽略政权定向过滤器","Absorption at VAH in a strong bullish regime is a weak fade signal: the trend can overwhelm the resistance. The same absorption in a range-bound session is a high-quality mean reversion read. Same setup, different quality. Regime always comes first.":"在强看涨状态下，VAH 的吸收是一个微弱的衰退信号：趋势可以压倒阻力。区间交易中的相同吸收是高质量的均值回归读数。相同的设置，不同的质量。政权永远是第一位的。","Execution checklist":"执行清单","Before acting on any order flow read":"在执行任何订单流程之前，请阅读","Before entry":"入场前","Meaningful structural level already mapped before the session":"在会议之前已经映射了有意义的结构级别","Print cluster is at that level, not in dead space":"打印簇位于该级别，而不是死区","For absorption: price actually failing to advance, not just pausing":"对于吸收：价格实际上未能上涨，而不仅仅是暂停","For exhaustion: at least two weakening waves visible in sequence":"对于疲惫：至少有两个依次可见的减弱波","A confirming candle has already closed in the expected direction":"确认蜡烛已按预期方向收盘","Stop is structurally obvious: placed beyond the failed push":"停止在结构上是显而易见的：放置在失败的推送之外","Higher-timeframe context does not strongly oppose the read":"较高时间范围的上下文并不强烈反对阅读","Target matches the liquidity terrain ahead: next HVN or structural reference":"目标与未来的流动性地形相匹配：下一个 HVN 或结构参考","Reasons to stand down":"下台的理由","Only one data point: single large print with no sequence":"只有一个数据点：没有顺序的单个大字体","No structural reference at the level in question":"在相关级别没有结构参考","Market is balanced and two-sided: no directional control visible":"市场均衡且双面：看不到方向性调控","Context favors the aggressive direction: do not fade initiative":"背景有利于进攻方向：不要丧失主动性","The confirming candle has not closed yet":"确认蜡烛尚未关闭","Entry would sit inside balanced chop with no room to breathe":"入口将位于平衡的内部，没有呼吸的空间","You are late: the move already completed and you are chasing":"你迟到了：动作已经完成，你正在追赶","You are acting on a feeling about size, not an actual read":"你是根据对尺寸的感觉来行动的，而不是实际阅读的","The bottom line:":"底线：","the footprint and tape both answer the same question: did price do what the aggression intended? The footprint tells you the aggregate. The tape shows you the individual prints that mattered. Use location to know where to read, pace to know when the picture is forming, and response to know what the market has decided. If you cannot describe the level, the dominant side, and the expected price path in one sentence before you enter, you are reacting, not reading.":"足迹和胶带都回答了同一个问题：价格是否达到了侵略的目的？足迹告诉您总量。胶带会向您显示重要的各个印刷品。使用位置来了解在哪里阅读，使用速度来了解图片何时形成，并使用响应来了解市场的决定。如果你在入场前无法用一句话描述水平、主导面和预期价格路径，那么你只是在做出反应，而不是在阅读。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

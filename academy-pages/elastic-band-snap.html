@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/elastic-band-snap/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RubberBand · Prop Model #2 | Trading.Stilfabrik</title>
+  <meta name="description" content="Prop Model #2 - RubberBand. A delta-divergence and absorption execution model for auction markets." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:            #060606;
+      --surface:       #111111;
+      --surface-2:     #1a1a1a;
+      --surface-3:     #222222;
+      --border:        #2a2a2a;
+      --border-2:      #383838;
+      --text:          #e8e5de;
+      --text-2:        #b8b8b8;
+      --muted:         #6e6e6e;
+      --dim:           #444444;
+      --accent:        #a00000;
+      --accent-hover:  #c00000;
+      --accent-dim:    rgba(160, 0, 0, 0.14);
+      --accent-border: rgba(160, 0, 0, 0.45);
+      --green:         #4ade80;
+      --gold:          #d4b15a;
+      --purple:        #9b5de5;
+      --teal:          #6fd7d7;
+      --red:           #ff5f5f;
+      --font-sans:     'Inter', -apple-system, sans-serif;
+      --font-mono:     'JetBrains Mono', monospace;
+      --font-serif:    'Playfair Display', Georgia, serif;
+      --radius:        10px;
+      --radius-sm:     6px;
+      --max:           1180px;
+      --topbar-h:      64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    html { color-scheme: dark; }
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* ── Topbar ── */
+    .topbar {
+      height: var(--topbar-h);
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      gap: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 24px;
+      border-right: 1px solid var(--border);
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      align-items: stretch;
+      flex: 1;
+      gap: 0;
+    }
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 22px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      transition: color 0.18s;
+    }
+    .tab .tab-num {
+      font-size: 10px;
+      color: var(--dim);
+      transition: color 0.18s;
+    }
+    .tab:hover { color: var(--text-2); }
+    .tab:hover .tab-num { color: var(--muted); }
+    .tab.active { color: var(--text); }
+    .tab.active .tab-num { color: var(--accent); }
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ── Topbar right ── */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-left: 24px;
+      border-left: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .topbar-right .clock {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+    }
+    .topbar-right .ny {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .suite-link {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .suite-link:hover { color: var(--text-2); border-color: var(--border-2); }
+
+    /* ── Panes ── */
+    .panes {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .pane {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.18s;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .pane.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .pane iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: oklch(0.19 0.022 258);
+    }
+
+    /* ── Strategy pane content ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(160,0,0,0.18), transparent 38%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 100px;
+      background: linear-gradient(to top, rgba(6,6,6,1), transparent);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 48px 24px 40px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: end;
+      position: relative;
+      z-index: 1;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-copy p { max-width: 700px; color: var(--text-2); font-size: 15px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .btn:hover { background: rgba(160,0,0,.22); }
+    .btn.ghost { background: transparent; border-color: var(--border-2); color: var(--text-2); }
+
+    .hero-panel {
+      background: rgba(17,17,17,.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .screenshot-frame {
+      display: block;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-2);
+      background: #000;
+      overflow: hidden;
+    }
+    .screenshot-frame img { display: block; width: 100%; height: auto; }
+    .shot-caption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .shell { max-width: var(--max); margin: 0 auto; padding: 24px 24px 72px; }
+
+    .anchor-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+    .anchor-nav a {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .section { margin-bottom: 48px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head h2 { font-family: var(--font-serif); font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 3px 7px;
+      border: 1px solid var(--accent-border);
+      border-radius: 4px;
+      background: var(--accent-dim);
+    }
+    .section-desc { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+    .grid-2, .grid-3 { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent 72%);
+      opacity: 0.7;
+    }
+    .card h3 { font-family: var(--font-serif); font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+    .card p, .card li { color: var(--text-2); font-size: 14px; }
+    .card ul { list-style: none; margin-top: 10px; }
+    .card li { padding-left: 16px; position: relative; margin-top: 8px; }
+    .card li::before { content: '•'; position: absolute; left: 0; color: var(--accent); }
+
+    .rule-box {
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      margin-top: 14px;
+    }
+    .rule-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .signal-list { display: grid; gap: 12px; }
+    .signal-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+    .signal-row:first-child { border-top: 0; padding-top: 0; }
+    .signal-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .signal-val { color: var(--text-2); font-size: 14px; }
+
+    .check-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .check-group h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 12px; }
+    .check-group ul { list-style: none; }
+    .check-group li {
+      padding: 9px 0 9px 22px;
+      position: relative;
+      color: var(--text-2);
+      border-top: 1px solid rgba(255,255,255,.04);
+      font-size: 14px;
+    }
+    .check-group li:first-child { border-top: 0; padding-top: 0; }
+    .check-group li::before { content: '☐'; position: absolute; left: 0; color: var(--accent); }
+
+    .footer-note {
+      margin-top: 32px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1));
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    strong { color: var(--text); }
+
+    /* ── Responsive ── */
+    @media (max-width: 960px) {
+      .hero-inner, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .section-desc { margin-left: 0; }
+      .signal-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 12px; }
+      .brand { padding-right: 12px; }
+      .brand-text { display: none; }
+      .tab { padding: 0 14px; font-size: 11px; }
+      .tab .tab-num { display: none; }
+      .topbar-right { display: none; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding: 36px 16px 30px; }
+      .shell { padding: 18px 16px 56px; }
+    }
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="https://trading.stilfabrik.at/" title="Back to Trading Suite">
+    <div class="brand-mark">R2</div>
+    <div class="brand-text">
+      <span class="brand-title">RubberBand</span>
+      <span class="brand-sub">Prop Model #2</span>
+    </div>
+  </a>
+
+  <nav class="tabs" role="tablist" aria-label="Page sections">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="strategy">
+      <span class="tab-num">01</span><span>Strategy</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="backtest">
+      <span class="tab-num">02</span><span>Backtest</span>
+    </button>
+  </nav>
+
+  <div class="topbar-right">
+    <span class="clock" id="topClock">--:--:--</span>
+    <span class="ny" id="topClockNy">NY --:--</span>
+    <a href="https://trading.stilfabrik.at/" class="suite-link">Suite Home</a>
+  </div>
+</header>
+
+<main class="panes">
+
+  <!-- ── Strategy pane ── -->
+  <section class="pane active" data-pane="strategy" role="tabpanel">
+
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="kicker">Educational Module · Prop Model #2 · Delta Divergence / Absorption</div>
+          <h1>Prop Model <em>#2</em><br />RubberBand</h1>
+          <p>
+            When effort gets absorbed, price snaps back hard. This model hunts delta versus price disagreement, waits for confirmation at candle close, and executes with simple 1:1 prop-firm logic.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#setup">Open setup</a>
+            <a class="btn ghost" href="#checklist">Trade checklist</a>
+          </div>
+        </div>
+        <aside class="hero-panel">
+          <a class="screenshot-frame" href="/elastic-band-snap/media/tsfu.png" target="_blank" rel="noopener noreferrer">
+            <img src="/elastic-band-snap/media/tsfu.png" alt="RubberBand model reference screenshot" loading="lazy" />
+          </a>
+          <p class="shot-caption">Reference view: read delta effort against price response and only act when absorption is obvious at the close.</p>
+        </aside>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="anchor-nav" aria-label="Section navigation">
+        <a href="#setup">Setup</a>
+        <a href="#idea">Core Idea</a>
+        <a href="#examples">Examples</a>
+        <a href="#rules">Rules</a>
+        <a href="#checklist">Checklist</a>
+      </nav>
+
+      <section class="section" id="setup">
+        <div class="section-head">
+          <h2>Chart and order setup</h2>
+          <span class="section-label">01</span>
+          <span class="section-desc">Delta bar + OCO + trend filter</span>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Add the delta bar, configure the OCO</h3>
+            <p>
+              Add the Delta Bar indicator to your DeepCharts layout so cumulative delta prints candle by candle below price. Then configure the OCO strategy for automated 1:1 exits.
+            </p>
+            <ul>
+              <li><strong>Green bar:</strong> net buy delta, more contracts hit the ask than the bid.</li>
+              <li><strong>Purple bar:</strong> net sell delta, more contracts hit the bid than the ask.</li>
+              <li><strong>Entry:</strong> limit entry at close of the signal candle.</li>
+              <li><strong>Stop loss:</strong> below or above trigger candle low or high, or local swing.</li>
+              <li><strong>Take profit:</strong> 1:1 mirror of stop via OCO.</li>
+              <li><strong>Sizing:</strong> auto-calculate from account risk and stop distance.</li>
+            </ul>
+            <div class="rule-box">
+              <div class="rule-label">Prop-firm sizing</div>
+              On a 50K prop account, risk $250 per trade with a 6R daily cap. Size accordingly.
+            </div>
+          </article>
+          <article class="card">
+            <h3>Indicator stack</h3>
+            <div class="signal-list">
+              <div class="signal-row">
+                <div class="signal-key">Delta bar</div>
+                <div class="signal-val">Primary read for buy or sell effort.</div>
+              </div>
+              <div class="signal-row">
+                <div class="signal-key">OCO strategy</div>
+                <div class="signal-val">1:1 automated bracket for clean execution.</div>
+              </div>
+              <div class="signal-row">
+                <div class="signal-key">Linear regression</div>
+                <div class="signal-val">Use the Linear Regression indicator with value <strong>15</strong> as an extra structure and trend sanity check.</div>
+              </div>
+              <div class="signal-row">
+                <div class="signal-key">Execution frame</div>
+                <div class="signal-val">Wait for candle close, then enter only if the divergence is confirmed.</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="idea">
+        <div class="section-head">
+          <h2>The core idea</h2>
+          <span class="section-label">02</span>
+          <span class="section-desc">Effort absorbed, snap follows</span>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>When effort gets absorbed, price snaps back hard</h3>
+            <p>
+              When sellers pour in effort but price refuses to fall, buyers are silently absorbing. When buyers keep hitting but price refuses to rise, sellers are absorbing. That mismatch is the elastic band loading.
+            </p>
+            <ul>
+              <li><strong>Sell effort:</strong> heavy purple delta dominance.</li>
+              <li><strong>Absorption:</strong> price stays flat or climbs anyway.</li>
+              <li><strong>Divergence:</strong> delta and price split apart.</li>
+              <li><strong>The snap:</strong> enter at candle close once the signal completes.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Divergence map</h3>
+            <ul>
+              <li><strong>Long divergence:</strong> sell delta bar plus green or up price candle. Sellers engaged, buyers absorbed all of it.</li>
+              <li><strong>Short divergence:</strong> buy delta bar plus red or down price candle. Buyers tried, sellers absorbed every bid.</li>
+              <li>Price response beats raw effort. That is the whole trick.</li>
+              <li>The cleaner the disagreement, the cleaner the snap.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <div class="section-head">
+          <h2>Setup examples</h2>
+          <span class="section-label">03</span>
+          <span class="section-desc">Buyers take control, sellers take control</span>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Long setup</h3>
+            <a class="screenshot-frame" href="/elastic-band-snap/media/tscf.png" target="_blank" rel="noopener noreferrer">
+              <img src="/elastic-band-snap/media/tscf.png" alt="RubberBand long setup example" loading="lazy" />
+            </a>
+            <p class="shot-caption">Long example: sell effort comes in, price refuses to fall, absorption shows up, then the snap confirms on the close.</p>
+            <ul>
+              <li>Direction confirmed long through IVB, structure, NQ effort area, or Linear Regression 15 alignment.</li>
+              <li>Sell delta appears. Delta bar goes purple and stays flat or increases.</li>
+              <li>Price does not drop. It stays flat or rises, showing absorption.</li>
+              <li>Green candle closes. Divergence is now confirmed.</li>
+              <li>Buy at candle close with 1:1 OCO.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Short setup</h3>
+            <a class="screenshot-frame" href="/elastic-band-snap/media/tsdf.png" target="_blank" rel="noopener noreferrer">
+              <img src="/elastic-band-snap/media/tsdf.png" alt="RubberBand short setup example" loading="lazy" />
+            </a>
+            <p class="shot-caption">Short example: buy effort shows first, price refuses to lift, sellers absorb the push, then the snap resolves lower after the close.</p>
+            <ul>
+              <li>Direction confirmed short through IVB, structure, NQ effort area, or Linear Regression 15 alignment.</li>
+              <li>Buy delta appears. Delta bar goes green and stays flat or increases.</li>
+              <li>Price does not rise. It stays flat or drops, showing absorption.</li>
+              <li>Red candle closes. Divergence is now confirmed.</li>
+              <li>Sell at candle close with 1:1 OCO.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="rules">
+        <div class="section-head">
+          <h2>Context and rules</h2>
+          <span class="section-label">04</span>
+          <span class="section-desc">Permission first, snap second</span>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Directional filters, one is enough</h3>
+            <ul>
+              <li><strong>A. Last breakout, swing, structure:</strong> identify the last swing high or low and the structural break. Trade with that direction.</li>
+              <li><strong>B. Last NQ effort area:</strong> use the last visible high-effort area and ask whether that effort is being rewarded or rejected.</li>
+              <li><strong>C. IVB / Initial Vertical Balance:</strong> let the opening range define direction and momentum.</li>
+              <li><strong>D. Linear Regression 15:</strong> use the Linear Regression indicator set to <strong>15</strong> as an additional directional filter. Favor trades aligned with its slope and structure.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Simple rules</h3>
+            <ul>
+              <li><strong>1 clean direction:</strong> avoid chop.</li>
+              <li><strong>3 SL max per day:</strong> third stop means close the chart.</li>
+              <li><strong>6R session cap:</strong> hit 6R, walk away.</li>
+              <li><strong>Candle close only:</strong> no anticipatory hero entries.</li>
+              <li><strong>Delta plus price:</strong> no trade if the divergence is vague or half-baked.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="checklist">
+        <div class="section-head">
+          <h2>Trade checklist</h2>
+          <span class="section-label">Workflow</span>
+          <span class="section-desc">Know the sequence before you click</span>
+        </div>
+        <div class="grid-3">
+          <div class="check-group">
+            <h3>Context</h3>
+            <ul>
+              <li>Direction identified with IVB, structure, NQ effort, or Linear Regression 15.</li>
+              <li>Clean area, no obvious chop.</li>
+              <li>Risk level and daily PnL context known.</li>
+            </ul>
+          </div>
+          <div class="check-group">
+            <h3>Signal</h3>
+            <ul>
+              <li>Delta bar indicator active on chart.</li>
+              <li>Divergence confirmed, delta versus price candle clearly disagrees.</li>
+              <li>Signal candle has closed, trigger is complete.</li>
+            </ul>
+          </div>
+          <div class="check-group">
+            <h3>Execution</h3>
+            <ul>
+              <li>OCO configured with QTY = risk, stop and take profit in ticks or money.</li>
+              <li>Limit order placed at close of trigger candle.</li>
+              <li>1:1 target respected, no mid-trade improvisation circus.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-note">
+          <strong>One line:</strong> delta and price disagree, the close confirms absorption, snap-back trade with a 1:1 OCO. Anything else is improvisation.
+        </div>
+      </section>
+    </div>
+
+  </section><!-- /strategy pane -->
+
+  <!-- ── Backtest pane ── -->
+  <section class="pane" data-pane="backtest" role="tabpanel">
+    <iframe data-src="/elastic-band-snap/backtest.html" title="RubberBand Backtest Dossier — NQ 40R 2021–2026" id="iframe-backtest"></iframe>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  const tabs  = document.querySelectorAll('.tab');
+  const panes = document.querySelectorAll('.pane');
+  const loaded = new Set(['strategy']);
+
+  function activate(name) {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panes.forEach(p => {
+      const on = p.dataset.pane === name;
+      p.classList.toggle('active', on);
+      if (on && !loaded.has(name)) {
+        const f = p.querySelector('iframe');
+        if (f && f.dataset.src) { f.src = f.dataset.src; }
+        loaded.add(name);
+      }
+    });
+    history.replaceState(null, '', '#' + name);
+    document.title = name === 'backtest'
+      ? 'Backtest · RubberBand | Trading.Stilfabrik'
+      : 'RubberBand · Prop Model #2 | Trading.Stilfabrik';
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => activate(t.dataset.tab)));
+
+  const initial = (location.hash || '').replace('#', '');
+  if (['strategy', 'backtest'].includes(initial)) activate(initial);
+
+  function tick() {
+    const now = new Date();
+    const local = now.toLocaleTimeString('en-GB', { hour12: false });
+    const ny    = now.toLocaleTimeString('en-US', { hour12: false, timeZone: 'America/New_York' });
+    const c1 = document.getElementById('topClock');
+    const c2 = document.getElementById('topClockNy');
+    if (c1) c1.textContent = local;
+    if (c2) c2.textContent = 'NY ' + ny;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"RubberBand · Prop Model #2 | Trading.Stilfabrik":"橡皮筋·道具模型#2 |贸易.Stilfabrik","Strategy":"战略","Backtest":"回测","NY --:--":"纽约 --:--","Suite Home":"套房之家","Prop Model":"道具模型","When effort gets absorbed, price snaps back hard. This model hunts delta versus price disagreement, waits for confirmation at candle close, and executes with simple 1:1 prop-firm logic.":"当努力被吸收时，价格就会猛烈回升。该模型寻找 Delta 与价格分歧，等待蜡烛收盘时的确认，并以简单的 1:1 支撑-公司逻辑执行。","Open setup":"打开设置","Trade checklist":"交易检查表","Reference view: read delta effort against price response and only act when absorption is obvious at the close.":"参考观点：根据价格反应阅读 Delta 努力，并且仅在收盘时吸纳明显时才采取行动。","Setup":"设置","Core Idea":"核心理念","Examples":"示例","Rules":"规则","Checklist":"清单","Chart and order setup":"图表和订单设置","Delta bar + OCO + trend filter":"Delta 条 + OCO + 趋势过滤器","Add the delta bar, configure the OCO":"添加增量条，配置 OCO","Add the Delta Bar indicator to your DeepCharts layout so cumulative delta prints candle by candle below price. Then configure the OCO strategy for automated 1:1 exits.":"将 Delta Bar 指标添加到您的 DeepCharts 布局中，以便累积 Delta 逐支蜡烛地打印低于价格的数据。然后配置 OCO 策略以实现自动 1:1 退出。","Green bar:":"绿条：","net buy delta, more contracts hit the ask than the bid.":"净买入增量，满足卖价的合约多于买价。","Purple bar:":"紫色条：","net sell delta, more contracts hit the bid than the ask.":"净卖出增量，达到买入价的合约多于卖出价。","Entry:":"入口：","limit entry at close of the signal candle.":"在信号蜡烛收盘时限制入场。","Stop loss:":"止损：","below or above trigger candle low or high, or local swing.":"低于或高于触发蜡烛的低点或高点，或局部波动。","Take profit:":"获利了结：","1:1 mirror of stop via OCO.":"通过 OCO 进行 1:1 停止镜。","Sizing:":"浆纱：","auto-calculate from account risk and stop distance.":"根据账户风险和止损距离自动计算。","Prop-firm sizing":"道具-公司尺寸","On a 50K prop account, risk $250 per trade with a 6R daily cap. Size accordingly.":"在 50K 自营账户上，每笔交易的风险为 250 美元，每日上限为 6R。相应地调整大小。","Indicator stack":"指标栈","Delta bar":"三角洲酒吧","Primary read for buy or sell effort.":"主要阅读购买或出售的努力。","OCO strategy":"进攻性网络空间作战策略","1:1 automated bracket for clean execution.":"1:1 自动支架，干净执行。","Linear regression":"线性回归","Use the Linear Regression indicator with value":"使用具有值的线性回归指标","as an extra structure and trend sanity check.":"作为额外的结构和趋势健全性检查。","Execution frame":"执行框架","Wait for candle close, then enter only if the divergence is confirmed.":"等待蜡烛收盘，只有在确认背离时才入场。","The core idea":"核心理念","Effort absorbed, snap follows":"努力吸收，快速跟随","When effort gets absorbed, price snaps back hard":"当努力被吸收时，价格会猛烈回升","When sellers pour in effort but price refuses to fall, buyers are silently absorbing. When buyers keep hitting but price refuses to rise, sellers are absorbing. That mismatch is the elastic band loading.":"当卖家倾尽全力但价格不肯下跌时，买家却默默吸纳。当买家继续出价但价格拒绝上涨时，卖家就会吸收。这种不匹配就是松紧带负载。","Sell effort:":"销售努力：","heavy purple delta dominance.":"紫色三角洲占主导地位。","Absorption:":"吸收：","price stays flat or climbs anyway.":"无论如何，价格保持不变或上涨。","Divergence:":"分歧：","delta and price split apart.":"Delta 和价格分开。","The snap:":"快照：","enter at candle close once the signal completes.":"一旦信号完成，就在蜡烛收盘时入场。","Divergence map":"散度图","Long divergence:":"长发散：","sell delta bar plus green or up price candle. Sellers engaged, buyers absorbed all of it.":"卖出 Delta 柱加上绿色或上涨价格蜡烛。卖家参与其中，买家吸收了所有这些。","Short divergence:":"短背离：","buy delta bar plus red or down price candle. Buyers tried, sellers absorbed every bid.":"购买 Delta Bar 加上红色或下跌价格蜡烛。买家尝试了，卖家吸收了所有出价。","Price response beats raw effort. That is the whole trick.":"价格反应胜过原始努力。这就是整个技巧。","The cleaner the disagreement, the cleaner the snap.":"分歧越清晰，争执就越清晰。","Setup examples":"设置示例","Buyers take control, sellers take control":"买家掌控，卖家掌控","Long setup":"长时间设置","Long example: sell effort comes in, price refuses to fall, absorption shows up, then the snap confirms on the close.":"长例子：卖出力度到来，价格拒绝下跌，吸纳出现，然后收盘时快速确认。","Direction confirmed long through IVB, structure, NQ effort area, or Linear Regression 15 alignment.":"通过 IVB、结构、NQ 努力区域或线性回归 15 对齐长期确认方向。","Sell delta appears. Delta bar goes purple and stays flat or increases.":"出现卖出增量。 Delta 条变为紫色并保持不变或增加。","Price does not drop. It stays flat or rises, showing absorption.":"价格不降。它保持平坦或上升，显示出吸收。","Green candle closes. Divergence is now confirmed.":"绿色蜡烛关闭。分歧现已得到证实。","Buy at candle close with 1:1 OCO.":"在蜡烛收盘时以 1:1 OCO 买入。","Short setup":"简短的设置","Short example: buy effort shows first, price refuses to lift, sellers absorb the push, then the snap resolves lower after the close.":"简短的例子：首先显示出买入力度，价格拒绝上涨，卖家吸收了推动力，然后收盘后迅速走低。","Direction confirmed short through IVB, structure, NQ effort area, or Linear Regression 15 alignment.":"通过 IVB、结构、NQ 努力区域或线性回归 15 对齐来确认短期方向。","Buy delta appears. Delta bar goes green and stays flat or increases.":"买入 Delta 出现。 Delta 条变为绿色并保持不变或增加。","Price does not rise. It stays flat or drops, showing absorption.":"价格不涨。它保持平坦或下降，显示出吸收。","Red candle closes. Divergence is now confirmed.":"红蜡烛关闭。分歧现已得到证实。","Sell at candle close with 1:1 OCO.":"在蜡烛收盘时以 1:1 OCO 卖出。","Context and rules":"背景和规则","Permission first, snap second":"许可第一，快照第二","Directional filters, one is enough":"定向滤波器，一个就够了","A. Last breakout, swing, structure:":"A. 最后的突破、摆动、结构：","identify the last swing high or low and the structural break. Trade with that direction.":"确定最后的波动高点或低点以及结构性突破。沿着那个方向进行交易。","B. Last NQ effort area:":"B. 最后的 NQ 努力领域：","use the last visible high-effort area and ask whether that effort is being rewarded or rejected.":"使用最后一个可见的高努力区域并询问该努力是否得到奖励或拒绝。","C. IVB / Initial Vertical Balance:":"C. IVB / 初始垂直平衡：","let the opening range define direction and momentum.":"让开盘范围定义方向和动量。","D. Linear Regression 15:":"D. 线性回归 15：","use the Linear Regression indicator set to":"使用线性回归指标设置为","as an additional directional filter. Favor trades aligned with its slope and structure.":"作为附加的定向滤波器。偏好与其斜率和结构一致的交易。","Simple rules":"简单的规则","1 clean direction:":"1.清洁方向：","avoid chop.":"避免砍。","3 SL max per day:":"每天最多 3 SL：","third stop means close the chart.":"第三次止损意味着关闭图表。","6R session cap:":"6R 会话上限：","hit 6R, walk away.":"打6R，走开。","Candle close only:":"仅收盘蜡烛：","no anticipatory hero entries.":"没有预期的英雄条目。","Delta plus price:":"达美加价格：","no trade if the divergence is vague or half-baked.":"如果背离模糊或不成熟，则不要进行交易。","Workflow":"工作流程","Know the sequence before you click":"点击之前先了解顺序","Context":"语境","Direction identified with IVB, structure, NQ effort, or Linear Regression 15.":"通过 IVB、结构、NQ 工作或线性回归确定的方向 15。","Clean area, no obvious chop.":"干净的区域，没有明显的砍伤。","Risk level and daily PnL context known.":"风险水平和每日损益情况已知。","Signal":"信号","Delta bar indicator active on chart.":"图表上的 Delta 条形指标处于活动状态。","Divergence confirmed, delta versus price candle clearly disagrees.":"背离得到证实，Delta 与价格蜡烛图明显不同。","Signal candle has closed, trigger is complete.":"信号蜡烛已关闭，触发已完成。","Execution":"执行","OCO configured with QTY = risk, stop and take profit in ticks or money.":"OCO 配置为 QTY = 风险、止损并以价格变动或资金获利。","Limit order placed at close of trigger candle.":"限价订单在触发蜡烛收盘时下达。","1:1 target respected, no mid-trade improvisation circus.":"1:1 目标受到尊重，没有中场即兴表演。","One line:":"一行：","delta and price disagree, the close confirms absorption, snap-back trade with a 1:1 OCO. Anything else is improvisation.":"Delta 和价格不一致，收盘确认吸收，以 1:1 OCO 进行快速回调交易。其他的都是即兴创作。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

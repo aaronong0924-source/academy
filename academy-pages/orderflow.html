@@ -1,0 +1,4042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/orderflow/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood, Sweat &amp; Scalps — Members Dashboard</title>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <script>
+  /* Whop embed detection — runs before the body paints so the left sidebar
+     never flashes. In a Whop Web Embed the URL carries ?user_id=…; we also
+     treat any iframe context as embed. Stashes the member name for the
+     "Welcome back" greeting (cosmetic; the watermark identity is resolved
+     server-side from user_id). */
+  (function(){
+    try {
+      var p = new URLSearchParams(location.search);
+      var inIframe = window.self !== window.top;
+      if (p.has('user_id') || p.get('embed') === '1' || inIframe) {
+        document.documentElement.classList.add('whop-embed');
+      }
+      // Whop's Web Embed forwards identity as query params on the initial embed
+      // load only; internal navigation drops them. Persist for the session and
+      // hydrate back so the greeting survives clicking into /orderflow/.
+      var store = {};
+      try { store = JSON.parse(sessionStorage.getItem('bss_member') || '{}') || {}; } catch (e) {}
+      var member = {
+        userId:   (p.get('user_id') || p.get('userId') || store.userId || '').trim(),
+        name:     (p.get('name') || store.name || '').trim(),
+        username: (p.get('username') || store.username || '').trim()
+      };
+      try { sessionStorage.setItem('bss_member', JSON.stringify(member)); } catch (e) {}
+      window.__BSS_MEMBER__ = member;
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:        #060606;
+      --surface:   #111111;
+      --surface-2: #1A1A1A;
+      --surface-3: #222222;
+      --border:    #2A2A2A;
+      --border-2:  #383838;
+
+      --text:      #E8E5DE;
+      --text-2:    #B8B8B8;
+      --muted:     #6E6E6E;
+      --dim:       #444444;
+
+      --accent:        #A00000;
+      --accent-hover:  #C00000;
+      --accent-dim:    rgba(160,0,0,0.14);
+      --accent-border: rgba(160,0,0,0.45);
+
+      --green:     #4ade80;
+      --red:       #D00000;
+
+      --sidebar-w: 248px;
+      --sidebar-collapsed: 56px;
+      --radius:    8px;
+      --radius-sm: 5px;
+
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* ═══════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: width 0.22s cubic-bezier(0.4,0,0.2,1);
+      z-index: 100;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+
+    /* ── Brand ── */
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 14px 14px;
+      border-bottom: 1px solid var(--border);
+      min-height: 64px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity 0.15s;
+    }
+    body.sidebar-collapsed .sidebar-brand-text { opacity: 0; pointer-events: none; }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .brand-sub {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .sidebar-toggle {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .sidebar-toggle:hover { color: var(--text-2); border-color: var(--border-2); background: var(--surface-2); }
+    .sidebar-toggle-icon { transition: transform 0.22s; display: block; }
+    body.sidebar-collapsed .sidebar-toggle-icon { transform: rotate(180deg); }
+
+    /* ── NY Timer ── */
+    /* ── Floating market clock (top-right) ── */
+    .market-clock {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: 70;
+      padding: 8px 14px 9px;
+      background: rgba(14,14,14,0.86);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-align: right;
+      min-width: 132px;
+      box-shadow: 0 10px 24px -16px rgba(0,0,0,0.7);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .market-clock-label {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+    .market-clock-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .market-clock-value .sep { color: var(--dim); }
+    .market-clock-note {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      letter-spacing: .05em;
+    }
+    .market-clock.market-open .market-clock-value { color: var(--green); }
+    .market-clock.weekend .market-clock-value {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Nav ── */
+    .sidebar-nav {
+      flex: 1;
+      padding: 10px 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+
+    .nav-section { margin-bottom: 4px; }
+
+    .nav-section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-family: var(--font-mono);
+    }
+    .nav-section-label-text { transition: opacity 0.15s; }
+    body.sidebar-collapsed .nav-section-label-text { opacity: 0; }
+    .nav-section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      transition: opacity 0.15s;
+    }
+    body.sidebar-collapsed .nav-section-line { opacity: 0; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+      transform: translateY(-50%);
+      transition: background .15s;
+    }
+    .nav-link:hover { color: var(--text-2); background: var(--surface-2); }
+    .nav-link.active {
+      color: var(--text);
+      border-left-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .nav-link.active::after { background: var(--accent); }
+    .nav-link-icon {
+      flex-shrink: 0;
+      width: 18px;
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.7;
+    }
+    .nav-link.active .nav-link-icon { opacity: 1; }
+    .nav-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity 0.15s; }
+    body.sidebar-collapsed .nav-link-text { opacity: 0; }
+    .nav-link-badge {
+      flex-shrink: 0;
+      margin-left: 6px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--dim);
+      font-family: var(--font-mono);
+      transition: opacity 0.15s;
+    }
+    body.sidebar-collapsed .nav-link-badge { opacity: 0; }
+
+    /* ── Sidebar footer ── */
+    .sidebar-footer {
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-footer-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 5px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: color 0.15s;
+    }
+    .sidebar-footer-link:hover { color: var(--text-2); }
+    .sidebar-footer-link-icon { flex-shrink: 0; font-size: 12px; width: 18px; text-align: center; }
+    .sidebar-footer-link-text { transition: opacity 0.15s; }
+    body.sidebar-collapsed .sidebar-footer-link-text { opacity: 0; }
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT
+    ═══════════════════════════════════════════ */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Content wrap ── */
+    .content {
+      flex: 1;
+      padding: 22px 22px 44px;
+      max-width: 1520px;
+      width: 100%;
+    }
+    body.embedded-mode {
+      height: 100vh;
+      overflow: hidden;
+    }
+    body.embedded-mode .content {
+      max-width: none;
+      padding: 14px 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .embedded-shell {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 0;
+    }
+    body.embedded-mode .embedded-shell { display: flex; }
+    .embedded-toolbar { display: none !important; }
+    .embedded-toolbar-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .embedded-kicker {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .embedded-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .embedded-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .embedded-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .embedded-btn:hover {
+      color: var(--text);
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+    .embedded-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .embedded-frame,
+    .embedded-placeholder,
+    .embedded-loading {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--surface);
+    }
+    .embedded-placeholder,
+    .embedded-loading {
+      display: none;
+      padding: 42px;
+      align-items: center;
+      justify-content: center;
+    }
+    .embedded-placeholder-card,
+    .embedded-loading-card {
+      max-width: 680px;
+      width: 100%;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(160,0,0,0.08), rgba(17,17,17,1));
+    }
+    .embedded-placeholder-card h2,
+    .embedded-loading-card h2 {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      line-height: 1.04;
+      margin-bottom: 12px;
+    }
+    .embedded-placeholder-card p,
+    .embedded-loading-card p {
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .embedded-placeholder-pill,
+    .embedded-loading-pill {
+      display: inline-flex;
+      margin-bottom: 16px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      color: var(--text-2);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .embedded-loading-card {
+      max-width: 520px;
+      text-align: center;
+    }
+    .embedded-spinner {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-top-color: var(--accent);
+      animation: embeddedSpin 0.9s linear infinite;
+    }
+    @keyframes embeddedSpin {
+      to { transform: rotate(360deg); }
+    }
+    body.embedded-mode .context-strip,
+    body.embedded-mode .page-section,
+    body.embedded-mode .academy-flow,
+    body.embedded-mode .of-intro,
+    body.embedded-mode .quote-strip,
+    body.embedded-mode .page-footer,
+    body.embedded-mode .market-clock {
+      display: none;
+    }
+
+    /* ── Section headers ── */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .section-head-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border: 1px solid var(--accent-border);
+      border-radius: 3px;
+      background: var(--accent-dim);
+    }
+    .section-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* ── Page section blocks ── */
+    .page-section { margin-bottom: 52px; }
+    .page-section:last-of-type { margin-bottom: 0; }
+
+    /* ═══════════════════════════════════════════
+       HOMEPAGE CONTEXT STRIP
+    ═══════════════════════════════════════════ */
+    .context-strip {
+      margin-bottom: 34px;
+    }
+    .context-strip-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+    .context-strip-head h2 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .context-strip-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .context-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .context-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .context-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .context-card-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .context-card-kicker {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .context-card-body {
+      padding: 14px;
+    }
+    .clocks-grid.context-compact {
+      margin-bottom: 0;
+    }
+    /* Compact inline clock strip for the context section */
+    .clock-strip {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .clock-strip-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.2s;
+    }
+    .clock-strip-cell.open { border-color: rgba(74,222,128,0.22); }
+    .clock-strip-cell.closed { opacity: 0.45; }
+    .clock-strip-flag { font-size: 14px; line-height: 1; }
+    .clock-strip-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+    }
+    .clock-strip-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+    .clock-strip-cell.open .clock-strip-dot { background: #4ade80; }
+    .clock-strip-local {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-2);
+    }
+    .clock-strip-cell.open .clock-strip-local { color: #4ade80; }
+
+    /* Compact inline session row (replaces full-width session card) */
+    .session-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .session-inline-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .session-inline-row .clock-strip {
+      padding: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Separator between operational strip and academy */
+    .section-divide {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 36px 0 32px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-divide:hover .section-divide-label {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .section-divide-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-divide-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .section-divide-chevron {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+      margin-top: -2px;
+    }
+    .section-divide.open .section-divide-chevron {
+      transform: rotate(-135deg);
+      margin-top: 2px;
+    }
+
+    /* Non-commercial hero block */
+    .cot-nc-hero {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .cot-nc-cell {
+      background: var(--surface-2);
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .cot-nc-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+    .cot-nc-value {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .cot-nc-value.pos { color: #4ade80; }
+    .cot-nc-value.neg { color: #D00000; }
+    .cot-nc-delta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--dim);
+    }
+    .cot-nc-delta.pos { color: rgba(74,222,128,0.80); }
+    .cot-nc-delta.neg { color: rgba(208,0,0,0.85); }
+    .cot-gas-mini {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .context-card .cal-two-pane {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .context-card .cot-panel {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    /* ── Subgroups within a phase ── */
+    .subgroup { margin-bottom: 28px; }
+    .subgroup:last-child { margin-bottom: 0; }
+    .subgroup-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(255,255,255,0.07);
+    }
+    .subgroup-head h3 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.005em;
+    }
+    .subgroup-head .label {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border: 1px solid var(--accent-border);
+      border-radius: 3px;
+      background: var(--accent-dim);
+    }
+    .subgroup-head .desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .nav-subgroup-label {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 14px 4px;
+      opacity: 0.65;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: opacity 0.15s;
+    }
+    body.sidebar-collapsed .nav-subgroup-label { opacity: 0; }
+
+    /* ═══════════════════════════════════════════
+       ACADEMY FLOWCHART — "Your path through BS&S"
+    ═══════════════════════════════════════════ */
+    .academy-flow {
+      position: relative;
+      margin-bottom: 60px;
+      padding: 36px 36px 36px;
+      border-radius: 14px;
+      background:
+        radial-gradient(80% 120% at 50% -10%, rgba(160,0,0,0.10) 0%, rgba(0,0,0,0) 60%),
+        linear-gradient(180deg, #0c0c0c 0%, #080808 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .academy-flow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(900px 220px at 50% 0%, rgba(160,0,0,0.12) 0%, rgba(0,0,0,0) 70%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 64px);
+      pointer-events: none;
+    }
+    .academy-flow::after {
+      content: "";
+      position: absolute;
+      left: 22%; right: 22%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+      opacity: .85;
+    }
+
+    .flow-hero {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .flow-hero-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 4px 12px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-dim);
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .flow-hero h2 {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .flow-hero h2 em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .flow-hero-sub {
+      font-size: 14px;
+      color: var(--text-2);
+      max-width: 720px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+
+    /* Iteration loop indicator above the stages */
+    .flow-loop {
+      position: relative;
+      z-index: 2;
+      height: 44px;
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+    .flow-loop svg { width: 100%; height: 100%; display: block; }
+    .flow-loop-tag {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: #0c0c0c;
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .flow-loop-tag .loop-glyph {
+      color: var(--accent);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* Stage row */
+    .flow-stages {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+    .flow-stage {
+      flex: 1 1 0;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 22px 22px;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(160,0,0,0.10) 0%, rgba(20,18,18,0.78) 28%, rgba(12,12,12,0.95) 100%);
+      border: 1px solid var(--border);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .flow-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(160,0,0,0.55) 0%, rgba(160,0,0,0) 38%, rgba(160,0,0,0) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      padding: 1px;
+      opacity: .85;
+    }
+    .flow-stage:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-border);
+      box-shadow: 0 22px 50px -28px rgba(160,0,0,0.55), 0 6px 16px rgba(0,0,0,.45);
+    }
+    .flow-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .flow-stage-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .flow-stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-2);
+    }
+    .flow-stage-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      line-height: 1.06;
+      letter-spacing: -0.012em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .flow-stage-desc {
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .flow-stage-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255,255,255,0.07);
+    }
+    .flow-stage-items a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+      padding: 5px 0;
+      transition: color .15s ease, transform .15s ease;
+    }
+    .flow-stage-items a::after {
+      content: "→";
+      font-size: 11px;
+      color: var(--accent);
+      opacity: .55;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .flow-stage-items a:hover {
+      color: var(--text);
+    }
+    .flow-stage-items a:hover::after {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+    /* Grouped variant — used by Stage 2 to split Standard vs Specialized */
+    .flow-stage-groups {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255,255,255,0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .flow-stage-grp { display: flex; flex-direction: column; gap: 0; }
+    .flow-stage-grp + .flow-stage-grp {
+      border-top: 1px dashed rgba(160,0,0,0.18);
+      padding-top: 10px;
+    }
+    .flow-stage-grp .grp-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .flow-stage-grp a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      padding: 3px 0;
+      transition: color .15s ease;
+    }
+    .flow-stage-grp a::after {
+      content: "→";
+      font-size: 10px;
+      color: var(--accent);
+      opacity: .5;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .flow-stage-grp a:hover { color: var(--text); }
+    .flow-stage-grp a:hover::after { opacity: 1; transform: translateX(2px); }
+
+    /* Arrow connectors */
+    .flow-arrow {
+      flex: 0 0 44px;
+      align-self: stretch;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .flow-arrow svg { width: 100%; height: 22px; display: block; opacity: .9; }
+
+    /* Foundation rail */
+    .flow-foundation {
+      position: relative;
+      z-index: 2;
+      margin-top: 36px;
+      padding: 22px 22px 18px;
+      border-radius: 12px;
+      background:
+        radial-gradient(140% 220% at 50% 0%, rgba(160,0,0,0.08) 0%, rgba(0,0,0,0) 60%),
+        linear-gradient(180deg, var(--surface) 0%, #0b0b0b 100%);
+      border: 1px solid var(--border);
+    }
+    .flow-foundation::before {
+      content: "";
+      position: absolute;
+      left: 22px; right: 22px; top: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(160,0,0,0.85) 50%, transparent);
+    }
+    /* Visual cue: foundation supports every stage above (4 tendrils, one per stage) */
+    .flow-foundation-tendrils {
+      position: absolute;
+      left: 0; right: 0; top: -32px;
+      height: 32px;
+      display: flex;
+      pointer-events: none;
+    }
+    .flow-foundation-tendrils span {
+      flex: 1;
+      position: relative;
+    }
+    .flow-foundation-tendrils span::before {
+      content: "";
+      position: absolute;
+      left: 50%; bottom: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(160,0,0,0) 0%, rgba(160,0,0,0.45) 65%, rgba(160,0,0,0.7) 100%);
+    }
+    .flow-foundation-tendrils span::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 2px); bottom: 0;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: .7;
+      box-shadow: 0 0 0 3px rgba(160,0,0,0.18);
+    }
+    .flow-foundation-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(255,255,255,0.05);
+    }
+    .flow-foundation-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flow-foundation-title::before {
+      content: "";
+      width: 22px; height: 1px;
+      background: var(--accent);
+    }
+    .flow-foundation-sub {
+      font-size: 12.5px;
+      color: var(--text-2);
+      max-width: 540px;
+    }
+    .flow-foundation-tools {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .foundation-tool {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.015) 0%, rgba(0,0,0,0.2) 100%);
+      transition: border-color .2s ease, transform .2s ease, background .2s ease;
+      min-width: 0;
+    }
+    .foundation-tool:hover {
+      border-color: var(--accent-border);
+      background: rgba(160,0,0,0.06);
+      transform: translateY(-2px);
+    }
+    .foundation-tool-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .foundation-tool-name::after {
+      content: "↗";
+      color: var(--accent);
+      opacity: .55;
+      font-size: 12px;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .foundation-tool:hover .foundation-tool-name::after {
+      opacity: 1;
+      transform: translate(1px,-1px);
+    }
+    .foundation-tool-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1100px) {
+      .flow-foundation-tools { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .academy-flow { padding: 22px 18px 24px; }
+      .flow-hero h2 { font-size: 26px; }
+      .flow-loop { display: none; }
+      .flow-stages { flex-direction: column; gap: 0; }
+      .flow-arrow {
+        flex: 0 0 36px;
+        align-self: center;
+        transform: rotate(90deg);
+        width: 36px;
+        height: 36px;
+      }
+      .flow-foundation-tools { grid-template-columns: repeat(2, 1fr); }
+      .flow-foundation-tendrils { display: none; }
+    }
+
+    /* ═══════════════════════════════════════════
+       MARKET SESSIONS GRID
+    ═══════════════════════════════════════════ */
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 52px;
+    }
+    .clock-cell {
+      padding: 18px 14px;
+      background: var(--surface);
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .clock-cell.open { background: var(--surface-2); }
+    .clock-cell.closed { opacity: 0.45; }
+    .clock-flag { font-size: 18px; margin-bottom: 5px; }
+    .clock-name {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 2px;
+    }
+    .clock-hours {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+    .clock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .clock-badge.open { color: var(--green); }
+    .clock-badge.closed { color: var(--dim); }
+    .clock-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .clock-badge.open .clock-dot { background: var(--green); }
+    .clock-badge.closed .clock-dot { background: var(--dim); }
+    .clock-local {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--dim);
+      margin-top: 5px;
+    }
+
+    /* ═══════════════════════════════════════════
+       ECONOMIC CALENDAR — unified week view
+    ═══════════════════════════════════════════ */
+    .cal-two-pane {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .cal-pane {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .cal-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .cal-pane-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .cal-pane-title span {
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    /* ═══════════════════════════════════════════
+       ECONOMIC CALENDAR — collapsible
+    ═══════════════════════════════════════════ */
+    .cal-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--red);
+      border: 1px solid rgba(208,0,0,0.45);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .cal-events {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 340px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-2) transparent;
+    }
+    .ff-message {
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .ff-message-inline {
+      padding: 10px 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ff-message.error { color: var(--red); }
+    .ff-day-header {
+      padding: 5px 14px;
+      background: rgba(34,34,34,0.90);
+      border-bottom: 1px solid var(--border);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .ff-day-header.today { color: var(--accent); }
+    .ff-row {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      transition: background 0.12s;
+      min-width: 0;
+    }
+    .ff-row:last-child { border-bottom: none; }
+    .ff-row.past { opacity: 0.35; }
+    .ff-row:not(.past):hover { background: var(--surface-2); }
+    .ff-flag { font-size: 13px; line-height: 1; }
+    .ff-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .ff-event-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ff-row.past .ff-event-title { color: var(--muted); }
+    .ff-event-ccy {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .ff-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .ff-time-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .ff-row.past .ff-time-val { color: var(--dim); }
+    .ff-nums {
+      display: flex;
+      gap: 8px;
+    }
+    .ff-num-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+    .ff-num-label { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+    .ff-num-val { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); }
+    .ff-num-val.em { color: var(--dim); font-style: italic; }
+    .cal-footer {
+      padding: 6px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: var(--dim);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .ff-refresh-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 9px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .ff-refresh-btn:hover { color: var(--text-2); border-color: var(--border-2); }
+
+    /* ═══════════════════════════════════════════
+       COT BRIEFING TABS
+    ═══════════════════════════════════════════ */
+    .cot-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .cot-tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .cot-tab {
+      flex: 1;
+      padding: 10px 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .cot-tab:hover { color: var(--text-2); background: var(--surface-3); }
+    .cot-tab.active { color: var(--text); border-bottom-color: var(--accent); background: var(--surface); }
+    .cot-tab[data-dir="bullish"].active { border-bottom-color: #4ade80; color: #4ade80; }
+    .cot-tab[data-dir="bearish"].active { border-bottom-color: var(--accent); color: #D00000; }
+    .cot-tab[data-dir="neutral"].active  { border-bottom-color: #fbbf24; color: #fbbf24; }
+
+    .cot-pane { display: none; }
+    .cot-pane.active { display: block; }
+
+    .cot-pane-inner {
+      padding: 18px 20px;
+    }
+    .cot-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .cot-verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .cot-verdict-badge.bullish { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.30); color: #4ade80; }
+    .cot-verdict-badge.bearish { background: rgba(160,0,0,0.13); border: 1px solid rgba(160,0,0,0.40); color: #D00000; }
+    .cot-verdict-badge.neutral  { background: rgba(251,191,36,0.09); border: 1px solid rgba(251,191,36,0.30); color: #fbbf24; }
+    .cot-bias {
+      font-size: 12px;
+      color: var(--text-2);
+      padding-top: 6px;
+    }
+    .cot-report-date {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      padding-top: 6px;
+      white-space: nowrap;
+    }
+
+    .cot-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .cot-stat {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .cot-stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+    .cot-stat-value {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cot-stat-value.pos { color: #4ade80; }
+    .cot-stat-value.neg { color: #D00000; }
+    .cot-stat-sub {
+      font-size: 9px;
+      color: var(--dim);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .cot-legacy {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cot-participant {
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .cot-participant[data-dir="bullish"] { border-color: rgba(74,222,128,0.20); }
+    .cot-participant[data-dir="bearish"] { border-color: rgba(160,0,0,0.30); }
+    .cot-part-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+    .cot-part-net {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .cot-part-net.pos { color: #4ade80; }
+    .cot-part-net.neg { color: #D00000; }
+    .cot-part-change {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .cot-part-change.pos { color: rgba(74,222,128,0.75); }
+    .cot-part-change.neg { color: rgba(208,0,0,0.85); }
+
+    .cot-why {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.65;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-left: 2px solid var(--border-2);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 14px;
+    }
+    .cot-why.bullish { border-left-color: rgba(74,222,128,0.40); }
+    .cot-why.bearish { border-left-color: rgba(160,0,0,0.55); }
+    .cot-why.neutral  { border-left-color: rgba(251,191,36,0.40); }
+
+    .cot-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cot-svr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .cot-svr-pill.warning { border-color: rgba(251,191,36,0.35); color: #fbbf24; background: rgba(251,191,36,0.07); }
+    .cot-svr-pill.aligned { border-color: rgba(74,222,128,0.25); color: #4ade80; background: rgba(74,222,128,0.06); }
+    .cot-full-link {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      transition: color 0.15s;
+    }
+    .cot-full-link:hover { color: var(--text-2); }
+    .cot-loading {
+      padding: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .cot-error { color: var(--red); }
+
+    /* ═══════════════════════════════════════════
+       MODULE CARDS
+    ═══════════════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .cards-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent, var(--accent));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .module-card:hover { border-color: var(--border-2); box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+    .module-card:hover::before { opacity: 0.7; }
+
+    .card-body {
+      padding: 22px 20px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-number {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--dim);
+      line-height: 1;
+      margin-bottom: 14px;
+      transition: color 0.2s;
+    }
+    .module-card:hover .card-number { color: var(--card-accent, var(--accent)); }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 7px;
+      transition: color 0.2s;
+      line-height: 1.3;
+    }
+    .module-card:hover .card-title { color: var(--card-accent, var(--accent)); }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.65;
+      flex: 1;
+      margin-bottom: 14px;
+    }
+    .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .card-tag {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .card-footer {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--dim);
+      font-family: var(--font-mono);
+    }
+    .card-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+    .card-dot.online  { background: var(--green); }
+    .card-dot.offline { background: var(--red); }
+    .card-dot.checking { background: var(--dim); }
+    .card-arrow {
+      color: var(--dim);
+      transition: color 0.2s, transform 0.2s;
+    }
+    .module-card:hover .card-arrow { color: var(--card-accent, var(--accent)); transform: translateX(3px); }
+
+    /* ═══════════════════════════════════════════
+       QUOTE + FOOTER
+    ═══════════════════════════════════════════ */
+    .quote-strip {
+      margin-top: 52px;
+      padding: 28px 0 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .quote-strip q {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text-2);
+      line-height: 1.7;
+      quotes: none;
+    }
+    .quote-strip .qdash { display: inline; color: var(--dim); margin: 0 6px; }
+    .quote-strip .qauthor {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-style: normal;
+    }
+    .page-footer {
+      margin-top: 20px;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .footer-copy {
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: var(--text-2); }
+
+    /* ═══════════════════════════════════════════
+       MOBILE OVERLAY NAV
+    ═══════════════════════════════════════════ */
+    .mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      padding: 0 16px;
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      flex-shrink: 0;
+    }
+    .mobile-bar-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .mobile-menu-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 150;
+    }
+    .sidebar-overlay.active { display: block; }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 1080px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .clocks-grid { grid-template-columns: repeat(2, 1fr); }
+      .cal-two-pane { grid-template-columns: 1fr; }
+      .context-dual { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.25s, width 0.22s;
+        z-index: 160;
+        width: var(--sidebar-w) !important;
+      }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar-brand-text { opacity: 1 !important; }
+      .nav-link-text,
+      .nav-section-label-text, .nav-section-line,
+      .nav-link-badge, .sidebar-footer-link-text { opacity: 1 !important; }
+      .mobile-bar { display: flex; }
+      .market-clock { top: auto; bottom: 14px; right: 14px; }
+      .content { padding: 20px 16px 40px; }
+      .embedded-toolbar,
+      .embedded-actions { align-items: flex-start; }
+      .embedded-toolbar { flex-direction: column; }
+      .embedded-stage,
+      .embedded-frame,
+      .embedded-placeholder,
+      .embedded-loading { min-height: 0; height: 100%; }
+      .embedded-placeholder,
+      .embedded-loading { padding: 18px; }
+      .ff-num-pair { display: none; }
+    }
+    @media (max-width: 560px) {
+      .cards-grid, .cards-grid.cols-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════
+       WHOP EMBED — narrow iframe layout
+       Replace the persistent left sidebar with the
+       top bar + hamburger drawer at ANY width (the
+       same off-canvas nav used on mobile), so the
+       Academy fits Whop's narrow iframe.
+    ═══════════════════════════════════════════ */
+    html.whop-embed .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      transform: translateX(-100%);
+      transition: transform 0.25s, width 0.22s;
+      z-index: 160;
+      width: var(--sidebar-w) !important;
+    }
+    html.whop-embed .sidebar.mobile-open { transform: translateX(0); }
+    html.whop-embed .sidebar-brand-text,
+    html.whop-embed .nav-link-text,
+    html.whop-embed .nav-section-label-text,
+    html.whop-embed .nav-section-line,
+    html.whop-embed .nav-link-badge,
+    html.whop-embed .nav-subgroup-label,
+    html.whop-embed .sidebar-footer-link-text { opacity: 1 !important; }
+    html.whop-embed .mobile-bar { display: flex; }
+    html.whop-embed .market-clock { top: auto; bottom: 14px; right: 14px; }
+    html.whop-embed .content { padding: 18px 16px 44px; }
+    .mobile-bar-title .wb-accent { color: var(--accent, #a00000); font-weight: 700; }
+
+    /* ═══════════════════════════════════════════
+       LIGHT MODE OVERRIDES
+    ═══════════════════════════════════════════ */
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="light"] {
+      --bg:        #F7F4EF;
+      --surface:   #FFFFFF;
+      --surface-2: #F0EDE8;
+      --surface-3: #E6E3DE;
+      --border:    #D6D2CA;
+      --border-2:  #C2BEB6;
+      --text:      #1C1A18;
+      --text-2:    #46433F;
+      --muted:     #6F6B62;
+      --dim:       #7C786F;
+      --accent-dim:    rgba(160,0,0,0.08);
+      --accent-border: rgba(160,0,0,0.38);
+      --green:     #16a34a;
+      --red:       #dc2626;
+    }
+    html[data-theme="light"] .market-clock {
+      background: rgba(255,255,255,0.92);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+    }
+    html[data-theme="light"] .academy-flow {
+      background: linear-gradient(180deg, rgba(160,0,0,0.05) 0%, #f5f2ec 100%);
+    }
+    html[data-theme="light"] .academy-flow::before {
+      background:
+        radial-gradient(900px 220px at 50% 0%, rgba(160,0,0,0.06) 0%, rgba(0,0,0,0) 70%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.025) 0 1px, transparent 1px 64px);
+    }
+    html[data-theme="light"] .flow-stage {
+      background: linear-gradient(180deg, rgba(160,0,0,0.06) 0%, rgba(240,237,232,0.9) 30%, rgba(247,244,239,1) 100%);
+    }
+    html[data-theme="light"] .flow-stage-kicker { background: rgba(0,0,0,0.04); }
+    html[data-theme="light"] .flow-stage-items { border-top-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .flow-stage-groups { border-top-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .flow-stage-grp + .flow-stage-grp { border-top-color: rgba(160,0,0,0.12); }
+    html[data-theme="light"] .flow-loop-tag { background: #f7f4ef; }
+    html[data-theme="light"] .flow-foundation {
+      background: linear-gradient(180deg, var(--surface) 0%, #f0ede8 100%);
+    }
+    html[data-theme="light"] .ff-day-header { background: rgba(230,227,222,0.95); }
+    html[data-theme="light"] .subgroup-head { border-bottom-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .embedded-spinner {
+      border-color: rgba(0,0,0,0.10);
+      border-top-color: var(--accent);
+    }
+    html[data-theme="light"] .sidebar-overlay { background: rgba(0,0,0,0.35); }
+    html[data-theme="light"] .module-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.12); }
+    html[data-theme="light"] .embedded-placeholder-card,
+    html[data-theme="light"] .embedded-loading-card {
+      background: linear-gradient(180deg, rgba(160,0,0,0.05), #f7f4ef);
+    }
+    html[data-theme="light"] .flow-foundation-head { border-bottom-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .foundation-tool {
+      background: linear-gradient(180deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0.05) 100%);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       Academy premium polish — dark-luxe + more hierarchy. Appended last so
+       it overrides earlier rules without touching them.
+    ═══════════════════════════════════════════════════════════════════════ */
+
+    /* Section heads — editorial kicker rule above the title */
+    .section-head { position: relative; padding-top: 14px; padding-bottom: 14px; gap: 16px; margin-bottom: 22px; }
+    .section-head::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 22px; height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+    .section-head h2 { font-size: 23px; letter-spacing: -0.015em; }
+    .section-head-label {
+      letter-spacing: 0.18em;
+      padding: 3px 9px;
+      box-shadow: 0 0 0 1px var(--accent-border) inset;
+    }
+    .section-desc { font-size: 12.5px; line-height: 1.55; color: var(--text-2); max-width: 540px; }
+
+    .subgroup-head { padding-top: 4px; padding-bottom: 12px; }
+    .subgroup-head h3 { letter-spacing: -0.008em; }
+
+    /* Module cards — subtle inner highlight, hover lift, brighter accent rule */
+    .module-card {
+      background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 96%, #000) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card::before { height: 3px; opacity: 0; }
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, var(--border-2));
+      box-shadow: 0 10px 30px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .module-card:hover::before { opacity: 0.9; box-shadow: 0 0 14px -2px var(--card-accent, var(--accent)); }
+
+    .card-number {
+      font-size: 28px;
+      font-style: italic;
+      color: color-mix(in srgb, var(--dim) 100%, transparent);
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 18px; }
+    .card-tag {
+      transition: color 0.18s, border-color 0.18s;
+    }
+    .module-card:hover .card-tag {
+      color: var(--text-2);
+      border-color: var(--border-2);
+    }
+
+    /* Live "online" dot — gentle pulse so it reads as live */
+    .card-dot.online {
+      box-shadow: 0 0 0 0 rgba(74,222,128,0.55);
+      animation: card-dot-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes card-dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.45); }
+      50%      { box-shadow: 0 0 0 4px rgba(74,222,128,0); }
+    }
+    /* "new" label gets accent treatment */
+    .card-footer span:nth-child(1) {
+      letter-spacing: 0.08em;
+    }
+
+    /* Page sections breathe more */
+    .page-section { margin-bottom: 64px; }
+
+    /* Sidebar nav link polish */
+    .nav-link:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+    .nav-link.active { box-shadow: inset 2px 0 0 var(--accent); }
+
+    /* Quote strip — more editorial */
+    .quote-strip {
+      padding: 28px 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .quote-strip::before {
+      content: "";
+      position: absolute;
+      left: 32px; top: -1px;
+      width: 28px; height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      opacity: 0.7;
+    }
+
+    .academy-portals {
+      display: none;
+      min-height: calc(100vh - 120px);
+      align-content: center;
+      padding: 48px 0;
+    }
+    .academy-portals.active { display: grid; }
+    .portal-head { max-width: 760px; margin-bottom: 34px; }
+    .portal-head .eyebrow {
+      color: var(--accent); font: 700 11px/1.4 var(--font-mono);
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .portal-head h1 { margin: 10px 0 12px; font-size: clamp(36px, 6vw, 68px); line-height: .98; }
+    .portal-head p { color: var(--text-2); font-size: 17px; line-height: 1.7; }
+    .portal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .portal-card {
+      display: flex; min-height: 270px; flex-direction: column; padding: 28px;
+      color: inherit; text-decoration: none; background: var(--surface-1);
+      border: 1px solid var(--border); border-top: 2px solid var(--accent);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .portal-card:hover { transform: translateY(-3px); border-color: var(--border-2); background: var(--surface-2); }
+    .portal-number { color: var(--accent); font: 700 11px/1 var(--font-mono); letter-spacing: .12em; }
+    .portal-card h2 { margin: 42px 0 12px; font-size: 25px; }
+    .portal-card p { color: var(--text-2); line-height: 1.6; }
+    .portal-arrow { margin-top: auto; color: var(--accent); font-size: 22px; }
+    @media (max-width: 860px) {
+      .portal-grid { grid-template-columns: 1fr; }
+      .portal-card { min-height: 210px; }
+    }
+    .module-accordion-list { display: grid; gap: 10px; }
+    .module-accordion {
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      background: var(--surface-1);
+      overflow: clip;
+    }
+    .module-accordion[open] { border-color: var(--border-2); }
+    .module-accordion-bar {
+      display: grid; grid-template-columns: 42px minmax(160px,.7fr) minmax(260px,1.6fr) auto 24px;
+      gap: 16px; align-items: center; min-height: 72px; padding: 14px 18px;
+      cursor: pointer; list-style: none;
+    }
+    .module-accordion-bar::-webkit-details-marker { display: none; }
+    .module-accordion-bar:hover { background: var(--surface-2); }
+    .accordion-number { color: var(--accent); font: 700 10px/1 var(--font-mono); letter-spacing: .12em; }
+    .accordion-title { font-family: var(--font-serif); font-size: 19px; font-weight: 600; }
+    .accordion-desc { color: var(--text-2); font-size: 12px; line-height: 1.5; }
+    .accordion-tags { display: flex; justify-content: flex-end; gap: 5px; flex-wrap: wrap; }
+    .accordion-chevron { color: var(--accent); font-size: 20px; transition: transform .2s ease; }
+    .module-accordion[open] .accordion-chevron { transform: rotate(45deg); }
+    .module-accordion-stage { position: relative; min-height: 720px; height: 82vh; border-top: 1px solid var(--border); background: var(--bg); }
+    .module-accordion-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+    @media (max-width: 850px) {
+      .module-accordion-bar { grid-template-columns: 34px 1fr 22px; gap: 10px; }
+      .accordion-desc, .accordion-tags { display: none; }
+      .module-accordion-stage { min-height: 620px; height: 78vh; }
+    }
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand" id="sidebarBrandHome" title="Back to dashboard home">
+    <div class="sidebar-brand-text">
+      <div class="brand-title">Blood, Sweat<br>&amp; Scalps</div>
+      <div class="brand-sub">Members Dashboard</div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Collapse sidebar">
+      <span class="sidebar-toggle-icon">&#8249;</span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Dashboard navigation">
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Dashboard</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <a class="nav-link" href="#home" data-home-link="1">
+        <span class="nav-link-icon">&#8962;</span>
+        <span class="nav-link-text">Home</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Phase 1 — Reading the Market</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <a class="nav-link" href="/vp-masterclass/" data-embed-title="Volume">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Volume</span>
+      </a>
+      <a class="nav-link" href="/delta-absorption-exhaustion/" data-embed-title="Order Flow">
+        <span class="nav-link-icon">&#9681;</span>
+        <span class="nav-link-text">Order Flow</span>
+      </a>
+      <a class="nav-link" href="/market-structure/" data-embed-title="Gamma Exposure">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Gamma Exposure</span>
+      </a>
+      <a class="nav-link" href="/pattern-recognition/" data-embed-title="Neural Pattern Recognition">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Neural Patterns</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Phase 2 — Execution Models</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <div class="nav-subgroup-label">Standard</div>
+      <a class="nav-link" href="/balance-model/" data-embed-title="Balance Model">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Balance Model</span>
+      </a>
+      <a class="nav-link" href="/momentum-model/" data-embed-title="Momentum Model">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Momentum Model</span>
+      </a>
+      <a class="nav-link" href="/discretionary-model/" data-embed-title="Discretionary Model">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Discretionary Model</span>
+      </a>
+      <a class="nav-link" href="/triple-a-framework/" data-embed-title="IVB Model">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">IVB Model</span>
+      </a>
+      <div class="nav-subgroup-label">Specialized</div>
+      <a class="nav-link" href="/ordertrack/" data-embed-title="OrderTrack">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">OrderTrack</span>
+        <span class="nav-link-badge">prop</span>
+      </a>
+      <a class="nav-link" href="/elastic-band-snap/" data-embed-title="RubberBand">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">RubberBand</span>
+        <span class="nav-link-badge">prop</span>
+      </a>
+      <a class="nav-link" href="/earnings-surprise/" data-embed-title="Earnings Surprise">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Earnings Surprise</span>
+        <span class="nav-link-badge">swing</span>
+      </a>
+      <a class="nav-link" href="/cot-divergence-swing/" data-embed-title="COT Divergence">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">COT Divergence</span>
+        <span class="nav-link-badge">swing</span>
+      </a>
+      <div class="nav-subgroup-label">Community</div>
+      <a class="nav-link" href="/guest-model/" data-embed-title="Gold Model — Darko Tepic">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Gold Model</span>
+        <span class="nav-link-badge">New</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Phase 3 — Risk &amp; Capital</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <a class="nav-link" href="/snowball-method/" data-embed-title="Snowball Method">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Snowball Method</span>
+      </a>
+      <a class="nav-link" href="/prop-firm-risk-protocol/" data-embed-title="Prop Firm Risk Protocol">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Prop Firm Risk Protocol</span>
+        <span class="nav-link-badge">New</span>
+      </a>
+      <a class="nav-link" href="/risk-prop-calculator/" data-embed-title="Prop Risk Calculator">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Prop Risk Calculator</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Phase 4 — Trader Mindset</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <a class="nav-link" href="/psychology-assistant/" data-embed-title="Psychology Assistant">
+        <span class="nav-link-icon">&#9733;</span>
+        <span class="nav-link-text">Psychology Assistant</span>
+        <span class="nav-link-badge">New</span>
+      </a>
+      <a class="nav-link" href="/mindset-map/" data-embed-title="Mindset Map">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Mindset Map</span>
+      </a>
+      <a class="nav-link" href="/trader-dna/" data-embed-title="Trader DNA">
+        <span class="nav-link-icon">&#9670;</span>
+        <span class="nav-link-text">Trader DNA</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">
+        <span class="nav-section-label-text">Edge Lab</span>
+        <span class="nav-section-line"></span>
+      </div>
+      <a class="nav-link" href="/bss-nq-edge/" data-embed-title="NQ Edge">
+        <span class="nav-link-icon">&#9632;</span>
+        <span class="nav-link-text">NQ Edge</span>
+      </a>
+      <a class="nav-link" href="/ivb/" data-embed-title="IVB Backtest">
+        <span class="nav-link-icon">&#9632;</span>
+        <span class="nav-link-text">IVB Backtest</span>
+      </a>
+      <a class="nav-link" href="/btc-opus/" data-embed-title="Bitcoin Cycle">
+        <span class="nav-link-icon">&#9632;</span>
+        <span class="nav-link-text">Bitcoin Cycle</span>
+      </a>
+      <a class="nav-link" href="/research-papers/" data-embed-title="Research Papers">
+        <span class="nav-link-icon">&#9632;</span>
+        <span class="nav-link-text">Research Papers</span>
+        <span class="nav-link-badge">New</span>
+      </a>
+    </div>
+
+  </nav>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Mobile top bar -->
+  <div class="mobile-bar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">&#9776;</button>
+    <div class="mobile-bar-title" id="mobileBarTitle">BS&amp;S Dashboard</div>
+  </div>
+
+  <!-- Floating market clock (top right) -->
+  <div class="market-clock" id="sb-timer" aria-live="polite">
+    <div class="market-clock-label" id="sb-timer-label">NY opens in</div>
+    <div class="market-clock-value" id="sb-timer-value">--:--:--</div>
+    <div class="market-clock-note" id="sb-timer-note"></div>
+  </div>
+
+  <div class="content">
+
+    <section class="academy-portals" id="academyPortals" aria-label="Academy subsites">
+      <div class="portal-head">
+        <div class="eyebrow">Blood, Sweat &amp; Scalps Academy</div>
+        <h1>Choose your academy.</h1>
+        <p>Three focused libraries for swing positioning, gamma exposure, and order-flow execution.</p>
+      </div>
+      <div class="portal-grid">
+        <a class="portal-card" href="/earnings-surprise/">
+          <span class="portal-number">01 / SWING</span>
+          <h2>Swing Models</h2>
+          <p>Earnings Surprise and COT Divergence positioning models.</p>
+          <span class="portal-arrow">&rarr;</span>
+        </a>
+        <a class="portal-card" href="/gamma-exposure/">
+          <span class="portal-number">02 / GEX</span>
+          <h2>Gamma Exposure</h2>
+          <p>Dealer mechanics, convexity, gamma structure, and neural GEX recognition.</p>
+          <span class="portal-arrow">&rarr;</span>
+        </a>
+        <a class="portal-card" href="/orderflow/">
+          <span class="portal-number">03 / ORDER FLOW</span>
+          <h2>Order Flow</h2>
+          <p>Market reading, execution playbooks, risk, mindset, and the Edge Lab.</p>
+          <span class="portal-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="embedded-shell" id="embeddedShell" aria-live="polite">
+      <div class="embedded-toolbar">
+        <div class="embedded-toolbar-copy">
+          <div class="embedded-kicker" id="embeddedKicker">Embedded module view</div>
+          <div class="embedded-title" id="embeddedTitle">Dashboard module</div>
+        </div>
+        <div class="embedded-actions">
+          <a class="embedded-btn" href="#home" data-home-link="1">Back home</a>
+          <a class="embedded-btn" href="/" id="embeddedOpenStandalone" target="_blank" rel="noopener noreferrer">Open standalone</a>
+        </div>
+      </div>
+      <div class="embedded-stage">
+        <iframe class="embedded-frame" id="embeddedFrame" title="Embedded dashboard module"></iframe>
+        <div class="embedded-loading" id="embeddedLoading">
+          <div class="embedded-loading-card">
+            <div class="embedded-loading-pill">Loading module</div>
+            <div class="embedded-spinner" aria-hidden="true"></div>
+            <h2 id="embeddedLoadingTitle">Opening module</h2>
+            <p id="embeddedLoadingDesc">Pulling the page into the right-side workspace.</p>
+          </div>
+        </div>
+        <div class="embedded-placeholder" id="embeddedPlaceholder">
+          <div class="embedded-placeholder-card">
+            <div class="embedded-placeholder-pill">Work in progress</div>
+            <h2 id="embeddedPlaceholderTitle">Module coming soon</h2>
+            <p id="embeddedPlaceholderDesc">This section is reserved and will be filled out once the module is ready.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="context-strip" id="home-briefing" aria-label="Homepage live context">
+      <div class="context-strip-head">
+        <h2>Live Context</h2>
+        <span class="section-head-label">Operational</span>
+      </div>
+
+      <div class="session-inline-row" style="margin-bottom:14px;">
+        <span class="session-inline-label">Sessions</span>
+        <div class="clock-strip">
+          <div class="clock-strip-cell closed" id="clock-sydney">
+            <span class="clock-strip-flag">🇦🇺</span>
+            <span class="clock-strip-name">Sydney</span>
+            <span class="clock-strip-dot" id="dot-sydney"></span>
+            <span class="clock-strip-local" id="local-sydney">--:--</span>
+          </div>
+          <div class="clock-strip-cell closed" id="clock-tokyo">
+            <span class="clock-strip-flag">🇯🇵</span>
+            <span class="clock-strip-name">Tokyo</span>
+            <span class="clock-strip-dot" id="dot-tokyo"></span>
+            <span class="clock-strip-local" id="local-tokyo">--:--</span>
+          </div>
+          <div class="clock-strip-cell closed" id="clock-london">
+            <span class="clock-strip-flag">🇬🇧</span>
+            <span class="clock-strip-name">London</span>
+            <span class="clock-strip-dot" id="dot-london"></span>
+            <span class="clock-strip-local" id="local-london">--:--</span>
+          </div>
+          <div class="clock-strip-cell closed" id="clock-ny">
+            <span class="clock-strip-flag">🇺🇸</span>
+            <span class="clock-strip-name">New York</span>
+            <span class="clock-strip-dot" id="dot-ny"></span>
+            <span class="clock-strip-local" id="local-ny">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-dual">
+        <div class="context-card">
+          <div class="context-card-head">
+            <div class="context-card-title">Red Calendar News</div>
+            <div class="cal-badge">High Impact</div>
+          </div>
+          <div class="cal-two-pane">
+            <div class="cal-pane">
+              <div class="cal-pane-head">
+                <div class="cal-pane-title">This Week <span id="week-range">--</span></div>
+                <div class="context-card-kicker">Today highlighted</div>
+              </div>
+              <div class="cal-events" id="ff-week">
+                <div class="ff-message">Loading calendar…</div>
+              </div>
+            </div>
+          </div>
+          <div class="cal-footer">
+            <span id="ff-status">loading…</span>
+            <button class="ff-refresh-btn" type="button" onclick="loadFFCalendar(true)">Refresh</button>
+          </div>
+        </div>
+
+        <div class="context-card">
+          <div class="context-card-head">
+            <div class="context-card-title">COT Briefing</div>
+            <div class="context-card-kicker">NQ · ES · YM · RTY</div>
+          </div>
+          <div class="cot-panel">
+            <div class="cot-tab-bar">
+              <button class="cot-tab active" data-sym="nq" data-dir="neutral" type="button">NQ</button>
+              <button class="cot-tab" data-sym="es" data-dir="neutral" type="button">ES</button>
+              <button class="cot-tab" data-sym="ym" data-dir="neutral" type="button">YM</button>
+              <button class="cot-tab" data-sym="rty" data-dir="neutral" type="button">RTY</button>
+            </div>
+            <div id="cot-content">
+              <div class="cot-loading">Loading…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ACADEMY FLOWCHART ── -->
+    <section class="academy-flow" id="academy-flow" aria-label="Your path through the academy">
+
+      <div class="flow-hero">
+        <span class="flow-hero-kicker">Your Path · Read · Execute · Protect · Master</span>
+        <h2>How to use <em>Blood, Sweat &amp; Scalps</em></h2>
+        <p class="flow-hero-sub">Four phases, one feedback loop, and a research foundation that anchors every read. Follow the arrows once. Then run the loop forever.</p>
+      </div>
+
+      <!-- Iteration loop arc over the top of the stages -->
+      <div class="flow-loop" aria-hidden="true">
+        <svg viewBox="0 0 1000 56" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="loopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"  stop-color="#A00000" stop-opacity="0"/>
+              <stop offset="12%" stop-color="#A00000" stop-opacity=".85"/>
+              <stop offset="50%" stop-color="#A00000" stop-opacity=".95"/>
+              <stop offset="88%" stop-color="#A00000" stop-opacity=".85"/>
+              <stop offset="100%" stop-color="#A00000" stop-opacity="0"/>
+            </linearGradient>
+            <marker id="loopArrowL" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M10,0 L0,5 L10,10 z" fill="#A00000"/>
+            </marker>
+          </defs>
+          <path d="M 950,54 C 950,8 700,8 500,8 C 300,8 50,8 50,54"
+                fill="none" stroke="url(#loopGrad)" stroke-width="1.6"
+                stroke-dasharray="2 4" marker-end="url(#loopArrowL)"/>
+        </svg>
+        <span class="flow-loop-tag"><span class="loop-glyph">&#x21bb;</span> Iterate &amp; Compound</span>
+      </div>
+
+      <!-- Four-stage row -->
+      <div class="flow-stages">
+
+        <article class="flow-stage" style="--card-accent:#A00000">
+          <div class="flow-stage-head">
+            <span class="flow-stage-num">01 · PHASE</span>
+            <span class="flow-stage-kicker">Foundation</span>
+          </div>
+          <h3 class="flow-stage-title">Read the&nbsp;Market</h3>
+          <p class="flow-stage-desc">Before you act, you read. Auction, order flow, gamma, and pattern signatures are the language of price.</p>
+          <ul class="flow-stage-items">
+            <li><a href="/vp-masterclass/" data-embed-title="Volume">Volume</a></li>
+            <li><a href="/delta-absorption-exhaustion/" data-embed-title="Order Flow">Order Flow</a></li>
+            <li><a href="/market-structure/" data-embed-title="Gamma Exposure">Gamma Exposure</a></li>
+            <li><a href="/pattern-recognition/" data-embed-title="Neural Patterns">Neural Patterns</a></li>
+          </ul>
+        </article>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg viewBox="0 0 54 26" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="arrGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"  stop-color="#A00000" stop-opacity="0"/>
+                <stop offset="40%" stop-color="#A00000" stop-opacity=".95"/>
+                <stop offset="100%" stop-color="#A00000" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="13" x2="46" y2="13" stroke="url(#arrGrad1)" stroke-width="2"/>
+            <polygon points="44,6 54,13 44,20" fill="#A00000"/>
+          </svg>
+        </div>
+
+        <article class="flow-stage" style="--card-accent:#A00000">
+          <div class="flow-stage-head">
+            <span class="flow-stage-num">02 · PHASE</span>
+            <span class="flow-stage-kicker">Playbooks</span>
+          </div>
+          <h3 class="flow-stage-title">Execute</h3>
+          <p class="flow-stage-desc">Pick the model that fits the read. Daily-driver standards plus specialized models for prop, swing, and events.</p>
+          <div class="flow-stage-groups">
+            <div class="flow-stage-grp">
+              <span class="grp-label">Standard</span>
+              <a href="/balance-model/"     data-embed-title="Balance Model">Balance</a>
+              <a href="/momentum-model/"    data-embed-title="Momentum Model">Momentum</a>
+              <a href="/discretionary-model/" data-embed-title="Discretionary Model">Discretionary</a>
+              <a href="/triple-a-framework/" data-embed-title="IVB Model">IVB</a>
+              <a href="/guest-model/" data-embed-title="Gold Model — Darko Tepic">Gold Model</a>
+            </div>
+            <div class="flow-stage-grp">
+              <span class="grp-label">Specialized</span>
+              <a href="/ordertrack/"         data-embed-title="OrderTrack">OrderTrack</a>
+              <a href="/elastic-band-snap/" data-embed-title="RubberBand">RubberBand</a>
+              <a href="/earnings-surprise/" data-embed-title="Earnings Surprise">Earnings Surprise</a>
+              <a href="/cot-divergence-swing/" data-embed-title="COT Divergence">COT Divergence</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg viewBox="0 0 54 26" preserveAspectRatio="none">
+            <line x1="0" y1="13" x2="46" y2="13" stroke="url(#arrGrad1)" stroke-width="2"/>
+            <polygon points="44,6 54,13 44,20" fill="#A00000"/>
+          </svg>
+        </div>
+
+        <article class="flow-stage" style="--card-accent:#A00000">
+          <div class="flow-stage-head">
+            <span class="flow-stage-num">03 · PHASE</span>
+            <span class="flow-stage-kicker">Protection</span>
+          </div>
+          <h3 class="flow-stage-title">Protect Capital</h3>
+          <p class="flow-stage-desc">Survival math first, profit second. Size every trade so a loss is a tuition payment, never a wound.</p>
+          <ul class="flow-stage-items">
+            <li><a href="/snowball-method/" data-embed-title="Snowball Method">Snowball Method</a></li>
+            <li><a href="/prop-firm-risk-protocol/" data-embed-title="Prop Firm Risk Protocol">Prop Firm Risk Protocol</a></li>
+            <li><a href="/risk-prop-calculator/" data-embed-title="Prop Risk Calculator">Prop Risk Calculator</a></li>
+          </ul>
+        </article>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg viewBox="0 0 54 26" preserveAspectRatio="none">
+            <line x1="0" y1="13" x2="46" y2="13" stroke="url(#arrGrad1)" stroke-width="2"/>
+            <polygon points="44,6 54,13 44,20" fill="#A00000"/>
+          </svg>
+        </div>
+
+        <article class="flow-stage" style="--card-accent:#A00000">
+          <div class="flow-stage-head">
+            <span class="flow-stage-num">04 · PHASE</span>
+            <span class="flow-stage-kicker">Performance</span>
+          </div>
+          <h3 class="flow-stage-title">Master the Mind</h3>
+          <p class="flow-stage-desc">Process beats prediction. Map your archetype, run the ritual, and turn every session into evidence — then loop back to a sharper read.</p>
+          <ul class="flow-stage-items">
+            <li><a href="/psychology-assistant/" data-embed-title="Psychology Assistant">Psychology Assistant</a></li>
+            <li><a href="/mindset-map/" data-embed-title="Mindset Map">Mindset Map</a></li>
+            <li><a href="/trader-dna/" data-embed-title="Trader DNA">Trader DNA</a></li>
+          </ul>
+        </article>
+
+      </div>
+
+      <!-- Macro foundation rail beneath the stages -->
+      <div class="flow-foundation">
+        <div class="flow-foundation-tendrils" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="flow-foundation-head">
+          <span class="flow-foundation-title">Macro Foundation</span>
+          <span class="flow-foundation-sub">Five research surfaces that anchor every stage above. Statistics, positioning, and macro regime &mdash; the ground every trade stands on.</span>
+        </div>
+        <div class="flow-foundation-tools">
+          <a class="foundation-tool" href="/bss-nq-edge/" data-embed-title="NQ Edge">
+            <span class="foundation-tool-name">NQ Edge</span>
+            <span class="foundation-tool-desc">16 years of NQ statistics &mdash; ATR, sweeps, VWAP, ORB. Base rates for your read.</span>
+          </a>
+          <a class="foundation-tool" href="/ivb/" data-embed-title="IVB Backtest">
+            <span class="foundation-tool-name">IVB Backtest</span>
+            <span class="foundation-tool-desc">Initial Value Breakout simulator. Validate execution ideas with hard numbers.</span>
+          </a>
+          <a class="foundation-tool" href="/btc-opus/" data-embed-title="Bitcoin Cycle">
+            <span class="foundation-tool-name">Bitcoin Cycle</span>
+            <span class="foundation-tool-desc">On-chain valuation, cycle pillars, risk-on / risk-off regime context.</span>
+          </a>
+          <a class="foundation-tool" href="/cot/" data-embed-title="COT Dashboard">
+            <span class="foundation-tool-name">COT Dashboard</span>
+            <span class="foundation-tool-desc">Smart-money positioning across equity, rates, FX and commodities. Direction bias.</span>
+          </a>
+          <a class="foundation-tool" href="/research/" data-embed-title="Stock Research">
+            <span class="foundation-tool-name">Stock Research</span>
+            <span class="foundation-tool-desc">Earnings scanner, insider &amp; Congress flow, hedge-fund ideas &mdash; single-name catalysts.</span>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── PHASE 1 — READING THE MARKET ── -->
+    <div class="page-section" id="market-language">
+      <div class="section-head">
+        <h2>Phase 1 — Reading the Market</h2>
+        <span class="section-head-label">Foundation</span>
+        <span class="section-desc">The foundation. Learn to read what markets are doing before you act.</span>
+      </div>
+      <div class="cards-grid cols-2">
+
+        <a class="module-card" href="/vp-masterclass/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">Volume</div>
+            <div class="card-desc">How markets seek value, reject price, and rotate or expand. The auction lens through volume profile — acceptance, rejection, and where real business gets done.</div>
+            <div class="card-tags">
+              <span class="card-tag">Volume Profile</span>
+              <span class="card-tag">Auction</span>
+              <span class="card-tag">Context</span>
+            </div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/delta-absorption-exhaustion/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">Order Flow</div>
+            <div class="card-desc">Reading footprint delta and tape together. Absorption, exhaustion, continuation — and how individual prints, pace, and price response combine into one decision.</div>
+            <div class="card-tags">
+              <span class="card-tag">Delta</span>
+              <span class="card-tag">Tape</span>
+              <span class="card-tag">Footprint</span>
+            </div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/market-structure/" style="--card-accent:#a3121c">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Gamma Exposure</div>
+            <div class="card-desc">How gamma exposure, dealer mechanics, call/put walls, and zero gamma shape price regime. Includes the Convexity Masterclass companion (order-flow tape, institutional convexity setup, NDX/QQQ/SPX selection). Understand the tide before reading the wave.</div>
+            <div class="card-tags">
+              <span class="card-tag">Gamma</span>
+              <span class="card-tag">Dealer Hedging</span>
+              <span class="card-tag">Convexity</span>
+              <span class="card-tag">GEX</span>
+            </div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/pattern-recognition/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">04</div>
+            <div class="card-title">Neural Pattern Recognition</div>
+            <div class="card-desc">A pattern database covering order flow, heatmap, and GEX setups. Study each scenario until you see the signature before you can name it.</div>
+            <div class="card-tags">
+              <span class="card-tag">Patterns</span>
+              <span class="card-tag">Heatmap</span>
+              <span class="card-tag">GEX</span>
+            </div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ── PHASE 2 — EXECUTION MODELS ── -->
+    <div class="page-section" id="execution-models">
+      <div class="section-head">
+        <h2>Phase 2 — Execution Models</h2>
+        <span class="section-head-label">Playbooks</span>
+        <span class="section-desc">Two libraries. Standard models are daily drivers. Specialized models cover prop rules, swings, and event windows.</span>
+      </div>
+
+      <div class="subgroup" id="execution-standard">
+        <div class="subgroup-head">
+          <h3>Standard Models</h3>
+          <span class="label">Core</span>
+          <span class="desc">Daily-driver intraday playbooks. Pick one and master it before moving on.</span>
+        </div>
+      <div class="cards-grid cols-2">
+        <a class="module-card" href="/balance-model/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">Balance Model</div>
+            <div class="card-desc">A balanced-auction mean reversion playbook built around prior cash acceptance, value area edge reactions, big trades, and rotation back through the profile.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Balance</span><span class="card-tag">Mean Reversion</span><span class="card-tag">Value Area</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/momentum-model/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">Momentum Model</div>
+            <div class="card-desc">A break, retest, and expansion playbook using value area extremes, size-filtered aggression, and tape speed confluence to trade away from value.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Momentum</span><span class="card-tag">Expansion</span><span class="card-tag">Retest</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/discretionary-model/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Discretionary Model</div>
+            <div class="card-desc">Read the auction one candle at a time. Close = accepted value. A 2&times;2 VSA matrix merges effort and result; regime &amp; zero-gamma set the bias; a five-step checklist gates the trigger.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Auction</span><span class="card-tag">VSA</span><span class="card-tag">Zero Gamma</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>new</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/triple-a-framework/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">04</div>
+            <div class="card-title">IVB Model</div>
+            <div class="card-desc">Auction, Absorption, Aggression. A three-layer order-flow framework covering IVB permission, continuation versus rotation, and execution triggers.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Order Flow</span><span class="card-tag">IVB</span><span class="card-tag">Execution</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+      </div>
+      </div><!-- /subgroup standard -->
+
+      <div class="subgroup" id="execution-specialized">
+        <div class="subgroup-head">
+          <h3>Specialized Models</h3>
+          <span class="label">Conditional</span>
+          <span class="desc">Prop-firm scalpers, swing setups, and event-driven plays. Run alongside a standard model.</span>
+        </div>
+      <div class="cards-grid cols-2">
+        <a class="module-card" href="/ordertrack/" style="--card-accent:#d4b15a">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">OrderTrack</div>
+            <div class="card-desc">A 40-range hyperscalping prop-firm model built on value-area edges, limit execution, and clean 1:1 OCO management.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Prop</span><span class="card-tag">Value Area</span><span class="card-tag">OCO</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/elastic-band-snap/" style="--card-accent:#d4b15a">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">RubberBand</div>
+            <div class="card-desc">A delta-divergence and absorption model for snapback entries, with 1:1 OCO execution, directional context filters, and Linear Regression 15.</div>
+            <div class="card-tags"><span class="card-tag">Intraday</span><span class="card-tag">Prop</span><span class="card-tag">Delta Divergence</span><span class="card-tag">LR 15</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/earnings-surprise/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Earnings Surprise</div>
+            <div class="card-desc">Trade the institutional alpha-execution footprint after earnings beats, from gap structure through reaccumulation and drift.</div>
+            <div class="card-tags"><span class="card-tag">Swing</span><span class="card-tag">Earnings</span><span class="card-tag">VWAP</span><span class="card-tag">PEAD</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/cot-divergence-swing/" style="--card-accent:#a3121c">
+          <div class="card-body">
+            <div class="card-number">04</div>
+            <div class="card-title">COT Divergence</div>
+            <div class="card-desc">Read non-commercial accumulation outliers, anchor volume profile to the build, and ride the breakout via anchored VWAP until positioning unwinds.</div>
+            <div class="card-tags"><span class="card-tag">Swing</span><span class="card-tag">COT</span><span class="card-tag">Volume Profile</span><span class="card-tag">VWAP</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+      </div>
+      </div><!-- /subgroup specialized -->
+    </div>
+
+    <!-- ── PHASE 3 — RISK & CAPITAL ── -->
+    <div class="page-section" id="risk-management">
+      <div class="section-head">
+        <h2>Phase 3 — Risk &amp; Capital</h2>
+        <span class="section-head-label">Protection</span>
+        <span class="section-desc">Capital preservation, sizing, and survival math. Risk management clicks once you know what you're protecting.</span>
+      </div>
+      <div class="cards-grid cols-2">
+        <a class="module-card" href="/snowball-method/" style="--card-accent:#A00000">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">Snowball Method</div>
+            <div class="card-desc">Risk management, position sizing, drawdown guardrails, emotional control, and aggressive scaling logic in one framework.</div>
+            <div class="card-tags"><span class="card-tag">Risk</span><span class="card-tag">Sizing</span><span class="card-tag">Psychology</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/prop-firm-risk-protocol/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">Prop Firm Risk Protocol</div>
+            <div class="card-desc">Risk geometry, staged scaling, and drawdown containment for evaluation and funded longevity. Internal limits, convex sizing, and state-machine controls for repeatable payouts.</div>
+            <div class="card-tags"><span class="card-tag">Risk</span><span class="card-tag">Prop Firm</span><span class="card-tag">Scaling</span><span class="card-tag">Drawdown</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>new</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/risk-prop-calculator/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Prop Risk Calculator</div>
+            <div class="card-desc">Prop firm survival math, drawdown budgeting, pass probability simulations, and hard guardrails for keeping your account alive.</div>
+            <div class="card-tags"><span class="card-tag">Risk</span><span class="card-tag">Monte Carlo</span><span class="card-tag">Prop Firm</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-risk-prop-calculator"></span><span id="label-risk-prop-calculator">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ── PHASE 4 — TRADER MINDSET ── -->
+    <div class="page-section" id="psychology-mind">
+      <div class="section-head">
+        <h2>Phase 4 — Trader Mindset</h2>
+        <span class="section-head-label">Performance</span>
+        <span class="section-desc">The layer that determines whether everything before it actually works over time.</span>
+      </div>
+      <div class="cards-grid cols-2">
+        <a class="module-card" href="/psychology-assistant/" style="--card-accent:#a00000">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">Psychology Assistant</div>
+            <div class="card-desc">Hybrid daily ritual + archetype-aware coach. Pulls your Trader DNA, Mindset Map, Mind Market battles, and Snowball expectancy math into one brief.</div>
+            <div class="card-tags"><span class="card-tag">Ritual</span><span class="card-tag">Coach</span><span class="card-tag">Archetype</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>new</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/mindset-map/" style="--card-accent:#a3121c">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">Mindset Map</div>
+            <div class="card-desc">A condensed trading psychology framework covering inner transformation, probability-based thinking, and the path to emotional control.</div>
+            <div class="card-tags"><span class="card-tag">Psychology</span><span class="card-tag">Process</span><span class="card-tag">Execution</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot online"></span><span>live</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/trader-dna/" style="--card-accent:#b31924">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Trader DNA</div>
+            <div class="card-desc">Interactive trading psychology assessment. Archetypes, A/B/C game matrix, and Inchworm growth mapping.</div>
+            <div class="card-tags"><span class="card-tag">Psychology</span><span class="card-tag">Archetype</span><span class="card-tag">Growth</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-trader-dna"></span><span id="label-trader-dna">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ── EDGE LAB ── -->
+    <div class="page-section" id="research-lab">
+      <div class="section-head">
+        <h2>Edge Lab</h2>
+        <span class="section-head-label">Research</span>
+        <span class="section-desc">Your research workbench. Statistical tools, backtests, and positioning data — not a phase to complete, but a resource to revisit at any stage.</span>
+      </div>
+      <div class="cards-grid">
+
+        <a class="module-card" href="/bss-nq-edge/" style="--card-accent:#B8B8B8">
+          <div class="card-body">
+            <div class="card-number">01</div>
+            <div class="card-title">NQ Edge</div>
+            <div class="card-desc">16 years of statistical analysis. ATR, sweeps, VWAP, ORB, gaps, PoC, mean reversion, divergence patterns with probability data.</div>
+            <div class="card-tags"><span class="card-tag">Statistics</span><span class="card-tag">ATR</span><span class="card-tag">VWAP</span><span class="card-tag">Edge</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-nq-edge"></span><span id="label-nq-edge">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/ivb/" style="--card-accent:#6E6E6E">
+          <div class="card-body">
+            <div class="card-number">02</div>
+            <div class="card-title">IVB Backtest</div>
+            <div class="card-desc">Initial Value Breakout backtester. Upload data, run simulations, validate your strategy with hard numbers.</div>
+            <div class="card-tags"><span class="card-tag">Backtest</span><span class="card-tag">Strategy</span><span class="card-tag">Data</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-ivb"></span><span id="label-ivb">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/btc-opus/" style="--card-accent:#8f1018">
+          <div class="card-body">
+            <div class="card-number">03</div>
+            <div class="card-title">Bitcoin Cycle</div>
+            <div class="card-desc">Multi-pillar on-chain analysis, valuation models, capitulation, accumulation, and cycle context for Bitcoin positioning.</div>
+            <div class="card-tags"><span class="card-tag">Bitcoin</span><span class="card-tag">On-Chain</span><span class="card-tag">Cycles</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-btc-opus"></span><span id="label-btc-opus">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+        <a class="module-card" href="/research-papers/" style="--card-accent:#7c9ed9">
+          <div class="card-body">
+            <div class="card-number">04</div>
+            <div class="card-title">Research Papers</div>
+            <div class="card-desc">Automatically collected database of the latest quant-finance academic work from arXiv, NBER, BIS &amp; SSRN. Classified by field, distilled to a quick read.</div>
+            <div class="card-tags"><span class="card-tag">arXiv</span><span class="card-tag">NBER</span><span class="card-tag">BIS</span><span class="card-tag">SSRN</span></div>
+          </div>
+          <div class="card-footer"><span><span class="card-dot checking" id="dot-research-papers"></span><span id="label-research-papers">--</span></span><span class="card-arrow">&#8594;</span></div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ── Quote + Footer ── -->
+    <div class="quote-strip" id="quoteStrip">
+      <q>The market is an auction. Context defines the auction. Profile defines location. Order flow confirms participation. Playbooks define execution. Risk defines survival. Review defines improvement.</q><span class="qdash">&mdash;</span><span class="qauthor">Blood, Sweat &amp; Scalps framework</span>
+    </div>
+
+    <div class="page-footer">
+      <div class="footer-copy">Blood, Sweat &amp; Scalps &mdash; Members Dashboard</div>
+      <div class="footer-links">
+        <a href="/vp-masterclass/">Auction / VP</a>
+        <a href="/market-structure/">Options Flow</a>
+        <a href="/triple-a-framework/">Triple AAA</a>
+        <a href="/ordertrack/">OrderTrack</a>
+        <a href="/elastic-band-snap/">RubberBand</a>
+        <a href="/psychology-assistant/">Psych Assistant</a>
+        <a href="/bss-nq-edge/">NQ Edge</a>
+        <a href="/btc-opus/">Bitcoin Cycle</a>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+/* ─── ACADEMY SUBSITE ROUTING ─── */
+(function configureAcademySubsite(){
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var parts = path.split('/').filter(Boolean);
+  var view = parts[0] === 'academy' ? (parts[1] || 'landing') : (parts[0] || 'landing');
+  var portals = document.getElementById('academyPortals');
+  var briefing = document.getElementById('home-briefing');
+  if (briefing) briefing.remove();
+
+  var flow = document.getElementById('academy-flow');
+  if (flow) flow.remove();
+
+  var sections = {
+    market: document.getElementById('market-language'),
+    models: document.getElementById('execution-models'),
+    risk: document.getElementById('risk-management'),
+    mind: document.getElementById('psychology-mind'),
+    lab: document.getElementById('research-lab')
+  };
+  var quote = document.getElementById('quoteStrip');
+  var footer = document.querySelector('.page-footer');
+  var navSections = Array.from(document.querySelectorAll('.sidebar-nav .nav-section'));
+  var showOnlyCards = function(section, hrefs) {
+    if (!section) return;
+    section.querySelectorAll('.module-card').forEach(function(card) {
+      if (!hrefs.some(function(href){ return card.getAttribute('href').startsWith(href); })) card.remove();
+    });
+  };
+  var filterNav = function(hrefs) {
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(function(link) {
+      var href = link.getAttribute('href');
+      if (href !== '#home' && !hrefs.some(function(x){ return href.startsWith(x); })) link.remove();
+    });
+    navSections.forEach(function(section) {
+      if (!section.querySelector('.nav-link')) section.remove();
+    });
+  };
+  var setSection = function(section, title, label, desc) {
+    if (!section) return;
+    var h = section.querySelector('.section-head h2');
+    var l = section.querySelector('.section-head-label');
+    var d = section.querySelector('.section-desc');
+    if (h) h.textContent = title;
+    if (l) l.textContent = label;
+    if (d) d.textContent = desc;
+  };
+
+  if (view === 'landing') {
+    portals.classList.add('active');
+    Object.keys(sections).forEach(function(key){ if (sections[key]) sections[key].remove(); });
+    if (quote) quote.remove();
+    if (footer) footer.remove();
+    navSections.slice(1).forEach(function(section){ section.remove(); });
+    document.title = 'BS&S Academy';
+    return;
+  }
+
+  if (portals) portals.remove();
+  document.querySelectorAll('[data-home-link="1"]').forEach(function(link){
+    link.setAttribute('href', '/');
+  });
+
+  if (view === 'swing-models') {
+    [sections.market, sections.risk, sections.mind, sections.lab].forEach(function(el){ if (el) el.remove(); });
+    showOnlyCards(sections.models, ['/earnings-surprise/', '/cot-divergence-swing/']);
+    var standard = document.getElementById('execution-standard');
+    if (standard) standard.remove();
+    setSection(sections.models, 'Swing Models', 'Positioning', 'Event-driven earnings alpha and COT positioning divergence.');
+    var specializedHead = document.querySelector('#execution-specialized .subgroup-head');
+    if (specializedHead) specializedHead.remove();
+    filterNav(['/earnings-surprise/', '/cot-divergence-swing/']);
+    document.title = 'Swing Models — BS&S Academy';
+  } else if (view === 'gamma-exposure') {
+    [sections.models, sections.risk, sections.mind, sections.lab].forEach(function(el){ if (el) el.remove(); });
+    showOnlyCards(sections.market, ['/market-structure/', '/pattern-recognition/']);
+    var neural = sections.market && sections.market.querySelector('[href^="/pattern-recognition/"]');
+    if (neural) {
+      neural.href = '/pattern-recognition/?academy=gex#gex';
+      var neuralTitle = neural.querySelector('.card-title');
+      var neuralDesc = neural.querySelector('.card-desc');
+      if (neuralTitle) neuralTitle.textContent = 'Neural GEX Recognition';
+      if (neuralDesc) neuralDesc.textContent = 'Train gamma-regime recognition through call walls, put walls, zero gamma, acceleration, and event resets.';
+    }
+    setSection(sections.market, 'Gamma Exposure', 'GEX Academy', 'Dealer mechanics, convexity structure, and visual gamma-regime recognition.');
+    filterNav(['/market-structure/', '/pattern-recognition/']);
+    var neuralNav = document.querySelector('.sidebar-nav [href^="/pattern-recognition/"]');
+    if (neuralNav) {
+      neuralNav.href = '/pattern-recognition/?academy=gex#gex';
+      neuralNav.querySelector('.nav-link-text').textContent = 'Neural GEX';
+    }
+    document.title = 'Gamma Exposure — BS&S Academy';
+  } else {
+    showOnlyCards(sections.market, ['/vp-masterclass/', '/delta-absorption-exhaustion/', '/pattern-recognition/']);
+    var pattern = sections.market && sections.market.querySelector('[href^="/pattern-recognition/"]');
+    if (pattern) {
+      pattern.href = '/pattern-recognition/?academy=orderflow#order-flow';
+      /* In the order-flow track this page shows only order-flow + heatmap (the
+         GEX section is pruned), so drop the GEX mention from the card. */
+      var pDesc = pattern.querySelector('.card-desc');
+      if (pDesc) pDesc.textContent = 'A pattern database covering order flow and heatmap setups. Study each scenario until you can name the signature on sight.';
+      pattern.querySelectorAll('.card-tag').forEach(function(tag){
+        if (tag.textContent.trim().toUpperCase() === 'GEX') tag.remove();
+      });
+    }
+    showOnlyCards(sections.models, ['/balance-model/', '/momentum-model/', '/discretionary-model/', '/triple-a-framework/', '/ordertrack/', '/elastic-band-snap/']);
+    setSection(sections.market, 'Read the Market', 'Foundation', 'Auction, volume, order flow, and visual pattern recognition.');
+    setSection(sections.models, 'Orderflow Models', 'Execution', 'Intraday execution playbooks for reading and acting on order flow.');
+    setSection(sections.risk, 'Protect Capital', 'Protection', 'Position sizing, prop-firm limits, and the survival math that outlasts a losing streak.');
+    setSection(sections.mind, 'Master the Mind', 'Performance', 'The routine and psychology that keep execution consistent when it counts.');
+
+    /* Streamline the sidebar phase labels — drop the "Phase N —" numbering so
+       the nav matches the section headings above. */
+    (function streamlineNavLabels(){
+      var map = [
+        ['Reading the Market', 'Read the Market'],
+        ['Execution Models', 'Orderflow Models'],
+        ['Risk & Capital', 'Protect Capital'],
+        ['Trader Mindset', 'Master the Mind']
+      ];
+      document.querySelectorAll('.nav-section-label-text').forEach(function(el){
+        var txt = el.textContent;
+        for (var i = 0; i < map.length; i++) {
+          if (txt.indexOf(map[i][0]) !== -1) { el.textContent = map[i][1]; return; }
+        }
+        el.textContent = txt.replace(/^Phase\s*\d+\s*[—-]\s*/, '');
+      });
+    })();
+
+    /* Front-page intro: a slop-free overview of the track, a five-stage learning
+       path, and a personalised greeting keyed to the member's Whop identity
+       (the same id the piracy watermark encodes into sample numbers). */
+    (function injectOrderflowIntro(){
+      var anchor = sections.market;
+      if (!anchor || !anchor.parentNode || document.querySelector('.of-intro')) return;
+
+      if (!document.getElementById('ofIntroStyles')) {
+        var st = document.createElement('style');
+        st.id = 'ofIntroStyles';
+        st.textContent = [
+          '.of-intro{margin:0 0 44px}',
+          '.of-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--border-2,#383838);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:0 24px 60px rgba(0,0,0,.30)}',
+          '.of-step{position:relative;padding:28px 22px 30px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:12px;transition:background .15s ease}',
+          '.of-step:last-child{border-right:none}',
+          '.of-step:hover{background:var(--surface-2)}',
+          '.of-step-num{font:700 13px/1 var(--font-mono);letter-spacing:.12em;color:var(--accent)}',
+          '.of-step-title{font-size:18px;font-weight:600;line-height:1.2;color:var(--text)}',
+          '.of-step-desc{font-size:14px;line-height:1.6;color:var(--text-2)}',
+          '.of-step:not(:last-child)::after{content:"\\2192";position:absolute;right:-11px;top:28px;z-index:2;width:22px;height:22px;display:grid;place-items:center;font-size:13px;color:var(--text-2);background:var(--surface);border:1px solid var(--border-2,#383838);border-radius:50%}',
+          '@media(max-width:900px){.of-path{grid-template-columns:1fr}.of-step{border-right:none;border-bottom:1px solid var(--border)}.of-step:last-child{border-bottom:none}.of-step:not(:last-child)::after{content:"\\2193";right:auto;left:28px;top:auto;bottom:-11px}}'
+        ].join('');
+        document.head.appendChild(st);
+      }
+
+      var steps = [
+        ['Read the Market', 'Auction, volume, order flow, and pattern recognition. See what price is doing before you act.'],
+        ['Orderflow Models', 'Intraday playbooks that turn what you read into entries, exits, and management rules.'],
+        ['Protect Capital', 'Position sizing, prop-firm limits, and the survival math that outlasts a losing streak.'],
+        ['Master the Mind', 'The routine and psychology behind execution that stays consistent under pressure.'],
+        ['Edge Lab', 'Backtests, statistics, and positioning data to test any of it against the record.']
+      ];
+      var pathHtml = steps.map(function(_, i){
+        return '<li class="of-step"><span class="of-step-num">' + String(i + 1).padStart(2, '0') +
+               '</span><span class="of-step-title"></span><span class="of-step-desc"></span></li>';
+      }).join('');
+
+      var intro = document.createElement('section');
+      intro.className = 'of-intro';
+      intro.innerHTML =
+        '<ol class="of-path" aria-label="Order Flow learning path — five stages, in order">' + pathHtml + '</ol>';
+
+      var stepEls = intro.querySelectorAll('.of-step');
+      steps.forEach(function(s, i){
+        stepEls[i].querySelector('.of-step-title').textContent = s[0];
+        stepEls[i].querySelector('.of-step-desc').textContent = s[1];
+      });
+
+      anchor.parentNode.insertBefore(intro, anchor);
+    })();
+    var standardGroup = document.getElementById('execution-standard');
+    var specializedGroup = document.getElementById('execution-specialized');
+    if (standardGroup && specializedGroup) {
+      var targetGrid = standardGroup.querySelector('.cards-grid');
+      specializedGroup.querySelectorAll('.module-card').forEach(function(card){ targetGrid.appendChild(card); });
+      specializedGroup.remove();
+      var groupHead = standardGroup.querySelector('.subgroup-head');
+      if (groupHead) groupHead.remove();
+    }
+    [sections.market, sections.models].forEach(function(section) {
+      if (!section) return;
+      section.querySelectorAll('.module-card').forEach(function(card, index) {
+        var number = card.querySelector('.card-number');
+        if (number) number.textContent = String(index + 1).padStart(2, '0');
+      });
+    });
+    Object.keys(sections).forEach(function(key) {
+      var section = sections[key];
+      if (!section) return;
+      section.querySelectorAll('.cards-grid').forEach(function(grid) {
+        grid.className = 'module-accordion-list';
+      });
+      section.querySelectorAll('.module-card').forEach(function(card) {
+        var route = card.getAttribute('href');
+        var title = (card.querySelector('.card-title') || {}).textContent || 'Academy module';
+        var number = (card.querySelector('.card-number') || {}).textContent || '';
+        var desc = (card.querySelector('.card-desc') || {}).textContent || '';
+        var tags = Array.from(card.querySelectorAll('.card-tag')).map(function(tag){ return tag.textContent.trim(); });
+
+        var details = document.createElement('details');
+        details.className = 'module-accordion';
+        details.dataset.route = route;
+        var summary = document.createElement('summary');
+        summary.className = 'module-accordion-bar';
+        summary.innerHTML =
+          '<span class="accordion-number"></span>' +
+          '<span class="accordion-title"></span>' +
+          '<span class="accordion-desc"></span>' +
+          '<span class="accordion-tags"></span>' +
+          '<span class="accordion-chevron">+</span>';
+        summary.querySelector('.accordion-number').textContent = number.trim();
+        summary.querySelector('.accordion-title').textContent = title.trim();
+        summary.querySelector('.accordion-desc').textContent = desc.trim();
+        var tagBox = summary.querySelector('.accordion-tags');
+        tags.slice(0, 3).forEach(function(text) {
+          var tag = document.createElement('span');
+          tag.className = 'card-tag';
+          tag.textContent = text;
+          tagBox.appendChild(tag);
+        });
+        var stage = document.createElement('div');
+        stage.className = 'module-accordion-stage';
+        var frame = document.createElement('iframe');
+        frame.className = 'module-accordion-frame';
+        frame.title = title.trim();
+        frame.loading = 'lazy';
+        stage.appendChild(frame);
+        details.append(summary, stage);
+        details.addEventListener('toggle', function() {
+          if (details.open) {
+            document.querySelectorAll('.module-accordion[open]').forEach(function(other) {
+              if (other !== details) other.open = false;
+            });
+            if (!frame.src) frame.src = route;
+            setTimeout(function(){ details.scrollIntoView({behavior:'smooth', block:'start'}); }, 30);
+          } else {
+            frame.removeAttribute('src');
+          }
+        });
+        card.replaceWith(details);
+      });
+    });
+    document.querySelectorAll('.nav-subgroup-label').forEach(function(label){ label.remove(); });
+    var executionLabel = Array.from(document.querySelectorAll('.nav-section-label-text')).find(function(el){
+      return el.textContent.indexOf('Execution Models') !== -1;
+    });
+    if (executionLabel) executionLabel.textContent = 'Orderflow Models';
+    filterNav([
+      '/vp-masterclass/', '/delta-absorption-exhaustion/', '/pattern-recognition/',
+      '/balance-model/', '/momentum-model/', '/discretionary-model/', '/triple-a-framework/',
+      '/ordertrack/', '/elastic-band-snap/', '/snowball-method/',
+      '/prop-firm-risk-protocol/', '/risk-prop-calculator/', '/psychology-assistant/',
+      '/mindset-map/', '/trader-dna/', '/bss-nq-edge/', '/ivb/', '/btc-opus/', '/research-papers/'
+    ]);
+    var pnav = document.querySelector('.sidebar-nav [href^="/pattern-recognition/"]');
+    if (pnav) pnav.href = '/pattern-recognition/?academy=orderflow#order-flow';
+    document.title = 'Order Flow — BS&S Academy';
+  }
+})();
+
+/* ─── SIDEBAR COLLAPSE ─── */
+const sidebar = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+function isMobile() { return window.innerWidth <= 760 || document.documentElement.classList.contains('whop-embed'); }
+
+sidebarToggle.addEventListener('click', () => {
+  if (isMobile()) return;
+  document.body.classList.toggle('sidebar-collapsed');
+  localStorage.setItem('sb-collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+});
+
+mobileMenuBtn.addEventListener('click', () => {
+  sidebar.classList.toggle('mobile-open');
+  sidebarOverlay.classList.toggle('active');
+});
+sidebarOverlay.addEventListener('click', () => {
+  sidebar.classList.remove('mobile-open');
+  sidebarOverlay.classList.remove('active');
+});
+
+if (localStorage.getItem('sb-collapsed') === '1' && !isMobile()) {
+  document.body.classList.add('sidebar-collapsed');
+}
+
+/* ─── EMBEDDED MODULE VIEW ─── */
+const embeddedShell = document.getElementById('embeddedShell');
+const embeddedFrame = document.getElementById('embeddedFrame');
+const embeddedTitle = document.getElementById('embeddedTitle');
+const embeddedKicker = document.getElementById('embeddedKicker');
+const embeddedOpenStandalone = document.getElementById('embeddedOpenStandalone');
+const embeddedPlaceholder = document.getElementById('embeddedPlaceholder');
+const embeddedPlaceholderTitle = document.getElementById('embeddedPlaceholderTitle');
+const embeddedPlaceholderDesc = document.getElementById('embeddedPlaceholderDesc');
+const embeddedLoading = document.getElementById('embeddedLoading');
+const embeddedLoadingTitle = document.getElementById('embeddedLoadingTitle');
+const embeddedLoadingDesc = document.getElementById('embeddedLoadingDesc');
+const topbarHomeLink = document.getElementById('topbarHomeLink');
+const sidebarBrandHome = document.getElementById('sidebarBrandHome');
+let currentEmbeddedRoute = '';
+let currentPlaceholderTitle = '';
+
+function closeMobileSidebar() {
+  sidebar.classList.remove('mobile-open');
+  sidebarOverlay.classList.remove('active');
+}
+
+function setEmbeddedMode(active) {
+  document.body.classList.toggle('embedded-mode', active);
+  if (topbarHomeLink) topbarHomeLink.style.display = active ? 'inline-flex' : 'none';
+}
+
+function setEmbeddedTitle(title, kicker = 'Embedded module view') {
+  embeddedTitle.textContent = title || 'Dashboard module';
+  embeddedKicker.textContent = kicker;
+  document.title = title ? `${title} | Blood, Sweat & Scalps` : 'Blood, Sweat & Scalps — Members Dashboard';
+}
+
+function showLoading(title, desc) {
+  embeddedLoadingTitle.textContent = title || 'Opening module';
+  embeddedLoadingDesc.textContent = desc || 'Pulling the page into the right-side workspace.';
+  embeddedLoading.style.display = 'flex';
+  embeddedPlaceholder.style.display = 'none';
+  embeddedFrame.style.display = 'none';
+}
+
+function hideLoading() {
+  embeddedLoading.style.display = 'none';
+}
+
+function showHome(targetId = '') {
+  currentEmbeddedRoute = '';
+  currentPlaceholderTitle = '';
+  embeddedFrame.removeAttribute('src');
+  hideLoading();
+  embeddedPlaceholder.style.display = 'none';
+  embeddedOpenStandalone.setAttribute('href', '/');
+  setEmbeddedTitle('', 'Embedded module view');
+  setEmbeddedMode(false);
+  updateActiveLink();
+  if (targetId) {
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showPlaceholder(title, desc) {
+  currentEmbeddedRoute = '';
+  currentPlaceholderTitle = title || 'Work in progress';
+  hideLoading();
+  setEmbeddedTitle(currentPlaceholderTitle, 'Embedded module view');
+  embeddedPlaceholderTitle.textContent = currentPlaceholderTitle;
+  embeddedPlaceholderDesc.textContent = desc || 'This section is reserved and will be filled out once the module is ready.';
+  embeddedOpenStandalone.setAttribute('href', '#educational');
+  embeddedFrame.style.display = 'none';
+  embeddedPlaceholder.style.display = 'flex';
+  setEmbeddedMode(true);
+  closeMobileSidebar();
+  updateActiveLink();
+}
+
+function openEmbedded(route, title) {
+  currentEmbeddedRoute = route;
+  currentPlaceholderTitle = '';
+  setEmbeddedTitle(title || 'Dashboard module', 'Embedded module view');
+  embeddedOpenStandalone.setAttribute('href', route);
+  showLoading(`Opening ${title || 'module'}`, 'Pulling the page into the right-side workspace.');
+  if (embeddedFrame.getAttribute('src') !== route) {
+    embeddedFrame.src = route;
+    embeddedFrame.addEventListener('load', function onLoad() {
+      embeddedFrame.removeEventListener('load', onLoad);
+      var theme = localStorage.getItem('bss-theme') || 'dark';
+      try { embeddedFrame.contentWindow.postMessage({ type: 'bss-theme', theme: theme }, '*'); } catch(_) {}
+    });
+  } else {
+    embeddedFrame.contentWindow?.location?.reload?.();
+  }
+  setEmbeddedMode(true);
+  closeMobileSidebar();
+  updateActiveLink();
+}
+
+function bindDashboardLinks() {
+  document.querySelectorAll('a[data-home-link="1"]').forEach(link => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showHome();
+    });
+  });
+
+  if (sidebarBrandHome) {
+    sidebarBrandHome.addEventListener('click', (event) => {
+      if (event.target.closest('#sidebarToggle')) return;
+      showHome();
+    });
+  }
+
+  document.querySelectorAll('a[data-placeholder-title]').forEach(link => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showPlaceholder(link.dataset.placeholderTitle, link.dataset.placeholderDesc || 'This section is reserved and will be filled out once the module is ready.');
+    });
+  });
+
+  document.querySelectorAll('a[href^="/"]').forEach(link => {
+    if (link.hasAttribute('download')) return;
+    if (link.id === 'embeddedOpenStandalone' || link.target === '_blank' || link.dataset.noEmbed === '1') return;
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('/exports/download/') || href.startsWith('/blood-sweat-scalps/download')) return;
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openEmbedded(href, link.dataset.embedTitle || link.textContent.trim());
+    });
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href || href === '#home') return;
+    link.addEventListener('click', () => {
+      if (document.body.classList.contains('embedded-mode')) {
+        const target = href.replace('#', '');
+        setTimeout(() => showHome(target), 0);
+      } else {
+        closeMobileSidebar();
+      }
+    });
+  });
+}
+
+/* ─── ACTIVE NAV LINK ─── */
+const sections = ['market-language','execution-models','risk-management','psychology-mind','research-lab'];
+const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
+function updateActiveLink() {
+  if (document.body.classList.contains('embedded-mode')) {
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href') || '';
+      const isHome = link.dataset.homeLink === '1';
+      const isPlaceholder = !!link.dataset.placeholderTitle;
+      link.classList.toggle('active', (currentEmbeddedRoute && href === currentEmbeddedRoute) || (isPlaceholder && currentPlaceholderTitle && link.dataset.placeholderTitle === currentPlaceholderTitle) || (!currentEmbeddedRoute && !currentPlaceholderTitle && isHome));
+    });
+    return;
+  }
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 120) current = id;
+  });
+  navLinks.forEach(l => {
+    const href = (l.getAttribute('href') || '').replace('#','');
+    l.classList.toggle('active', href === current || (href === 'home' && !current));
+  });
+}
+embeddedFrame.addEventListener('load', () => {
+  hideLoading();
+  embeddedPlaceholder.style.display = 'none';
+  embeddedFrame.style.display = 'block';
+  try {
+    const frameDoc = embeddedFrame.contentDocument;
+    const frameTitle = frameDoc?.title?.trim();
+    const frameH1 = frameDoc?.querySelector('h1')?.textContent?.trim();
+    const nextTitle = frameTitle || frameH1 || embeddedTitle.textContent;
+    setEmbeddedTitle(nextTitle, 'Embedded module view');
+  } catch {}
+});
+
+window.addEventListener('scroll', updateActiveLink, { passive: true });
+bindDashboardLinks();
+updateActiveLink();
+
+/* ─── NY / SESSION TIMER ─── */
+const SESSIONS = [
+  { id:'sydney',  openH:17, openM:0,  closeH:2,  closeM:0,  tz:'Australia/Sydney',  overnight:true  },
+  { id:'tokyo',   openH:19, openM:0,  closeH:4,  closeM:0,  tz:'Asia/Tokyo',        overnight:true  },
+  { id:'london',  openH:3,  openM:0,  closeH:12, closeM:0,  tz:'Europe/London',     overnight:false },
+  { id:'ny',      openH:9,  openM:30, closeH:16, closeM:0,  tz:'America/New_York',  overnight:false },
+];
+
+function etNow() {
+  return new Date(new Date().toLocaleString('en-US', { timeZone:'America/New_York' }));
+}
+function isWeekend() {
+  const e = etNow(), d = e.getDay();
+  return d === 6 || (d === 0 && e.getHours() < 18);
+}
+function isOpen(s) {
+  if (isWeekend()) return false;
+  const e = etNow(), now = e.getHours()*60+e.getMinutes();
+  const open = s.openH*60+s.openM, close = s.closeH*60+s.closeM;
+  return s.overnight ? (now >= open || now < close) : (now >= open && now < close);
+}
+function nyCountdown() {
+  const e = etNow(), d = e.getDay(), h = e.getHours(), m = e.getMinutes(), s = e.getSeconds();
+  const now = h*60+m, openM = 9*60+30, closeM = 16*60;
+  if (d >= 1 && d <= 5 && now >= openM && now < closeM)
+    return { type:'open', seconds:(closeM-now)*60-s };
+  let days = 0;
+  if (d===6) days=2; else if (d===0) days=1; else if (d===5 && now>=closeM) days=3; else if (now>=closeM) days=1;
+  let secs;
+  if (days===0) { secs=(openM-now)*60-s; }
+  else { secs=(1440-now)*60-s+(days-1)*86400+openM*60; }
+  return { type:'countdown', seconds:Math.max(0,secs) };
+}
+function fmtTime(sec) {
+  const hh=Math.floor(sec/3600),mm=Math.floor((sec%3600)/60),ss=Math.floor(sec%60);
+  return `${String(hh).padStart(2,'0')}<span class="sep">:</span>${String(mm).padStart(2,'0')}<span class="sep">:</span>${String(ss).padStart(2,'0')}`;
+}
+function fmtLocal(tz) {
+  return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+}
+
+function tick() {
+  const wknd = isWeekend();
+  const timerEl = document.getElementById('sb-timer');
+  const labelEl = document.getElementById('sb-timer-label');
+  const valueEl = document.getElementById('sb-timer-value');
+  const noteEl  = document.getElementById('sb-timer-note');
+
+  if (wknd) {
+    timerEl.className = 'market-clock weekend';
+    labelEl.textContent = 'Weekend';
+    valueEl.textContent = 'Rest. Study. Reload.';
+    noteEl.textContent  = 'Back Monday 9:30 AM ET';
+  } else {
+    const ny = nyCountdown();
+    if (ny.type === 'open') {
+      timerEl.className = 'market-clock market-open';
+      labelEl.textContent = 'NY — market open';
+      valueEl.innerHTML  = fmtTime(ny.seconds);
+      noteEl.textContent  = 'remaining today';
+    } else {
+      timerEl.className = 'market-clock';
+      labelEl.textContent = 'NY opens in';
+      valueEl.innerHTML  = fmtTime(ny.seconds);
+      noteEl.textContent  = '';
+    }
+  }
+
+  SESSIONS.forEach(s => {
+    const cell  = document.getElementById('clock-'+s.id);
+    const local = document.getElementById('local-'+s.id);
+    if (!cell) return;
+    const open = isOpen(s);
+    cell.className  = 'clock-strip-cell '+(open?'open':'closed');
+    if (local) local.textContent = fmtLocal(s.tz);
+  });
+}
+tick(); setInterval(tick, 1000);
+
+/* ─── TOOL STATUS PROBES ─── */
+const TOOLS = [
+  {id:'nq-edge',        route:'/bss-nq-edge/'},
+  {id:'ivb',            route:'/ivb/'},
+  {id:'btc-opus',       route:'/btc-opus/'},
+  {id:'research-papers', route:'/research-papers/'},
+  {id:'trader-dna',     route:'/trader-dna/'},
+  {id:'risk-prop-calculator', route:'/risk-prop-calculator/'},
+];
+async function probe() {
+  await Promise.all(TOOLS.map(async t => {
+    const dot = document.getElementById('dot-'+t.id);
+    const lbl = document.getElementById('label-'+t.id);
+    if (!dot || !lbl) return;
+    try {
+      const r = await fetch(t.route, { method:'GET', cache:'no-store' });
+      dot.className = 'card-dot '+(r.ok?'online':'offline');
+      lbl.textContent = r.ok?'online':'offline';
+    } catch { dot.className='card-dot offline'; lbl.textContent='offline'; }
+  }));
+}
+probe(); setInterval(probe, 30000);
+
+/* ─── QUOTES ─── */
+const QUOTES = [
+  { text:"The goal of a successful trader is to make the best trades. Money is secondary.", author:"Alexander Elder" },
+  { text:"In trading, it’s not about being right or wrong. It’s about how much you make when right and how much you lose when wrong.", author:"George Soros" },
+  { text:"The most important thing is to manage risk, manage risk, manage risk.", author:"Paul Tudor Jones" },
+  { text:"Discipline is the bridge between goals and accomplishment.", author:"Jim Rohn" },
+  { text:"Plan your trade and trade your plan.", author:"Trading Proverb" },
+  { text:"The market is a device for transferring money from the impatient to the patient.", author:"Warren Buffett" },
+  { text:"Cut your losses short and let your winners run.", author:"Trading Axiom" },
+  { text:"The elements of good trading are: cutting losses, cutting losses, and cutting losses.", author:"Ed Seykota" },
+  { text:"Risk comes from not knowing what you’re doing.", author:"Warren Buffett" },
+  { text:"Every battle is won before it is fought.", author:"Sun Tzu" },
+  { text:"Confidence is not ‘I will profit on this trade.’ Confidence is ‘I will be fine if I don’t.’", author:"Trading Wisdom" },
+];
+function rotateQuote() {
+  const el = document.getElementById('quoteStrip');
+  const q = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  el.innerHTML = `<q>${q.text}</q><span class="qdash">&mdash;</span><span class="qauthor">${q.author}</span>`;
+}
+setInterval(rotateQuote, 25000);
+
+/* ─── FOREX FACTORY CALENDAR ─── */
+const FF_FLAGS = {
+  USD:'🇺🇸',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',AUD:'🇦🇺',
+  CAD:'🇨🇦',CHF:'🇨🇭',NZD:'🇳🇿',CNY:'🇨🇳',CNH:'🇨🇳',
+  SGD:'🇸🇬',HKD:'🇭🇰',SEK:'🇸🇪',NOK:'🇳🇴',MXN:'🇲🇽',
+};
+let _ffTimer = null;
+
+async function loadFFCalendar(force=false) {
+  const status = document.getElementById('ff-status');
+  if (status) status.textContent='loading…';
+  try {
+    const resp = await fetch('/__ff_calendar.json',{cache:force?'no-store':'default'});
+    if (!resp.ok) throw new Error('HTTP '+resp.status);
+    const data = await resp.json();
+    renderFFCalendar(data.events||[]);
+    if (status) {
+      const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const nextET = secsUntilGlobexOpen();
+      const h=Math.floor(nextET/3600),m=Math.floor((nextET%3600)/60);
+      status.textContent=`updated ${t} · next refresh at Globex open (in ${h}h ${m}m)`;
+    }
+  } catch(err) {
+    const el = document.getElementById('ff-week');
+    if (el) el.innerHTML=`<div class="ff-message error">Calendar unavailable — ${err.message}</div>`;
+    if (status) status.textContent='error — will retry at Globex open';
+  }
+}
+function secsUntilGlobexOpen() {
+  const etStr = new Date().toLocaleString('en-US',{timeZone:'America/New_York'});
+  const et = new Date(etStr);
+  const nowSec = et.getHours()*3600+et.getMinutes()*60+et.getSeconds();
+  let diff = 18*3600-nowSec;
+  if (diff<=0) diff+=86400;
+  return diff;
+}
+function scheduleGlobexRefresh() {
+  if (_ffTimer) clearTimeout(_ffTimer);
+  _ffTimer = setTimeout(()=>{ loadFFCalendar(true); scheduleGlobexRefresh(); }, secsUntilGlobexOpen()*1000);
+}
+function eventRow(e, now) {
+  const evDate = new Date(e.date);
+  const isPast = evDate < now;
+  const flag   = FF_FLAGS[e.country] || '🌐';
+  const localTime = evDate.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit', hour12:false});
+  const isCboe = e.source === 'cboe';
+  const metaHtml = isCboe
+    ? `<div class="ff-nums"><div class="ff-num-item"><span class="ff-num-label">Market</span><span class="ff-num-val">${e.detail || 'Cboe'}</span></div></div>`
+    : `<div class="ff-nums">
+        <div class="ff-num-item"><span class="ff-num-label">Fcst</span><span class="ff-num-val${e.forecast?'':' em'}">${e.forecast||'—'}</span></div>
+        <div class="ff-num-item"><span class="ff-num-label">Prev</span><span class="ff-num-val${e.previous?'':' em'}">${e.previous||'—'}</span></div>
+      </div>`;
+  return `<div class="ff-row${isPast?' past':''}">
+    <div class="ff-flag">${flag}</div>
+    <div class="ff-info">
+      <div class="ff-event-title" title="${e.title}">${e.title}</div>
+      <div class="ff-event-ccy">${e.country}</div>
+    </div>
+    <div class="ff-meta">
+      <div class="ff-time-val">${localTime}</div>
+      ${metaHtml}
+    </div>
+  </div>`;
+}
+
+function renderFFCalendar(events) {
+  const now      = new Date();
+  const todayKey = now.toLocaleDateString('en-CA');
+
+  const weekStart  = new Date(now); weekStart.setDate(now.getDate() - now.getDay() + 1);
+  const weekEnd    = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+  const fmtShort   = d => d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+  const weekRangeEl = document.getElementById('week-range');
+  if (weekRangeEl) weekRangeEl.textContent = fmtShort(weekStart)+' – '+fmtShort(weekEnd);
+
+  const high = events
+    .filter(e => String(e.impact||'').toLowerCase() === 'high')
+    .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  // ── WEEK pane ── (Mon–Sun of current week, with today highlighted inside the list)
+  const weekEl = document.getElementById('ff-week');
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay()+6)%7)); mon.setHours(0,0,0,0);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6); sun.setHours(23,59,59,999);
+  const weekEvents = high.filter(e => {
+    const d = new Date(e.date);
+    return d >= mon && d <= sun;
+  });
+
+  if (weekEl) {
+    const groups = new Map();
+    weekEvents.forEach(e => {
+      const key = new Date(e.date).toLocaleDateString('en-CA');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    });
+
+    // Always keep today visible, even if it has no events.
+    if (!groups.has(todayKey)) groups.set(todayKey, []);
+
+    const orderedKeys = [...groups.keys()].sort((a, b) => new Date(a) - new Date(b));
+    let html = '';
+    orderedKeys.forEach(dateKey => {
+      const dayEvents = groups.get(dateKey) || [];
+      const dayLabel = new Date(dateKey+'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+      const todayClass = dateKey === todayKey ? ' today' : '';
+      const suffix = dateKey === todayKey ? ' · Today' : '';
+      html += `<div class="ff-day-header${todayClass}">${dayLabel}${suffix}</div>`;
+      if (dayEvents.length) {
+        html += dayEvents.map(e => eventRow(e, now)).join('');
+      } else if (dateKey === todayKey) {
+        html += '<div class="ff-message ff-message-inline">No high-impact events today.</div>';
+      }
+    });
+
+    weekEl.innerHTML = html;
+  }
+}
+loadFFCalendar();
+scheduleGlobexRefresh();
+
+/* ─── COT BRIEFING ─── */
+const COT_SYMS = ['nq','es','ym','rty'];
+let cotData = null;
+
+function fmt(n) {
+  if (n == null) return '--';
+  const abs = Math.abs(n);
+  if (abs >= 1000) return (n < 0 ? '-' : '+') + (abs/1000).toFixed(1) + 'k';
+  return (n > 0 ? '+' : '') + n.toLocaleString();
+}
+function fmtNet(n) {
+  if (n == null) return '--';
+  const abs = Math.abs(n);
+  const s = abs >= 1000 ? (abs/1000).toFixed(1)+'k' : abs.toLocaleString();
+  return (n < 0 ? '-' : '+') + s;
+}
+function posNeg(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : ''; }
+function fmtPct(n) {
+  if (n == null) return '--';
+  const i = Math.round(n);
+  const mod = i % 100;
+  const s = (mod >= 11 && mod <= 13) ? 'th' : ['th','st','nd','rd','th','th','th','th','th','th'][i % 10];
+  return i + s + ' pct';
+}
+
+// Wind direction = legacy Non-Commercial NET POSITIONING LEVEL — not the
+// weekly delta. Net long → bullish, net short → bearish. Pure net sign,
+// matching the /bss-cot/ dashboard so both surfaces read the same.
+function ncWind(nc) {
+  const net = nc && nc.net;
+  if (net == null) return 'neutral';
+  return net > 0 ? 'bullish' : net < 0 ? 'bearish' : 'neutral';
+}
+
+function renderCotPane(sym) {
+  if (!cotData) return '<div class="cot-loading cot-error">No data.</div>';
+  const s = cotData.symbols && cotData.symbols[sym];
+  if (!s) return `<div class="cot-loading cot-error">No data for ${sym.toUpperCase()}.</div>`;
+
+  // Legacy-report Non-Commercial is the primary signal — the "wind direction".
+  const leg = s.legacyReport || {};
+  const nc  = (leg.participants || {}).primary || {};
+  const svr = s.smartVsRetail || {};
+
+  if (nc.net == null) {
+    return '<div class="cot-loading cot-error">Legacy Non-Commercial data unavailable.</div>';
+  }
+
+  const ncDir    = ncWind(nc);                          // level-based wind direction
+  const dirClass = ncDir === 'bullish' ? 'pos' : ncDir === 'bearish' ? 'neg' : '';
+  const svrTone  = svr.tone || '';
+  const chg      = nc.netChange;
+
+  // Crowding = COT-index percentile of NC net within its 1-year range.
+  // Labels describe RANGE POSITION only — they never assert a long/short.
+  const crowdNum   = nc.percentile != null ? nc.percentile : null;
+  const crowdPct   = fmtPct(crowdNum);
+  const crowdClass = crowdNum != null && (crowdNum >= 80 || crowdNum <= 20) ? 'extreme' : '';
+  const crowdLabel = crowdNum == null ? ''
+    : crowdNum >= 95 ? 'Top of 1-yr range'
+    : crowdNum >= 80 ? 'Upper extreme'
+    : crowdNum <= 5  ? 'Bottom of 1-yr range'
+    : crowdNum <= 20 ? 'Lower extreme'
+    : 'Mid-range';
+
+  // Coherent read: positioning (wind) + flow (weekly) + crowding (contrarian).
+  const posWord = ncDir === 'bullish' ? 'net long'
+                : ncDir === 'bearish' ? 'net short'
+                : 'effectively flat';
+  let ncWhy = `Non-commercials are ${posWord} at ${fmtNet(nc.net)} contracts`;
+  if (chg != null && chg !== 0) {
+    // Verb depends on BOTH current side (net) and direction of weekly change:
+    //   net>0 + chg>0 → adding longs        net>0 + chg<0 → trimming longs
+    //   net<0 + chg>0 → covering shorts     net<0 + chg<0 → adding to shorts
+    //   net≈0         → shifting
+    let verb;
+    if (nc.net > 0)      verb = chg > 0 ? 'adding longs'      : 'trimming longs';
+    else if (nc.net < 0) verb = chg > 0 ? 'covering shorts'   : 'adding to shorts';
+    else                 verb = 'shifting';
+    ncWhy += `, ${verb} ${fmt(chg)} this week`;
+  }
+  ncWhy += '.';
+  if (crowdNum != null) {
+    if (crowdNum >= 95)      ncWhy += ' Net positioning sits at the top of its 1-year range — crowded, reversal-sensitive.';
+    else if (crowdNum >= 80) ncWhy += ' Net positioning is near the top of its 1-year range — crowding risk building.';
+    else if (crowdNum <= 5)  ncWhy += ' Net positioning sits at the bottom of its 1-year range — washed-out, squeeze potential.';
+    else if (crowdNum <= 20) ncWhy += ' Net positioning is near the bottom of its 1-year range — squeeze potential.';
+  }
+
+  const dirArrow = ncDir === 'bullish' ? '&#9650;' : ncDir === 'bearish' ? '&#9660;' : '&#9654;';
+  const reportDate = leg.reportDate || s.reportDate || '--';
+
+  return `<div class="cot-pane-inner">
+    <div class="cot-top">
+      <span class="cot-verdict-badge ${ncDir}">${dirArrow} ${ncDir.toUpperCase()}</span>
+      <span class="cot-bias">Non-Commercial &middot; wind direction</span>
+      <span class="cot-report-date">Legacy report: ${reportDate}</span>
+    </div>
+
+    <div class="cot-nc-hero">
+      <div class="cot-nc-cell">
+        <div class="cot-nc-label">NC Net Position</div>
+        <div class="cot-nc-value ${dirClass}">${fmtNet(nc.net)}</div>
+        <div class="cot-nc-delta">contracts</div>
+      </div>
+      <div class="cot-nc-cell">
+        <div class="cot-nc-label">Weekly Change</div>
+        <div class="cot-nc-value ${posNeg(chg)}">${chg != null ? fmt(chg) : '--'}</div>
+        <div class="cot-nc-delta">${chg != null ? (chg > 0 ? 'added' : chg < 0 ? 'cut' : 'unchanged') : ''}</div>
+      </div>
+      <div class="cot-nc-cell">
+        <div class="cot-nc-label">NC Crowding</div>
+        <div class="cot-nc-value ${crowdClass}">${crowdPct}</div>
+        <div class="cot-nc-delta">${crowdLabel}</div>
+      </div>
+    </div>
+
+    ${ncWhy ? `<div class="cot-why ${ncDir}">${ncWhy}</div>` : ''}
+
+    <div class="cot-footer-row">
+      <span class="cot-svr-pill ${svrTone}">${svr.icon || ''} ${svr.headline || 'Smart vs Retail: --'}</span>
+      <a class="cot-full-link" href="/bss-cot/?sym=${sym.toUpperCase()}" target="_blank" rel="noopener noreferrer">Full ${sym.toUpperCase()} Report &#8594;</a>
+    </div>
+  </div>`;
+}
+
+function setCotTab(sym) {
+  document.querySelectorAll('.cot-tab').forEach(t => {
+    const active = t.dataset.sym === sym;
+    t.classList.toggle('active', active);
+    if (active && cotData) {
+      const s = cotData.symbols && cotData.symbols[sym];
+      t.dataset.dir = s ? ncWind(s.legacyReport?.participants?.primary) : 'neutral';
+    }
+  });
+  const content = document.getElementById('cot-content');
+  if (content) content.innerHTML = cotData
+    ? renderCotPane(sym)
+    : '<div class="cot-loading">Loading…</div>';
+}
+
+async function loadCotData() {
+  try {
+    const r = await fetch('/cot/api/data', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    cotData = await r.json();
+    // colour tabs
+    COT_SYMS.forEach(sym => {
+      const tab = document.querySelector(`.cot-tab[data-sym="${sym}"]`);
+      if (!tab || !cotData.symbols) return;
+      const s = cotData.symbols[sym];
+      if (s) tab.dataset.dir = ncWind(s.legacyReport?.participants?.primary);
+    });
+    setCotTab('nq');
+  } catch(e) {
+    const content = document.getElementById('cot-content');
+    if (content) content.innerHTML = `<div class="cot-loading cot-error">COT data unavailable — ${e.message}</div>`;
+  }
+}
+
+document.querySelectorAll('.cot-tab').forEach(tab => {
+  tab.addEventListener('click', () => setCotTab(tab.dataset.sym));
+});
+
+loadCotData();
+setInterval(loadCotData, 5 * 60 * 1000);
+
+</script>
+
+<script>
+/* ── Light/dark theme: receive from shell + init from localStorage ── */
+(function () {
+  var t = localStorage.getItem('bss-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'bss-theme') {
+      document.documentElement.setAttribute('data-theme', e.data.theme);
+      localStorage.setItem('bss-theme', e.data.theme);
+      // relay to embedded sub-module iframe if one is loaded
+      var ef = document.getElementById('embeddedFrame');
+      if (ef && ef.contentWindow) {
+        try { ef.contentWindow.postMessage(e.data, '*'); } catch(_) {}
+      }
+    }
+  });
+})();
+</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:20 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Blood, Sweat &amp; Scalps — Members Dashboard":"血液、汗水和头皮 — 会员仪表板","Blood, Sweat":"血、汗","&amp; Scalps":"& 头皮","Members Dashboard":"会员仪表板","Dashboard":"仪表板","Home":"家","Phase 1 — Reading the Market":"第一阶段——解读市场","Volume":"体积","Order Flow":"订单流程","Gamma Exposure":"伽玛曝光","Neural Patterns":"神经模式","Phase 2 — Execution Models":"第 2 阶段 — 执行模型","Standard":"标准","Specialized":"专门","prop":"支柱","Earnings Surprise":"盈利惊喜","swing":"摇摆","COT Divergence":"COT 散度","Community":"社区","New":"新的","Phase 3 — Risk &amp; Capital":"第三阶段——风险与资本","Snowball Method":"滚雪球法","Prop Firm Risk Protocol":"道具公司风险协议","Prop Risk Calculator":"道具风险计算器","Phase 4 — Trader Mindset":"第四阶段——交易者心态","Psychology Assistant":"心理助理","Mindset Map":"心态地图","Trader DNA":"交易者基因","Edge Lab":"边缘实验室","NQ Edge":"网秦边缘","IVB Backtest":"IVB回测","Bitcoin Cycle":"比特币周期","Research Papers":"研究论文","BS&amp;S Dashboard":"BS&S 仪表板","NY opens in":"纽约开业于","Blood, Sweat &amp; Scalps Academy":"血液、汗水和头皮学院","Choose your academy.":"选择您的学院。","Three focused libraries for swing positioning, gamma exposure, and order-flow execution.":"三个用于摆动定位、伽玛曝光和订单流执行的重点库。","01 / SWING":"01 / 摇摆","Swing Models":"秋千模型","Earnings Surprise and COT Divergence positioning models.":"盈利惊喜和 COT 差异定位模型。","&rarr;":"→","Dealer mechanics, convexity, gamma structure, and neural GEX recognition.":"庄家机制、凸性、伽玛结构和神经 GEX 识别。","03 / ORDER FLOW":"03 / 订单流程","Market reading, execution playbooks, risk, mindset, and the Edge Lab.":"市场解读、执行手册、风险、心态和边缘实验室。","Embedded module view":"嵌入式模块视图","Dashboard module":"仪表板模块","Back home":"回到家","Open standalone":"独立打开","Loading module":"加载模块","Opening module":"开放模块","Pulling the page into the right-side workspace.":"将页面拉入右侧工作区。","Work in progress":"工作正在进行中","Module coming soon":"模块即将推出","This section is reserved and will be filled out once the module is ready.":"此部分已保留，将在模块准备就绪后填写。","Live Context":"实时上下文","Operational":"操作","Sessions":"会议","Sydney":"悉尼","Tokyo":"东京","London":"伦敦","New York":"纽约","Red Calendar News":"红色日历新闻","High Impact":"高影响力","This Week":"本星期","Today highlighted":"今天突出显示","Loading calendar…":"加载日历...","loading…":"加载中…","Refresh":"刷新","COT Briefing":"COT简报","NQ · ES · YM · RTY":"NQ·ES·YM·RTY","Loading…":"加载中…","Your Path · Read · Execute · Protect · Master":"你的道路·阅读·执行·保护·掌握","How to use":"如何使用","Blood, Sweat &amp; Scalps":"血液、汗水和头皮","Four phases, one feedback loop, and a research foundation that anchors every read. Follow the arrows once. Then run the loop forever.":"四个阶段，一个反馈循环，以及一个支撑每次阅读的研究基础。按照箭头操作一次。然后永远运行循环。","&#x21bb;":"↻","Iterate &amp; Compound":"迭代与复合","01 · PHASE":"01·阶段","Foundation":"基础","Read the&nbsp;Market":"阅读市场","Before you act, you read. Auction, order flow, gamma, and pattern signatures are the language of price.":"在你行动之前，你先阅读。拍卖、订单流、伽玛和模式签名是价格的语言。","02 · PHASE":"02·阶段","Playbooks":"剧本","Execute":"执行","Pick the model that fits the read. Daily-driver standards plus specialized models for prop, swing, and events.":"选择适合阅读的模型。日常驾驶员标准以及道具、秋千和活动的专用模型。","Discretionary":"全权委托","03 · PHASE":"03·阶段","Protection":"保护","Protect Capital":"保护资本","Survival math first, profit second. Size every trade so a loss is a tuition payment, never a wound.":"生存数学第一，利润第二。调整每笔交易的规模，这样损失就相当于学费，而不是创伤。","04 · PHASE":"04 · 阶段","Performance":"表现","Master the Mind":"掌握心灵","Process beats prediction. Map your archetype, run the ritual, and turn every session into evidence — then loop back to a sharper read.":"过程胜于预测。绘制你的原型，运行仪式，并将每一次会议变成证据——然后循环回到更清晰的阅读。","Macro Foundation":"宏观基础","Five research surfaces that anchor every stage above. Statistics, positioning, and macro regime &mdash; the ground every trade stands on.":"五个研究表面固定上面的每个阶段。统计数据、定位和宏观调控——每项交易的基础。","16 years of NQ statistics &mdash; ATR, sweeps, VWAP, ORB. Base rates for your read.":"16 年的 NQ 统计数据 — ATR、扫描量、VWAP、ORB。您阅读的基本费率。","Initial Value Breakout simulator. Validate execution ideas with hard numbers.":"初始值突破模拟器。用硬数字验证执行想法。","On-chain valuation, cycle pillars, risk-on / risk-off regime context.":"链上估值、周期支柱、风险规避/风险规避机制背景。","COT Dashboard":"COT仪表板","Smart-money positioning across equity, rates, FX and commodities. Direction bias.":"股票、利率、外汇和大宗商品领域的明智货币定位。方向偏差。","Stock Research":"股票研究","Earnings scanner, insider &amp; Congress flow, hedge-fund ideas &mdash; single-name catalysts.":"收益扫描仪、内部人士和国会流动、对冲基金想法——单一名称的催化剂。","The foundation. Learn to read what markets are doing before you act.":"基础。在采取行动之前学会了解市场正在做什么。","How markets seek value, reject price, and rotate or expand. The auction lens through volume profile — acceptance, rejection, and where real business gets done.":"市场如何寻求价值、拒绝价格以及轮换或扩张。拍卖镜头通过成交量概况——接受、拒绝以及真正的业务完成的地方。","Volume Profile":"体积概况","Auction":"拍卖","Context":"语境","live":"居住","Reading footprint delta and tape together. Absorption, exhaustion, continuation — and how individual prints, pace, and price response combine into one decision.":"一起读取足迹增量和磁带。专注、疲惫、持续——以及如何将个人印刷品、节奏和价格反应结合成一个决定。","Delta":"三角洲","Tape":"磁带","Footprint":"脚印","How gamma exposure, dealer mechanics, call/put walls, and zero gamma shape price regime. Includes the Convexity Masterclass companion (order-flow tape, institutional convexity setup, NDX/QQQ/SPX selection). Understand the tide before reading the wave.":"如何伽马暴露、经销商机制、看涨/看跌墙以及零伽马形状价格制度。包括凸性大师班配套（订单流磁带、机构凸性设置、NDX/QQQ/SPX 选择）。读潮之前先了解潮汐。","Gamma":"伽玛","Dealer Hedging":"经销商对冲","Convexity":"凸性","Neural Pattern Recognition":"神经模式识别","A pattern database covering order flow, heatmap, and GEX setups. Study each scenario until you see the signature before you can name it.":"涵盖订单流、热图和 GEX 设置的模式数据库。研究每个场景，直到看到签名，然后才能命名。","Patterns":"图案","Heatmap":"热图","Two libraries. Standard models are daily drivers. Specialized models cover prop rules, swings, and event windows.":"两个图书馆。标准车型是日常驾驶者。专业模型涵盖道具规则、秋千和事件窗口。","Standard Models":"标准型号","Core":"核","Daily-driver intraday playbooks. Pick one and master it before moving on.":"每日驾驶员日内策略手册。选择一个并掌握它，然后再继续。","A balanced-auction mean reversion playbook built around prior cash acceptance, value area edge reactions, big trades, and rotation back through the profile.":"平衡拍卖均值回归策略围绕先前的现金接受、价值区域边缘反应、大交易和通过配置文件的轮换建立。","Intraday":"盘中","Mean Reversion":"均值回归","Value Area":"价值区","A break, retest, and expansion playbook using value area extremes, size-filtered aggression, and tape speed confluence to trade away from value.":"打破、重新测试和扩张的策略，使用价值区域极端、规模过滤的攻击和磁带速度汇合来远离价值进行交易。","Expansion":"扩张","Retest":"重新测试","Read the auction one candle at a time. Close = accepted value. A 2&times;2 VSA matrix merges effort and result; regime &amp; zero-gamma set the bias; a five-step checklist gates the trigger.":"一次一根蜡烛地阅读拍卖会。关闭 = 可接受的值。 2×2 VSA 矩阵融合了努力和结果；制度和零伽马设置偏差；一个五步清单控制着触发器。","Zero Gamma":"零伽玛","new":"新的","Auction, Absorption, Aggression. A three-layer order-flow framework covering IVB permission, continuation versus rotation, and execution triggers.":"拍卖、吸收、侵略。三层订单流框架，涵盖 IVB 许可、连续与轮换以及执行触发器。","Execution":"执行","Specialized Models":"专业型号","Conditional":"有条件的","Prop-firm scalpers, swing setups, and event-driven plays. Run alongside a standard model.":"道具公司黄牛、摇摆设置和事件驱动的玩法。与标准模型一起运行。","A 40-range hyperscalping prop-firm model built on value-area edges, limit execution, and clean 1:1 OCO management.":"一个 40 范围的超倒卖自营公司模型，建立在价值区域边缘、限制执行和干净的 1:1 OCO 管理之上。","Prop":"支柱","A delta-divergence and absorption model for snapback entries, with 1:1 OCO execution, directional context filters, and Linear Regression 15.":"用于回弹条目的 Delta 发散和吸收模型，具有 1:1 OCO 执行、定向上下文过滤器和线性回归 15。","Delta Divergence":"德尔塔散度","Trade the institutional alpha-execution footprint after earnings beats, from gap structure through reaccumulation and drift.":"在盈利超出预期后，从缺口结构到重新积累和漂移，交易机构阿尔法执行足迹。","Swing":"摇摆","Earnings":"收益","Read non-commercial accumulation outliers, anchor volume profile to the build, and ride the breakout via anchored VWAP until positioning unwinds.":"读取非商业累积异常值，将成交量概况锚定到构建中，并通过锚定的成交量加权平均价格（VWAP）突破，直到定位放松。","Capital preservation, sizing, and survival math. Risk management clicks once you know what you're protecting.":"资本保值、规模和生存数学。一旦您知道自己要保护什么，风险管理就会发挥作用。","Risk management, position sizing, drawdown guardrails, emotional control, and aggressive scaling logic in one framework.":"风险管理、头寸规模、回撤护栏、情绪控制和激进的扩容逻辑集中在一个框架中。","Risk":"风险","Sizing":"浆纱","Psychology":"心理学","Risk geometry, staged scaling, and drawdown containment for evaluation and funded longevity. Internal limits, convex sizing, and state-machine controls for repeatable payouts.":"用于评估和资助寿命的风险几何、分阶段缩放和回撤控制。内部限制、凸尺寸和可重复支付的状态机控制。","Prop Firm":"道具公司","Scaling":"缩放","Drawdown":"回撤","Prop firm survival math, drawdown budgeting, pass probability simulations, and hard guardrails for keeping your account alive.":"支持公司生存数学、提款预算、通过概率模拟以及保持账户活力的硬护栏。","Monte Carlo":"蒙特卡罗","The layer that determines whether everything before it actually works over time.":"该层决定其之前的所有内容是否随着时间的推移而真正发挥作用。","Hybrid daily ritual + archetype-aware coach. Pulls your Trader DNA, Mindset Map, Mind Market battles, and Snowball expectancy math into one brief.":"混合日常仪式+原型意识教练。将您的交易者 DNA、心态地图、心态市场斗争和雪球预期数学纳入一份简报中。","Ritual":"仪式","Coach":"教练","Archetype":"原型","A condensed trading psychology framework covering inner transformation, probability-based thinking, and the path to emotional control.":"浓缩的交易心理学框架，涵盖内在转变、概率思维和情绪控制之路。","Process":"过程","Interactive trading psychology assessment. Archetypes, A/B/C game matrix, and Inchworm growth mapping.":"交互式交易心理评估。原型、A/B/C 游戏矩阵和尺蠖生长图。","Growth":"生长","Research":"研究","Your research workbench. Statistical tools, backtests, and positioning data — not a phase to complete, but a resource to revisit at any stage.":"您的研究工作台。统计工具、回测和定位数据——不是一个需要完成的阶段，而是在任何阶段都可以重新访问的资源。","16 years of statistical analysis. ATR, sweeps, VWAP, ORB, gaps, PoC, mean reversion, divergence patterns with probability data.":"16年的统计分析。 ATR、扫描、VWAP、ORB、间隙、PoC、均值回归、概率数据的背离模式。","Statistics":"统计数据","Edge":"边缘","Initial Value Breakout backtester. Upload data, run simulations, validate your strategy with hard numbers.":"初始值突破回测器。上传数据、运行模拟、用硬数据验证您的策略。","Backtest":"回测","Strategy":"战略","Data":"数据","Multi-pillar on-chain analysis, valuation models, capitulation, accumulation, and cycle context for Bitcoin positioning.":"比特币定位的多支柱链上分析、估值模型、投降、积累和周期背景。","Bitcoin":"比特币","On-Chain":"链上","Cycles":"周期","Automatically collected database of the latest quant-finance academic work from arXiv, NBER, BIS &amp; SSRN. Classified by field, distilled to a quick read.":"自动收集来自 arXiv、NBER、BIS 和 SSRN 的最新量化金融学术著作的数据库。按领域分类，提炼为快速阅读。","The market is an auction. Context defines the auction. Profile defines location. Order flow confirms participation. Playbooks define execution. Risk defines survival. Review defines improvement.":"市场是拍卖。上下文定义了拍卖。配置文件定义位置。订单流确认参与。剧本定义了执行力。风险决定生存。审查定义改进。","&mdash;":"—","Blood, Sweat &amp; Scalps framework":"血液、汗水和头皮框架","Blood, Sweat &amp; Scalps &mdash; Members Dashboard":"血液、汗水和头皮 — 会员仪表板","Auction / VP":"拍卖/副总裁","Options Flow":"期权流程","Triple AAA":"三重 AAA","Psych Assistant":"心理助理"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

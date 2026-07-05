@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/research/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Research · Blood, Sweat &amp; Scalps</title>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="subtabs" role="tablist">
+  <button class="subtab active" role="tab" data-target="earnings">
+    <span>Earnings Scanner</span><span class="count" id="e-count"></span>
+  </button>
+  <button class="subtab" role="tab" data-target="funds">
+    <span>Hedge Fund Ideas</span><span class="count" id="f-count"></span>
+  </button>
+  <button class="subtab" role="tab" data-target="insiders">
+    <span>Congress &amp; Insider</span><span class="count" id="i-count"></span>
+  </button>
+</nav>
+
+<!-- ─── Earnings (screener cards + calendar list) ─── -->
+<section class="panel active" id="panel-earnings" role="tabpanel" data-view="card">
+  <div class="head-bar earnings-head-bar">
+    <div>
+      <h2>Earnings scanner &amp; calendar.</h2>
+      <p class="lede">Screener: last 5 trading days, meaningful BEAT (≥$0.01 and ≥1% surprise) <em>and</em> open gap-up &gt;2%. Next 5 trading days, ≥75% historical beat rate <em>or</em> 13-week return &gt; +5%. Calendar: full ±5-day event list with EPS, revenue, BEAT/MISS.</p>
+    </div>
+    <div class="summary-stat-row">
+      <div class="summary-stat"><div class="num accent" id="e-kpi-total">—</div><div class="lab">upcoming (5d)</div></div>
+      <div class="summary-stat"><div class="num" id="e-kpi-week">—</div><div class="lab">reported (5d)</div></div>
+    </div>
+    <div class="view-switch" data-view-switch="earnings">
+      <button data-view-mode="card" class="active">Screener</button>
+      <button data-view-mode="list">Calendar</button>
+    </div>
+  </div>
+  <div class="earnings-screener" id="earnings-screener">
+    <div class="screener-sub-bar">
+      <div class="sort-chips" data-sort-by="gap">
+        <span class="sort-lab">Sort:</span>
+        <button data-sort-key="score"    type="button">Score</button>
+        <button data-sort-key="gap"      type="button" class="active">Gap</button>
+        <button data-sort-key="surprise" type="button">EPS surprise</button>
+        <button data-sort-key="revenue"  type="button">Revenue</button>
+      </div>
+      <div class="view-switch sub" data-screener-switch>
+        <button data-screener-mode="card" class="active">Cards</button>
+        <button data-screener-mode="list">List</button>
+      </div>
+    </div>
+    <div class="section-divider live-divider">
+      <h3>Today's pre-market beat-gappers · where they are now <span class="live-pulse" aria-hidden="true"></span></h3>
+      <span class="desc">Reported yesterday after close or today before open · EPS beat · pre-market peak gap &gt;2%. Stays visible all day so you can play a pullback into the gap. <span class="live-asof" id="pm-asof"></span></span>
+    </div>
+    <div class="card-grid dense" id="screener-premarket-grid"></div>
+    <div class="screener-list" id="screener-premarket-list"></div>
+
+    <div class="section-divider">
+      <h3>Past 5 days · BEAT + gap-up &gt;2%</h3>
+      <span class="desc">EPS beat the estimate <em>and</em> the next session opened more than 2% above the prior close</span>
+    </div>
+    <div class="card-grid dense" id="screener-past-grid"></div>
+    <div class="screener-list" id="screener-past-list"></div>
+
+    <div class="section-divider">
+      <h3>Next 5 days · bullish setup</h3>
+      <span class="desc">≥75% beat rate over last 4 quarters <em>or</em> 13-week price return &gt; +5% (or both — stronger signal)</span>
+    </div>
+    <div class="card-grid dense" id="screener-upcoming-grid"></div>
+    <div class="screener-list" id="screener-upcoming-list"></div>
+  </div>
+  <div class="list-view earnings-cal-list" id="earnings-calendar-list"></div>
+</section>
+
+<!-- ─── Hedge fund ideas ─── -->
+<section class="panel" id="panel-funds" role="tabpanel" data-view="card">
+  <div class="head-bar">
+    <div>
+      <h2>What the smart money is doing.</h2>
+      <p class="lede">Live aggregate of the latest public filings from the superinvestor universe,
+        plus a hand-curated layer pulled from public investor letters. The aggregate views below rank
+        stocks by how many tracked funds acted on them this quarter.</p>
+    </div>
+    <div class="summary-stat-row">
+      <div class="summary-stat"><div class="num" id="f-kpi-managers">—</div><div class="lab">managers tracked</div></div>
+      <div class="summary-stat"><div class="num accent" id="f-kpi-buys">—</div><div class="lab">most-bought</div></div>
+      <div class="summary-stat"><div class="num accent" id="f-kpi-sells">—</div><div class="lab">most-sold</div></div>
+      <div class="summary-stat"><div class="num" id="f-kpi-consensus">—</div><div class="lab">curated consensus</div></div>
+    </div>
+    <div class="view-switch" data-view-switch="funds">
+      <button data-view-mode="card" class="active">Cards</button>
+      <button data-view-mode="list">List</button>
+    </div>
+  </div>
+
+  <div class="source-banner" id="f-source-banner">
+    <span><b>Public filings</b> · cached 6h</span>
+    <span><b>Letter sources include</b> Berkshire · Pershing Square · Greenlight · Third Point · Oaktree</span>
+  </div>
+
+  <div class="section-divider">
+    <h3>Largest buys this quarter</h3>
+    <span class="desc">Stocks bought by the most superinvestors · ranked by # of managers acting, then summed portfolio Δ%</span>
+  </div>
+  <div class="card-grid dense" id="funds-largest-buys"></div>
+  <div class="list-view"  id="funds-largest-buys-list"></div>
+
+  <div class="section-divider">
+    <h3>Largest sells this quarter</h3>
+    <span class="desc">Stocks sold by the most superinvestors · ranked by # of managers acting, then summed portfolio Δ%</span>
+  </div>
+  <div class="card-grid dense" id="funds-largest-sells"></div>
+  <div class="list-view"  id="funds-largest-sells-list"></div>
+
+  <div class="section-divider">
+    <h3>Curated picks · with thesis</h3>
+    <span class="desc">Hand-picked from investor letters — each card cites its source and quote</span>
+  </div>
+  <div class="card-grid dense" id="funds-consensus-grid"></div>
+  <div class="card-grid" id="funds-cards-grid"></div>
+  <div class="list-view"  id="funds-curated-list"></div>
+</section>
+
+<!-- ─── Insiders / Congress ─── -->
+<section class="panel" id="panel-insiders" role="tabpanel" data-view="card">
+  <div class="head-bar">
+    <div>
+      <h2>Who's eating their own cooking.</h2>
+      <p class="lede">Corporate insiders and U.S. House Representatives filing public
+        transaction disclosures. Cards highlight direction,
+        magnitude, and disclosure delay at a glance.</p>
+    </div>
+    <div class="summary-stat-row">
+      <div class="summary-stat"><div class="num" id="i-kpi-corp">—</div><div class="lab">corp trades</div></div>
+      <div class="summary-stat"><div class="num" id="i-kpi-congress">—</div><div class="lab">disclosures</div></div>
+      <div class="summary-stat"><div class="num accent" id="i-kpi-buyratio">—</div><div class="lab">buy / sell</div></div>
+    </div>
+    <div class="view-switch" data-view-switch="insiders">
+      <button data-view-mode="card" class="active">Cards</button>
+      <button data-view-mode="list">List</button>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <h3>U.S. House · Trade Disclosures</h3>
+    <span class="desc">Public U.S. House financial disclosures · 20 most recent filings · 3h cache. Senate not included.</span>
+  </div>
+  <div id="i-congress-note-host"></div>
+  <div class="card-grid dense" id="insiders-congress-grid"></div>
+  <div class="list-view"  id="insiders-congress-list"></div>
+
+  <div class="section-divider">
+    <h3>Corporate insider transactions</h3>
+    <span class="desc">Insider filings · live, cached 30 min</span>
+  </div>
+  <div class="card-grid dense" id="insiders-corp-grid"></div>
+  <div class="list-view"  id="insiders-corp-list"></div>
+</section>
+
+<div class="footer-note">
+  Derived from open-source, freely available public data and official government filings. All feeds cached server-side; no client-side API keys.
+</div>
+
+<!-- ─── Ticker detail drawer ─── -->
+<div class="tkr-drawer-overlay" id="tkr-drawer-overlay" hidden></div>
+<aside class="tkr-drawer" id="tkr-drawer" role="dialog" aria-hidden="true" hidden>
+  <header class="tkr-drawer-head">
+    <div>
+      <div class="tkr-drawer-symbol" id="tkr-drawer-symbol">—</div>
+      <div class="tkr-drawer-name" id="tkr-drawer-name">Loading…</div>
+    </div>
+    <div class="tkr-drawer-head-actions">
+      <a class="tkr-drawer-deeplink" id="tkr-drawer-deeplink" href="#" target="_blank" rel="noopener" hidden>Full history →</a>
+      <button class="tkr-drawer-close" id="tkr-drawer-close" aria-label="Close">×</button>
+    </div>
+  </header>
+  <div class="tkr-drawer-body" id="tkr-drawer-body">
+    <div class="empty">Loading…</div>
+  </div>
+</aside>
+
+<script type="module" src="app.js"></script>
+<script>
+/* ── Light/dark theme: receive from shell + init from localStorage ── */
+(function () {
+  var t = localStorage.getItem('bss-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'bss-theme') {
+      document.documentElement.setAttribute('data-theme', e.data.theme);
+      localStorage.setItem('bss-theme', e.data.theme);
+    }
+  });
+})();
+</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Stock Research · Blood, Sweat &amp; Scalps":"股票研究·血液、汗水和头皮","Earnings Scanner":"收益扫描仪","Hedge Fund Ideas":"对冲基金理念","Congress &amp; Insider":"国会与内部人士","Earnings scanner &amp; calendar.":"收入扫描仪和日历。","Screener: last 5 trading days, meaningful BEAT (≥$0.01 and ≥1% surprise)":"筛选：最近 5 个交易日，有意义的 BEAT（≥0.01 美元且≥1% 惊喜）","and":"和","open gap-up &gt;2%. Next 5 trading days, ≥75% historical beat rate":"开盘跳空>2%。未来5个交易日，历史节拍率≥75%","or":"或者","13-week return &gt; +5%. Calendar: full ±5-day event list with EPS, revenue, BEAT/MISS.":"13 周回报 > +5%。日历：完整的 ±5 天事件列表，包括 EPS、收入、BEAT/MISS。","upcoming (5d)":"即将到来（5天）","reported (5d)":"报告（5天）","Screener":"筛选器","Calendar":"日历","Sort:":"种类：","Score":"分数","Gap":"差距","EPS surprise":"每股收益惊喜","Revenue":"收入","Cards":"牌","List":"列表","Today's pre-market beat-gappers · where they are now":"今天的盘前跳空者·他们现在在哪里","Reported yesterday after close or today before open · EPS beat · pre-market peak gap &gt;2%. Stays visible all day so you can play a pullback into the gap.":"昨天收盘后或今天开盘前公布 · EPS 击败 · 盘前峰值差距 >2%。全天保持可见，因此您可以在缺口中回调。","Past 5 days · BEAT + gap-up &gt;2%":"过去 5 天 · 击败 + 差距 >2%","EPS beat the estimate":"每股收益超出预期","the next session opened more than 2% above the prior close":"下一交易日开盘价较前收盘价高出 2% 以上","Next 5 days · bullish setup":"未来 5 天 · 看涨格局","≥75% beat rate over last 4 quarters":"过去 4 个季度的节拍率≥75%","13-week price return &gt; +5% (or both — stronger signal)":"13 周价格回报率 > +5%（或两者兼而有之 — 信号更强）","What the smart money is doing.":"聪明的钱在做什么。","Live aggregate of the latest public filings from the superinvestor universe, plus a hand-curated layer pulled from public investor letters. The aggregate views below rank stocks by how many tracked funds acted on them this quarter.":"来自超级投资者领域的最新公开文件的实时汇总，以及从公开投资者信件中提取的手工策划层。下面的总体观点按照本季度跟踪基金的数量对股票进行排名。","managers tracked":"经理跟踪","most-bought":"最常购买的","most-sold":"最畅销的","curated consensus":"策划共识","Public filings":"公开备案","· cached 6h":"· 缓存6小时","Letter sources include":"信件来源包括","Berkshire · Pershing Square · Greenlight · Third Point · Oaktree":"伯克希尔·潘兴广场·绿光·第三点·橡树资本","Largest buys this quarter":"本季度最大的采购","Stocks bought by the most superinvestors · ranked by # of managers acting, then summed portfolio Δ%":"最多超级投资者购买的股票 · 按行事经理人数排名，然后将投资组合 Δ% 相加","Largest sells this quarter":"本季度销量最大","Stocks sold by the most superinvestors · ranked by # of managers acting, then summed portfolio Δ%":"最多超级投资者出售的股票 · 按代理经理人数排名，然后将投资组合 Δ% 相加","Curated picks · with thesis":"精选·带论文","Hand-picked from investor letters — each card cites its source and quote":"从投资者的信件中精心挑选——每张卡片都引用了其来源和引言","Who's eating their own cooking.":"谁在吃自己做的饭。","Corporate insiders and U.S. House Representatives filing public transaction disclosures. Cards highlight direction, magnitude, and disclosure delay at a glance.":"公司内部人士和美国众议院代表提交公开交易披露。卡片一目了然地突出了方向、幅度和披露延迟。","corp trades":"公司交易","disclosures":"披露","buy / sell":"买/卖","U.S. House · Trade Disclosures":"美国众议院·贸易披露","Public U.S. House financial disclosures · 20 most recent filings · 3h cache. Senate not included.":"美国众议院公开财务披露 · 20 份最新文件 · 3 小时缓存。参议院不包括在内。","Corporate insider transactions":"公司内幕交易","Insider filings · live, cached 30 min":"内部文件 · 实时，缓存 30 分钟","Derived from open-source, freely available public data and official government filings. All feeds cached server-side; no client-side API keys.":"源自开源、可免费获取的公共数据和官方政府文件。所有提要都缓存在服务器端；没有客户端 API 密钥。","Loading…":"加载中…","Full history →":"完整历史 →"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

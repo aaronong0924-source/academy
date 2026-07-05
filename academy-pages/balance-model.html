@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/balance-model/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balance Model | Trading.Stilfabrik</title>
+  <meta name="description" content="Balanced auction mean reversion playbook. Value area edge entries, big-trade confirmation, rotation toward PoC, and continuation rules when profile direction aligns." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#060606; --surface:#111; --surface-2:#171717; --border:#2a2a2a; --border-2:#3a3a3a;
+      --text:#e8e5de; --text-2:#b8b8b8; --muted:#737373; --accent:#a00000; --gold:#d4b15a;
+      --accent-dim:rgba(160,0,0,.14); --accent-border:rgba(160,0,0,.42); --radius:12px; --max:1180px;
+      --font-sans:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace; --font-serif:'Playfair Display',serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0} html{color-scheme:dark;scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    .suite-nav{position:sticky;top:0;z-index:1000;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(6,6,6,.92);backdrop-filter:blur(10px)}
+    .suite-nav-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.suite-nav-links,.suite-nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .suite-nav-link,.suite-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);color:var(--text-2);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    .suite-nav-link:hover,.suite-nav-btn:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)}
+    .hero{border-bottom:1px solid var(--border);background:radial-gradient(circle at 12% 0%, rgba(160,0,0,.18), transparent 36%),linear-gradient(180deg,#111 0%,#060606 78%)}
+    .hero-inner{max-width:var(--max);margin:0 auto;padding:52px 24px 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:end}
+    .kicker{display:inline-flex;gap:8px;padding:4px 8px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);color:var(--text-2);font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+    h1{font-family:var(--font-serif);font-size:clamp(40px,7vw,74px);line-height:.96;letter-spacing:-.03em;margin-bottom:14px} h1 em{color:var(--accent);font-style:italic}
+    .hero-copy p{max-width:720px;color:var(--text-2);font-size:15px}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text-2)}
+    .hero-panel{background:rgba(17,17,17,.82);border:1px solid var(--border);border-radius:var(--radius);padding:22px}.hero-panel-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .quote{font-family:var(--font-serif);font-size:25px;line-height:1.35}.quote em{color:var(--gold);font-style:italic}.hero-note{padding-top:14px;margin-top:14px;border-top:1px solid var(--border);color:var(--text-2);font-size:13px}
+    .shell{max-width:var(--max);margin:0 auto;padding:24px 24px 72px}.anchor-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}.anchor-nav a{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+    .anchor-nav a:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)} .section{margin-bottom:48px}.section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .section-head h2{font-family:var(--font-serif);font-size:27px}.section-label{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:3px 7px;border:1px solid var(--accent-border);border-radius:4px;background:var(--accent-dim)} .section-desc{color:var(--muted);font-size:12px;margin-left:auto}
+    .grid-2,.grid-3{display:grid;gap:16px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card,.playbook,.image-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}.card::before,.playbook::before,.image-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 72%);opacity:.75}
+    .card h3,.playbook h3{font-family:var(--font-serif);font-size:22px;margin-bottom:10px}.card p,.card li,.playbook p,.playbook li{color:var(--text-2);font-size:14px}.card ul,.playbook ul{list-style:none;margin-top:10px}.card li,.playbook li{padding-left:16px;position:relative;margin-top:8px}.card li::before,.playbook li::before{content:'•';position:absolute;left:0;color:var(--accent)}
+    .playbook-grid{display:grid;gap:14px}.playbook-row{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--border)}.playbook-row:first-child{border-top:0;padding-top:0}
+    .playbook-key{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}.playbook-val{color:var(--text-2);font-size:14px}
+    .callout{margin-top:14px;padding:16px 18px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}.callout-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .image-card img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--border)} .image-caption{margin-top:12px;color:var(--text-2);font-size:13px}
+    .check-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}.check-group h3{font-family:var(--font-serif);font-size:20px;margin-bottom:12px}.check-group ul{list-style:none}.check-group li{padding:9px 0 9px 22px;position:relative;color:var(--text-2);border-top:1px solid rgba(255,255,255,.04);font-size:14px}.check-group li:first-child{border-top:0;padding-top:0}.check-group li::before{content:'☐';position:absolute;left:0;color:var(--accent)}
+    .footer-note{margin-top:32px;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,rgba(160,0,0,.06),rgba(17,17,17,1));color:var(--text-2);font-size:14px} strong{color:var(--text)}
+    @media (max-width:960px){.hero-inner,.grid-2,.grid-3{grid-template-columns:1fr}.section-desc{margin-left:0}.playbook-row{grid-template-columns:1fr;gap:6px}} @media (max-width:640px){.hero-inner{padding:42px 18px 34px}.shell{padding:20px 18px 56px}.suite-nav{padding:6px 10px}}
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .hero{background:linear-gradient(180deg,#fff 0%,#f7f4ef 78%)}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-link,html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Scalping Model · Balanced Auction · Responsive Rotation</div>
+        <h1>Balance <em>Model</em></h1>
+        <p>
+          This is the mean reversion playbook for days that open and behave like a balanced auction, especially when price is closed inside the previous cash session and value is still attracting trade. The edge comes from fading value area extremes with big-trade confirmation, then letting the rotation travel back toward PoC, VAH, or continue with profile direction when the auction starts leaning.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#playbook">Open playbook</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Core idea</div>
+        <div class="quote">In balance, the market usually pays you for <em>fading emotional edges and targeting accepted value</em>, not for chasing the middle like a maniac.</div>
+        <div class="hero-note">Big trades at value area edges matter most when they fail to push the auction through. That failure is often your entry information, not just a pretty tape event.</div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#conditions">Conditions</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#mechanics">Mechanics</a>
+    </nav>
+
+    <section class="section" id="preview">
+      <div class="section-head">
+        <h2>Setup preview</h2>
+        <span class="section-label">00</span>
+        <span class="section-desc">Current sample, more replay snapshots will come later</span>
+      </div>
+      <div class="image-card">
+        <img src="assets/example-1.jpg" alt="Balance model preview showing a responsive trade around a value area edge." />
+        <div class="image-caption">
+          Quick preview of the balance model in action. Use it as the visual reference before drilling into conditions, playbook logic, and execution mechanics.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="conditions">
+      <div class="section-head">
+        <h2>Balanced auction conditions</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Know when mean reversion has permission</span>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Closed inside prior cash session</h3>
+          <p>The cleaner the prior close sits inside the previous cash range and value, the higher the chance the current session starts in a responsive, two-sided way.</p>
+          <ul>
+            <li>No obvious overnight trend acceptance away from value.</li>
+            <li>Prior session still defines the business map.</li>
+            <li>Range logic is stronger than expansion logic early.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Ranging market behavior</h3>
+          <p>This model belongs to auctions that are rotating, pausing, and revisiting prior business, not one-way repricing conditions.</p>
+          <ul>
+            <li>Price accepts back into value after probes.</li>
+            <li>Rotations between value edges remain tradable.</li>
+            <li>PoC behaves like a magnet, not a forgotten relic.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Big trades at the edge</h3>
+          <p>Size showing up at VAH or VAL matters when it is used to absorb, fail continuation, or reverse the weak-handed push.</p>
+          <ul>
+            <li>Big trade plus no follow-through is a clue.</li>
+            <li>Fast rejection back inside value is stronger than slow drift.</li>
+            <li>Need the edge, not random size in the middle.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="playbook">
+      <div class="section-head">
+        <h2>Balance model playbook</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">Template filled for the setup you described</span>
+      </div>
+      <article class="playbook">
+        <div class="playbook-grid">
+          <div class="playbook-row"><div class="playbook-key">Purpose</div><div class="playbook-val">Capture responsive rotations from value area extremes back toward accepted trade, usually from VAL to PoC or VAH, or from VAH to PoC or VAL. When the reverting move aligns with profile direction, the reversion can become continuation instead of stopping at first balance targets.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Market State</div><div class="playbook-val">Balanced, ranging, two-sided auction. Best when the market closed inside the previous cash session and current trade is still negotiating around known value instead of discovering new value far away.</div></div>
+          <div class="playbook-row"><div class="playbook-key">When this setup is allowed</div><div class="playbook-val">Allowed when the session is accepting inside or around prior value, the auction is not trend-day clean, and the edge test happens with responsive participation. Avoid it when price has already accepted outside range and is building directional continuation.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Location</div><div class="playbook-val">At value area edges — VAL for longs, VAH for shorts, or just outside after a weak push that cannot hold. Extra quality when the edge overlaps prior-day structure, an LVN boundary, or an obvious weak-handed extreme. <em>Never</em> in the middle of value.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Trigger</div><div class="playbook-val">Big trades print at the edge, aggression slows, price fails to continue through. Tape speed stalls or flips, the edge reclaims, the market rotates back into value. A clean trigger is the reclaim of VAL for a long or VAH for a short after the failed probe — confirmed by size absorption at the edge, loss of push from aggressors, and faster response in the opposite direction.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Invalidation</div><div class="playbook-val">Sustained acceptance below VAL invalidates a long; sustained acceptance above VAH invalidates a short. Also stand down when PoC loses magnetism, the opposite edge becomes unreachable, or continuation order flow remains one-way through the edge — the market is no longer behaving like a balanced auction.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Target Logic</div><div class="playbook-val">First target: PoC — the cleanest mean-reversion magnet. Next target: opposite value edge (VAH from a long off VAL, VAL from a short off VAH). If the rotation is reverting in the direction the profile is leaning, hold a runner for continuation through the profile path.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Management</div><div class="playbook-val">Scale one unit at PoC, another near the opposite edge. Trail behind regained structure inside value, not micro noise. Pay yourself if the market reaches PoC and stalls hard. Trail only after the auction proves it can traverse value rather than snap back to the middle.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Failure Mode</div><div class="playbook-val">Fading what looks like an edge rejection when the market is actually transitioning from balance into trend. Traps short-every-poke-above-VAH or buy-every-poke-below-VAL traders who skip the reclaim and tempo shift. Also traps mid-value entries taken after the edge has already moved.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Replay Examples</div><div class="playbook-val">Good: clean edge test, size absorption, reclaim, PoC magnet pull, sometimes continuation toward the opposite edge. Bad: same first look, but price accepts beyond the edge and starts building new value outside balance. Study the difference — that's the whole job.</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="mechanics">
+      <div class="section-head">
+        <h2>Execution mechanics</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">What to actually watch while you execute</span>
+      </div>
+      <div class="grid-2">
+        <article class="check-group">
+          <h3>What I want to see</h3>
+          <ul>
+            <li>Edge location at VAH or VAL, not a random mid-profile click</li>
+            <li>Big trades that fail to push continuation through the edge</li>
+            <li>Tape speed slowing on the push, then speeding on the reclaim</li>
+            <li>PoC still behaving like a magnet</li>
+            <li>Reversion path still open through the profile</li>
+          </ul>
+        </article>
+        <article class="check-group">
+          <h3>Reasons to pass</h3>
+          <ul>
+            <li>Market already accepted outside value</li>
+            <li>Strong one-way trend day structure</li>
+            <li>Big trades are sponsoring continuation, not failing</li>
+            <li>Entry would be in the middle of value</li>
+            <li>No tempo shift after the edge test</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout">
+        <div class="callout-label">Important nuance</div>
+        Mean reversion can become continuation when the move back through value aligns with the profile’s directional bias. Translation: do not auto-dump the trade at PoC if the auction is clearly traversing and accepting toward the far side.
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>Bottom line:</strong> this model is not just "buy low, sell high." It is a specific responsive auction trade, taken at value edges, with big-trade context and a clear path back into accepted business.
+    </div>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:14 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Balance Model | Trading.Stilfabrik":"平衡模型|贸易.Stilfabrik","This is the mean reversion playbook for days that open and behave like a balanced auction, especially when price is closed inside the previous cash session and value is still attracting trade. The edge comes from fading value area extremes with big-trade confirmation, then letting the rotation travel back toward PoC, VAH, or continue with profile direction when the auction starts leaning.":"这是开盘日的均值回归策略，其表现类似于平衡拍卖，特别是当价格在前一个现金交易时段内收盘并且价值仍然吸引交易时。边缘来自于大交易确认时价值区域极值的褪色，然后让旋转回到 PoC、VAH，或在拍卖开始倾斜时继续剖面方向。","Open playbook":"打开交易剧本","Core idea":"核心思路","In balance, the market usually pays you for":"总的来说，市场通常会支付你的费用","fading emotional edges and targeting accepted value":"淡化情感边缘并瞄准公认的价值",", not for chasing the middle like a maniac.":"，不是为了像疯子一样追中间。","Big trades at value area edges matter most when they fail to push the auction through. That failure is often your entry information, not just a pretty tape event.":"当价值区域边缘的大宗交易未能推动拍卖通过时，它们最为重要。这种失败通常是你的入场信息，而不仅仅是一个漂亮的磁带事件。","Conditions":"条件","Playbook":"剧本","Mechanics":"力学","Setup preview":"设置预览","Current sample, more replay snapshots will come later":"当前示例，稍后将提供更多重播快照","Quick preview of the balance model in action. Use it as the visual reference before drilling into conditions, playbook logic, and execution mechanics.":"快速预览正在运行的平衡模型。在深入研究条件、剧本逻辑和执行机制之前，将其用作视觉参考。","Balanced auction conditions":"平衡的拍卖条件","Know when mean reversion has permission":"了解均值回归何时获得许可","Closed inside prior cash session":"在之前的现金交易时段内关闭","The cleaner the prior close sits inside the previous cash range and value, the higher the chance the current session starts in a responsive, two-sided way.":"前收盘价在之前的现金范围和价值内越干净，当前交易日以响应性、双向方式开始的机会就越大。","No obvious overnight trend acceptance away from value.":"没有明显的隔夜趋势接受远离价值。","Prior session still defines the business map.":"之前的会议仍然定义了业务地图。","Range logic is stronger than expansion logic early.":"范围逻辑早期比扩展逻辑强。","Ranging market behavior":"调整市场行为","This model belongs to auctions that are rotating, pausing, and revisiting prior business, not one-way repricing conditions.":"这种模式属于轮换、暂停和重新访问先前业务的拍卖，而不是单向重新定价条件。","Price accepts back into value after probes.":"价格在探测后恢复为价值。","Rotations between value edges remain tradable.":"价值边缘之间的轮换仍然可以交易。","PoC behaves like a magnet, not a forgotten relic.":"PoC 就像一块磁铁，而不是一个被遗忘的遗迹。","Big trades at the edge":"边缘的大交易","Size showing up at VAH or VAL matters when it is used to absorb, fail continuation, or reverse the weak-handed push.":"当 VAH 或 VAL 用来吸收、失败延续或逆转弱手推时，显示在 VAH 或 VAL 上的大小很重要。","Big trade plus no follow-through is a clue.":"大交易加上没有后续行动是一个线索。","Fast rejection back inside value is stronger than slow drift.":"快速拒绝内部价值比缓慢漂移更强。","Need the edge, not random size in the middle.":"需要边缘，而不是中间随机大小。","Balance model playbook":"平衡模型手册","Template filled for the setup you described":"为您描述的设置填写的模板","Purpose":"目的","Capture responsive rotations from value area extremes back toward accepted trade, usually from VAL to PoC or VAH, or from VAH to PoC or VAL. When the reverting move aligns with profile direction, the reversion can become continuation instead of stopping at first balance targets.":"捕获从价值区域极值返回到接受交易的响应轮换，通常是从 VAL 到 PoC 或 VAH，或者从 VAH 到 PoC 或 VAL。当回复移动与轮廓方向对齐时，回复可以继续，而不是在第一个平衡目标处停止。","Market State":"市场状态","Balanced, ranging, two-sided auction. Best when the market closed inside the previous cash session and current trade is still negotiating around known value instead of discovering new value far away.":"平衡、范围广泛、双边拍卖。最好的情况是市场在前一个现货交易时段内收盘，并且当前交易仍在围绕已知价值进行谈判，而不是远远地发现新价值。","When this setup is allowed":"当允许此设置时","Allowed when the session is accepting inside or around prior value, the auction is not trend-day clean, and the edge test happens with responsive participation. Avoid it when price has already accepted outside range and is building directional continuation.":"当会话接受内部或周围先前值时允许，拍卖不是趋势日干净的，并且边缘测试发生在响应式参与中。当价格已经接受外部范围并正在建立方向性延续时，请避免使用它。","Location":"位置","At value area edges — VAL for longs, VAH for shorts, or just outside after a weak push that cannot hold. Extra quality when the edge overlaps prior-day structure, an LVN boundary, or an obvious weak-handed extreme.":"在价值区域边缘 — VAL 代表多头，VAH 代表空头，或者在无法维持的弱推后的外侧。当边缘与先前的结构、LVN 边界或明显的弱手极端重叠时，质量会更高。","Never":"绝不","in the middle of value.":"在值的中间。","Trigger":"触发","Big trades print at the edge, aggression slows, price fails to continue through. Tape speed stalls or flips, the edge reclaims, the market rotates back into value. A clean trigger is the reclaim of VAL for a long or VAH for a short after the failed probe — confirmed by size absorption at the edge, loss of push from aggressors, and faster response in the opposite direction.":"大笔交易处于边缘，进攻放缓，价格未能继续上涨。磁带速度停滞或翻转，边缘恢复，市场回归价值。干净的触发是在探测失败后收回长的 VAL 或短的 VAH — 通过边缘的尺寸吸收、攻击者的推力损失以及相反方向的更快响应来确认。","Invalidation":"失效","Sustained acceptance below VAL invalidates a long; sustained acceptance above VAH invalidates a short. Also stand down when PoC loses magnetism, the opposite edge becomes unreachable, or continuation order flow remains one-way through the edge — the market is no longer behaving like a balanced auction.":"持续低于 VAL 的接受会使多头无效；持续接受高于 VAH 会使空头无效。当 PoC 失去吸引力、相对的边缘变得无法到达或连续订单流仍然单向通过边缘时，也要停止——市场不再表现得像平衡拍卖。","Target Logic":"目标逻辑","First target: PoC — the cleanest mean-reversion magnet. Next target: opposite value edge (VAH from a long off VAL, VAL from a short off VAH). If the rotation is reverting in the direction the profile is leaning, hold a runner for continuation through the profile path.":"第一个目标：PoC——最干净的均值回归磁铁。下一个目标：相反的值边缘（VAH 来自长关 VAL，VAL 来自短关 VAH）。如果旋转沿轮廓倾斜的方向恢复，请握住滑轮以继续穿过轮廓路径。","Management":"管理","Scale one unit at PoC, another near the opposite edge. Trail behind regained structure inside value, not micro noise. Pay yourself if the market reaches PoC and stalls hard. Trail only after the auction proves it can traverse value rather than snap back to the middle.":"在 PoC 处缩放一个单位，在相对边缘附近缩放另一个单位。后面的踪迹重新获得了结构内部价值，而不是微噪音。如果市场达到 PoC 并严重停滞，请自行付费。只有在拍卖证明它可以穿越价值而不是快速回到中间后才进行追踪。","Failure Mode":"失败模式","Fading what looks like an edge rejection when the market is actually transitioning from balance into trend. Traps short-every-poke-above-VAH or buy-every-poke-below-VAL traders who skip the reclaim and tempo shift. Also traps mid-value entries taken after the edge has already moved.":"当市场实际上从平衡过渡到趋势时，看似边缘拒绝的现象就会消失。陷阱每次高于 VAH 时做空或每次低于 VAL 时买入的交易者都会跳过回收和节奏转换。还捕获边缘移动后获取的中值条目。","Replay Examples":"重播示例","Good: clean edge test, size absorption, reclaim, PoC magnet pull, sometimes continuation toward the opposite edge. Bad: same first look, but price accepts beyond the edge and starts building new value outside balance. Study the difference — that's the whole job.":"良好：清洁边缘测试、尺寸吸收、回收、PoC 磁铁拉力，有时延续到相反的边缘。坏：同样的第一眼，但价格接受超出边缘并开始在平衡之外建立新的价值。研究差异——这就是全部工作。","Execution mechanics":"执行机制","What to actually watch while you execute":"执行时实际要注意什么","What I want to see":"我想看什么","Edge location at VAH or VAL, not a random mid-profile click":"VAH 或 VAL 的边缘位置，而不是随机的中间轮廓点击","Big trades that fail to push continuation through the edge":"未能将持续性推向边缘的大交易","Tape speed slowing on the push, then speeding on the reclaim":"推动时磁带速度减慢，回收时磁带速度加快","PoC still behaving like a magnet":"PoC 仍然表现得像磁铁一样","Reversion path still open through the profile":"恢复路径仍然通过配置文件打开","Reasons to pass":"通过的理由","Market already accepted outside value":"市场已经接受外部价值","Strong one-way trend day structure":"强大的单向趋势日结构","Big trades are sponsoring continuation, not failing":"大交易支持的是持续发展，而不是失败","Entry would be in the middle of value":"入场将在价值的中间","No tempo shift after the edge test":"边缘测试后无速度变化","Important nuance":"重要的细微差别","Mean reversion can become continuation when the move back through value aligns with the profile’s directional bias. Translation: do not auto-dump the trade at PoC if the auction is clearly traversing and accepting toward the far side.":"当回移值与配置文件的方向偏差一致时，均值回归可以成为延续。翻译：如果拍卖明显穿越并接受远端，请勿在 PoC 处自动转储交易。","Bottom line:":"底线：","this model is not just \"buy low, sell high.\" It is a specific responsive auction trade, taken at value edges, with big-trade context and a clear path back into accepted business.":"这种模式不仅仅是“低买高卖”。这是一种特定的响应式拍卖交易，在价值边缘进行，具有大交易背景和返回公认业务的明确路径。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

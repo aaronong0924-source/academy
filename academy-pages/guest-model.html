@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/guest-model/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gold Model · Darko Tepic | Trading.Stilfabrik</title>
+  <meta name="description" content="DeepCharts Cup winning gold model by Darko Tepic. 85% winrate with orderflow. 30m high-volume wick reversal with delta confirmation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#060606; --surface:#111; --surface-2:#171717; --surface-3:#1f1f1f;
+      --border:#2a2a2a; --border-2:#3a3a3a;
+      --text:#e8e5de; --text-2:#b8b8b8; --muted:#737373;
+      --accent:#a00000; --gold:#d4b15a;
+      --green:#4ade80; --green-soft:rgba(74,222,128,.18);
+      --red:#ef4444; --red-soft:rgba(239,68,68,.18);
+      --accent-dim:rgba(160,0,0,.14); --accent-border:rgba(160,0,0,.42);
+      --gold-dim:rgba(212,177,90,.12); --gold-border:rgba(212,177,90,.32);
+      --radius:12px; --max:1180px;
+      --font-sans:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace; --font-serif:'Playfair Display',serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{color-scheme:dark;scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+
+    /* ── Suite nav ── */
+    .suite-nav{position:sticky;top:0;z-index:1000;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(6,6,6,.92);backdrop-filter:blur(10px)}
+    .suite-nav-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .suite-nav-links,.suite-nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .suite-nav-link,.suite-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);color:var(--text-2);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    .suite-nav-link:hover,.suite-nav-btn:hover{border-color:var(--gold-border);background:var(--gold-dim);color:var(--text)}
+
+    /* ── Hero ── */
+    .hero{border-bottom:1px solid var(--border);background:radial-gradient(circle at 14% 0%, rgba(212,177,90,.12), transparent 40%),linear-gradient(180deg,#111 0%,#060606 80%)}
+    .hero-inner{max-width:var(--max);margin:0 auto;padding:56px 24px 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:end}
+    .kicker{display:inline-flex;gap:8px;padding:4px 9px;border-radius:999px;border:1px solid var(--gold-border);background:var(--gold-dim);color:var(--gold);font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+    h1{font-family:var(--font-serif);font-size:clamp(42px,7vw,76px);line-height:.96;letter-spacing:-.03em;margin-bottom:16px}
+    h1 em{color:var(--gold);font-style:italic}
+    .hero-copy p{max-width:720px;color:var(--text-2);font-size:15px}
+    .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--gold-border);background:var(--gold-dim);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+    .btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text-2)}
+    .btn:hover{background:var(--gold);color:#000;border-color:var(--gold)}
+
+    /* stats panel */
+    .hero-panel{background:rgba(17,17,17,.82);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+    .hero-panel-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stat-box{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+    .stat-val{font-family:var(--font-serif);font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1}
+    .stat-val.green{color:var(--green)}
+    .stat-val.gold{color:var(--gold)}
+    .stat-val.accent{color:var(--accent)}
+    .stat-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+    .stat-sub{font-size:11px;color:var(--text-2);margin-top:6px}
+    .hero-note{padding-top:14px;margin-top:14px;border-top:1px solid var(--border);color:var(--text-2);font-size:12px;line-height:1.55}
+    .hero-note b{color:var(--gold)}
+
+    /* ── Validation strip (right after hero) ── */
+    .validation-strip{border-bottom:1px solid var(--border);background:var(--surface-2)}
+    .validation-inner{max-width:var(--max);margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+    .val-item{background:var(--surface-2);padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+    .val-icon{font-size:18px;line-height:1}
+    .val-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600}
+    .val-body{color:var(--text-2);font-size:13px;line-height:1.55}
+    .val-body b{color:var(--text)}
+
+    /* ── Shell & layout ── */
+    .shell{max-width:var(--max);margin:0 auto;padding:24px 24px 80px}
+    .anchor-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
+    .anchor-nav a{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+    .anchor-nav a:hover{border-color:var(--gold-border);background:var(--gold-dim);color:var(--text)}
+
+    .section{margin-bottom:52px}
+    .section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .section-head h2{font-family:var(--font-serif);font-size:28px;letter-spacing:-.01em}
+    .section-head h2 em{color:var(--gold);font-style:italic}
+    .section-label{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);padding:3px 7px;border:1px solid var(--gold-border);border-radius:4px;background:var(--gold-dim)}
+    .section-desc{color:var(--muted);font-size:12px;margin-left:auto}
+
+    .lede{font-size:16px;color:var(--text-2);max-width:780px;margin-bottom:22px;line-height:1.6}
+    .grid-2{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent 72%);opacity:.75}
+    .card.accent-top::before{background:linear-gradient(90deg,var(--accent),transparent 72%)}
+    .card.green-top::before{background:linear-gradient(90deg,var(--green),transparent 72%)}
+    .card h3{font-family:var(--font-serif);font-size:21px;margin-bottom:10px}
+    .card h3 em{color:var(--gold);font-style:italic}
+    .card p{color:var(--text-2);font-size:14px;line-height:1.6}
+
+    /* playbook */
+    .playbook{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px}
+    .playbook-row{display:grid;grid-template-columns:42px 180px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--border);align-items:start}
+    .playbook-row:first-child{border-top:0;padding-top:6px}
+    .step-num{font-family:var(--font-serif);font-size:30px;line-height:1;color:var(--gold);font-style:italic;letter-spacing:-.02em}
+    .playbook-key{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);padding-top:6px}
+    .playbook-val{color:var(--text-2);font-size:14px;padding-top:4px;line-height:1.6}
+    .playbook-val .gold-line{display:block;margin-top:6px;color:var(--text-2);font-size:13px;padding-left:10px;border-left:2px solid var(--gold)}
+    .playbook-val .accent-line{display:block;margin-top:6px;color:var(--text-2);font-size:13px;padding-left:10px;border-left:2px solid var(--accent)}
+
+    .callout{margin-top:14px;padding:16px 18px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+    .callout.gold{border-color:var(--gold-border);background:var(--gold-dim)}
+    .callout.green{border-color:rgba(74,222,128,.25);background:rgba(74,222,128,.05)}
+    .callout.red{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.06)}
+    .callout-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+    .callout.green .callout-label{color:var(--green)}
+    .callout.red .callout-label{color:var(--accent)}
+    .callout p{color:var(--text-2);font-size:14px;line-height:1.6}
+
+    /* zone table */
+    .zone-table{width:100%;border-collapse:collapse;font-size:14px}
+    .zone-table th{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+    .zone-table td{padding:14px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top;line-height:1.55}
+    .zone-table tr:last-child td{border-bottom:0}
+    .zone-table td:first-child{color:var(--text);font-weight:500;white-space:nowrap}
+    .tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+    .tag.bull{background:var(--green-soft);color:var(--green);border:1px solid rgba(74,222,128,.3)}
+    .tag.bear{background:var(--red-soft);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+
+    /* risk grid */
+    .risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .risk-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border)}
+    .risk-row:last-child{border-bottom:0}
+    .risk-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+    .risk-val{font-family:var(--font-mono);font-size:14px;color:var(--text);font-weight:600}
+    .risk-val.green{color:var(--green)}
+    .risk-val.red{color:var(--accent)}
+    .risk-val.gold{color:var(--gold)}
+
+    /* checklist */
+    .check-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+    .check-group::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold) 0%,transparent 100%);opacity:.9}
+    .check-group h3{font-family:var(--font-serif);font-size:22px;margin-bottom:8px}
+    .check-group .lede{font-size:13px;color:var(--muted);margin-bottom:14px}
+    .check-list{counter-reset:step;list-style:none}
+    .check-list li{position:relative;padding:14px 0 14px 56px;border-top:1px solid var(--border);counter-increment:step;color:var(--text-2);font-size:14px}
+    .check-list li:first-child{border-top:0}
+    .check-list li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:var(--font-mono);font-size:11px;color:var(--gold);width:38px;letter-spacing:.06em;font-weight:600;border:1px solid var(--gold-border);background:var(--gold-dim);padding:2px 0;border-radius:4px;text-align:center}
+    .check-list li b{color:var(--text);font-weight:600}
+    .check-list li em{color:var(--gold);font-style:italic}
+
+    /* image cards */
+    .img-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .img-card img{width:100%;display:block;background:#000}
+    .img-card .img-caption{padding:14px 16px;font-size:13px;color:var(--text-2);line-height:1.55;border-top:1px solid var(--border)}
+    .img-card .img-caption b{color:var(--text)}
+    .img-card .img-label{padding:8px 14px 0;font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+
+    .footer-note{margin-top:36px;padding:20px 22px;border:1px solid var(--gold-border);border-radius:var(--radius);background:linear-gradient(180deg,var(--gold-dim),rgba(17,17,17,1));color:var(--text-2);font-size:14px;line-height:1.6}
+    .footer-note strong{color:var(--gold)}
+
+    @media (max-width:960px){
+      .hero-inner,.grid-2,.grid-3,.risk-grid{grid-template-columns:1fr}
+      .validation-inner{grid-template-columns:1fr 1fr}
+      .section-desc{margin-left:0}
+      .playbook-row{grid-template-columns:1fr;gap:6px}
+      .step-num{font-size:24px}
+    }
+    @media (max-width:640px){
+      .hero-inner{padding:42px 18px 34px}
+      .shell{padding:20px 18px 60px}
+      .suite-nav{padding:6px 10px}
+      .validation-inner{grid-template-columns:1fr}
+    }
+
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{
+      --bg:#F7F4EF;--surface:#FFFFFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;
+      --border:#D6D2CA;--border-2:#C2BEB6;
+      --text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;
+      --accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.92);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-toggle,
+    html[data-theme="light"] .suite-nav-link,
+    html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* Premium polish, dark-luxe (appended last) */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="kicker">Community · DeepCharts Cup · 2× Champion · Darko Tepic</div>
+      <h1>Gold <em>Model</em></h1>
+      <p>
+        30-minute candles with 6500+ volume show where institutional flow moved price.
+        When price comes back to those wicks, a big delta print in the first few minutes
+        is the trigger. The whole thing is: read the zone right, wait for the delta, take the trade.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="#checklist">Open checklist</a>
+        <a class="btn ghost" href="#zone-rules">Zone rules</a>
+      </div>
+    </div>
+    <aside class="hero-panel">
+      <div class="hero-panel-label">Performance snapshot · 200+ executions</div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-val green">85%</div>
+          <div class="stat-label">Winrate w/ OF</div>
+          <div class="stat-sub">With orderflow confirmation</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val gold">65%</div>
+          <div class="stat-label">Winrate solo</div>
+          <div class="stat-sub">Without orderflow filter</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val gold">1:1.5</div>
+          <div class="stat-label">R:R (fixed)</div>
+          <div class="stat-sub">100 tick SL · 150 tick TP</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val green">2×</div>
+          <div class="stat-label">DeepCharts</div>
+          <div class="stat-sub">Tournament champion</div>
+        </div>
+      </div>
+      <div class="hero-note">
+        <b>By Darko Tepic.</b> London &amp; NY sessions only.
+        Conservative fixed-risk shown. Dynamic mode targets 50% of the candle's range at 1:1.
+      </div>
+    </aside>
+  </div>
+</header>
+
+<!-- ── Validation strip ── -->
+<div class="validation-strip" aria-label="Strategy validations">
+  <div class="validation-inner">
+    <div class="val-item">
+      <div class="val-title">200+ Executions</div>
+      <div class="val-body">Live-traded across multiple market conditions. Not a backtest, not a simulation.</div>
+    </div>
+    <div class="val-item">
+      <div class="val-title">85% Winrate</div>
+      <div class="val-body">With orderflow confirmation applied. <b>65%</b> without it. The delta filter does the work.</div>
+    </div>
+    <div class="val-item">
+      <div class="val-title">2× DeepCharts Cup</div>
+      <div class="val-body">Darko Tepic won the DeepCharts tournament <b>twice</b> trading this exact model in a live competition format.</div>
+    </div>
+    <div class="val-item">
+      <div class="val-title">1:1.5 R:R</div>
+      <div class="val-body">Conservative fixed sizing. Dynamic mode achieves <b>1:1</b> by targeting 50% of the triggering candle's range.</div>
+    </div>
+  </div>
+</div>
+
+<main class="shell">
+  <nav class="anchor-nav" aria-label="Section navigation">
+    <a href="#setup">01 · Setup</a>
+    <a href="#zone-rules">02 · Zone rules</a>
+    <a href="#zone-examples">03 · Zone examples</a>
+    <a href="#execution">04 · Execution</a>
+    <a href="#delta-example">05 · Delta example</a>
+    <a href="#risk">06 · Risk &amp; sizing</a>
+    <a href="#filters">07 · Filters</a>
+    <a href="#checklist">08 · Checklist</a>
+  </nav>
+
+  <!-- ───── 01 · SETUP ───── -->
+  <section class="section" id="setup">
+    <div class="section-head">
+      <h2>How the map <em>prints</em></h2>
+      <span class="section-label">01</span>
+      <span class="section-desc">Zone identification</span>
+    </div>
+    <p class="lede">
+      Every zone starts with a closed 30-minute candle. Only candles with
+      <strong style="color:var(--text)">6500+ volume</strong> qualify. High volume means
+      institutions were active. The wick extremes on those candles are where that activity
+      happened, and where price tends to come back to.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Volume <em>threshold</em></h3>
+        <p>6500+ volume on the 30-minute candle is the hard rule. Below that, the wick does not have enough institutional weight behind it. Skip the candle, no matter how clean the wick looks.</p>
+      </div>
+      <div class="card">
+        <h3>Wick <em>anatomy</em></h3>
+        <p>The wick is where the market reached for a price and got rejected. High volume at a wick extreme means a large delta moved there. That is the contested level. When price returns, the same institutional hand often defends it again.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 02 · ZONE RULES ───── -->
+  <section class="section" id="zone-rules">
+    <div class="section-head">
+      <h2>Zone <em>refinement</em></h2>
+      <span class="section-label">02</span>
+      <span class="section-desc">The tricky part</span>
+    </div>
+    <p class="lede">
+      Candle color is not the signal. The wick and the next candle's response determine the bias.
+      These rules override the obvious read, and they are the part that takes practice.
+    </p>
+
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>Candle pattern</th>
+            <th>Zone direction</th>
+            <th>Zone location</th>
+            <th>Logic</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bullish candle, normal</td>
+            <td><span class="tag bull">Long</span></td>
+            <td>Bottom wick low</td>
+            <td>Buyers absorbed sellers in the bottom wick. Price returning there finds the same buyers.</td>
+          </tr>
+          <tr>
+            <td>Bearish candle with large lower wick</td>
+            <td><span class="tag bull">Long</span></td>
+            <td>Bottom wick low</td>
+            <td>Even with a red body, the long lower wick is a rejection of lower prices. Buyers stepped in at the lows. The zone is at the bottom wick extreme. Ignore the body color.</td>
+          </tr>
+          <tr>
+            <td>Large bear candle followed immediately by large bull candle</td>
+            <td><span class="tag bull">Long</span></td>
+            <td>Bull candle range / low</td>
+            <td>Ignore the red candle entirely. The immediate absorption on the bullish follow-through defines the zone.</td>
+          </tr>
+          <tr>
+            <td>Bearish candle, standard</td>
+            <td><span class="tag bear">Short</span></td>
+            <td>Top wick high</td>
+            <td>Sellers absorbed buyers at the top wick. Zone sits at that upper extreme.</td>
+          </tr>
+          <tr>
+            <td>Bullish candle with large upper wick</td>
+            <td><span class="tag bear">Short</span></td>
+            <td>Top wick high</td>
+            <td>Mirror logic. A long upper wick on a green candle is a bearish sign: sellers stepped in at the highs and rejected higher prices.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout gold">
+      <div class="callout-label">Key principle</div>
+      <p>Don't rely on candle color alone. A bearish candle with a dominant lower wick prints red but the signal is bullish, because buyers came in at the lows. The wick tells you who controlled the session. Always ask: <em>where did the volume concentrate, and who won the fight at the extreme?</em></p>
+    </div>
+  </section>
+
+  <!-- ───── 03 · ZONE EXAMPLES ───── -->
+  <section class="section" id="zone-examples">
+    <div class="section-head">
+      <h2>Zone <em>examples</em></h2>
+      <span class="section-label">03</span>
+      <span class="section-desc">Real setups, Darko's charts</span>
+    </div>
+    <p class="lede">
+      The boxes on these charts are the marked zones: wick ranges from qualifying 30-minute candles.
+      The coloured volume bars at the bottom are the high-volume candles that created each zone.
+    </p>
+
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="img-card">
+        <div class="img-label">Zone example 1</div>
+        <img src="/guest-model/assets/zone-1.png" alt="Zone example 1: two zones marked, price revisits the lower zone and respects it" loading="lazy" />
+        <div class="img-caption">
+          <b>Two active zones.</b> Left: a high-volume 30m candle prints two boxes, the wick range at 5002.7–5011.4 and a tighter body zone at 5038.7–5043.8. Right: when price comes back the next day at ~5011.9–5027.0, the lower wick zone holds as support. The coloured volume bar at the bottom confirms the qualifying candle.
+        </div>
+      </div>
+      <div class="img-card">
+        <div class="img-label">Zone example 2</div>
+        <img src="/guest-model/assets/zone-2.png" alt="Zone example 2: bearish zone above and bullish zone below, price oscillates between them" loading="lazy" />
+        <div class="img-caption">
+          <b>Zones on both sides.</b> The large zone at 5125.3–5135.1 (left) is a bearish zone from a high-volume bearish candle. Price approaches it from below and reverses. On the right, two fresh bearish zones print after a sharp rally with two qualifying candles: a lower one at 5134.9–5137.6 and an upper one at 5151.2–5154.2. The small zone at 5084.9–5091.1 on the bottom left held as support earlier, before the rally started.
+        </div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <div class="img-label">Zone example 3: wider view</div>
+      <img src="/guest-model/assets/zone-3.png" alt="Zone example 3: multiple zones across a multi-day range with high-volume bars visible" loading="lazy" />
+      <div class="img-caption">
+        <b>Multiple zones across a wider timeframe.</b> Bottom wick zone at 4931.0–4947.3 (far left, large purple volume bar) from an extremely high-volume candle that creates a wide zone. A tighter zone at 4993.1–5003.1 sits above it. Centre: a small body zone at 5055.1–5068.0 and a wider zone at 5007.2–5017.8 from a cluster of qualifying candles during the rally and the pullback. The purple volume spike on the far left is the highest-volume candle on the chart, so that zone pulls price the hardest.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 04 · EXECUTION ───── -->
+  <section class="section" id="execution">
+    <div class="section-head">
+      <h2>Execution <em>flow</em></h2>
+      <span class="section-label">04</span>
+      <span class="section-desc">Step-by-step</span>
+    </div>
+    <p class="lede">
+      Zone identification happens on the closed 30-minute candle. The trigger is the
+      delta confirmation that appears <em>after</em> price enters the wick zone, usually
+      in the first few minutes of the revisit.
+    </p>
+
+    <div class="playbook">
+      <div class="playbook-row">
+        <div class="step-num">1</div>
+        <div class="playbook-key">Scan 30m chart</div>
+        <div class="playbook-val">
+          Filter for closed 30-minute candles with <b>≥ 6500 volume</b>. Note the wick extremes on qualifying candles, those are your candidate zones. Apply the zone refinement rules before marking them.
+          <span class="gold-line">Only mark the relevant wick extreme, not the full body. The wick is the zone, not a wide supply/demand box.</span>
+        </div>
+      </div>
+      <div class="playbook-row">
+        <div class="step-num">2</div>
+        <div class="playbook-key">Wait for revisit</div>
+        <div class="playbook-val">
+          Do nothing until price returns to the marked wick zone on a later candle. The revisit can happen in the same session or on a future day. The zone stays live until it gets tested.
+          <span class="accent-line">London and NY sessions only. No Asian session trades.</span>
+        </div>
+      </div>
+      <div class="playbook-row">
+        <div class="step-num">3</div>
+        <div class="playbook-key">Watch the delta</div>
+        <div class="playbook-val">
+          Once price enters the zone, drop to a lower timeframe (1m or 3m) and watch the footprint. A <b>major delta level</b> has to print within the first few minutes of price reaching the zone. That's either absorption (passive orders soaking up the aggressor) or aggression (aggressive buying or selling).
+          <span class="accent-line">No delta signal, no trade. Do not force it.</span>
+        </div>
+      </div>
+      <div class="playbook-row">
+        <div class="step-num">4</div>
+        <div class="playbook-key">Enter the trade</div>
+        <div class="playbook-val">
+          Execute on the delta signal. Your entry is the delta level price, not the wick extreme. The wick zone is what brings price back. The delta level is what fires the trade.
+        </div>
+      </div>
+      <div class="playbook-row">
+        <div class="step-num">5</div>
+        <div class="playbook-key">Manage the trade</div>
+        <div class="playbook-val">
+          Fixed risk: <b>100-tick SL</b> from entry, <b>150-tick TP</b> (1:1.5 R:R). Alternatively, measure the triggering 30m candle's full range and target 50% of that move at 1:1 R:R.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 05 · DELTA EXAMPLE ───── -->
+  <section class="section" id="delta-example">
+    <div class="section-head">
+      <h2>Delta <em>confirmation</em></h2>
+      <span class="section-label">05</span>
+      <span class="section-desc">What to look for</span>
+    </div>
+    <p class="lede">
+      This is the orderflow layer that separates the 85% from the 65%. Price enters the zone,
+      then the footprint shows where the institutional hand defends it.
+    </p>
+
+    <div class="img-card" style="margin-bottom:18px">
+      <div class="img-label">Delta confirmation example</div>
+      <img src="/guest-model/assets/delta-1.png" alt="Delta confirmation: footprint chart showing major delta level inside the zone on two separate trades" loading="lazy" />
+      <div class="img-caption">
+        <b>Two trades, same zone.</b> Left (gold box): price enters the 4993–5002 zone. The footprint inside the highlighted area shows large delta absorption. Aggressive selling is being soaked up by passive bids, and the delta flips or holds strongly positive. The white line (cumulative delta) confirms the absorption and price reverses out of the zone. Right: a second visit to a fresh zone. Again the footprint prints a clear delta signal at the entry bar before the trade fires. The coloured horizontal lines on the footprint are the active delta levels Darko watches.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="callout green">
+        <div class="callout-label">Absorption</div>
+        <p>Price hits the zone, aggressive sellers come in, but the bids absorb every offer. Delta stays positive (for longs) or flips positive quickly. The level is being defended. The footprint shows large passive buying at the bid against the selling aggressor.</p>
+      </div>
+      <div class="callout gold">
+        <div class="callout-label">Aggression</div>
+        <p>Large buy market orders fire at the zone. The footprint shows aggressive buying (ask-side) right where you'd expect sellers to dominate. Either absorption or aggression is fine. The size just has to clearly stand out against the surrounding bars.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 06 · RISK & SIZING ───── -->
+  <section class="section" id="risk">
+    <div class="section-head">
+      <h2>Risk &amp; <em>sizing</em></h2>
+      <span class="section-label">06</span>
+      <span class="section-desc">Two modes</span>
+    </div>
+
+    <div class="risk-grid">
+      <div class="card">
+        <h3>Fixed <em>ticks</em></h3>
+        <div class="risk-row">
+          <span class="risk-label">Stop loss</span>
+          <span class="risk-val red">100 ticks</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">Take profit</span>
+          <span class="risk-val green">150 ticks</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">R:R ratio</span>
+          <span class="risk-val gold">1 : 1.5</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">Use case</span>
+          <span class="risk-val" style="color:var(--text-2);font-size:12px;text-align:right;max-width:160px">Conservative default. Same across all setups.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Dynamic <em>measure</em></h3>
+        <div class="risk-row">
+          <span class="risk-label">Stop loss</span>
+          <span class="risk-val red">Below / above delta level</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">Take profit</span>
+          <span class="risk-val green">50% of candle range</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">R:R ratio</span>
+          <span class="risk-val gold">1 : 1</span>
+        </div>
+        <div class="risk-row">
+          <span class="risk-label">Trigger</span>
+          <span class="risk-val" style="color:var(--text-2);font-size:12px;text-align:right;max-width:160px">Measure the 30m candle range; target half that move.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:18px">
+      <div class="callout-label">Note</div>
+      <p>Fixed ticks is what Darko published so the rules are easy to copy. In practice he measured the triggering candle's range and ran 1:1 R:R. Both work. Pick one and stick with it. Switching back and forth mid-session messes up the stats.</p>
+    </div>
+  </section>
+
+  <!-- ───── 07 · FILTERS ───── -->
+  <section class="section" id="filters">
+    <div class="section-head">
+      <h2>Session &amp; <em>filters</em></h2>
+      <span class="section-label">07</span>
+      <span class="section-desc">What kills the trade</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Session <em>filter</em></h3>
+        <p>London and NY only. Asian session is too thin. Delta levels there carry less weight and zones hold less reliably. No Asian setups, no matter how clean the zone looks.</p>
+      </div>
+      <div class="card">
+        <h3>Delta <em>timing</em></h3>
+        <p>The delta confirmation has to show up in the <em>first few minutes</em> after price enters the zone. If price hangs around for multiple bars with no clear signal, the setup is dead. The institutions aren't there.</p>
+      </div>
+      <div class="card">
+        <h3>Volume <em>gate</em></h3>
+        <p>6500+ volume on the zone-forming candle is the hard rule. Below that, there is no model. The wick is just noise without the volume behind it.</p>
+      </div>
+    </div>
+
+    <div class="callout red" style="margin-top:18px">
+      <div class="callout-label">Skip the trade if</div>
+      <p>Zone-forming candle had &lt; 6500 volume · Delta signal did not show up in the first 1–3 minutes of the revisit · Price is in Asian session · No visible wick on the qualifying candle · You are forcing a setup that "almost" meets the rules.</p>
+    </div>
+  </section>
+
+  <!-- ───── 08 · CHECKLIST ───── -->
+  <section class="section" id="checklist">
+    <div class="section-head">
+      <h2>Execution <em>checklist</em></h2>
+      <span class="section-label">08</span>
+      <span class="section-desc">Pre-trade gate</span>
+    </div>
+
+    <div class="check-group">
+      <h3>Gold Model · Pre-trade checklist</h3>
+      <p class="lede">Run every item before entering. A single red answer means no trade.</p>
+      <ol class="check-list">
+        <li><b>Session active:</b> current time is in <em>London</em> or <em>NY</em> session hours.</li>
+        <li><b>Qualifying candle found:</b> a closed 30-minute candle has <em>≥ 6500 volume</em> and a visible wick.</li>
+        <li><b>Zone located:</b> the zone is at the correct wick extreme, with the zone refinement rules applied. Not just reading candle color.</li>
+        <li><b>Bearish candle check:</b> if the zone-forming candle is bearish with a dominant lower wick, the zone is bullish, not bearish.</li>
+        <li><b>Bear-then-bull check:</b> if a large bear candle was immediately followed by a large bull candle, the red candle is ignored. The bull candle range defines the zone.</li>
+        <li><b>Price in zone:</b> current price has returned to the marked wick zone on the 30-minute chart.</li>
+        <li><b>Delta signal:</b> a <em>major delta level</em> (absorption or aggression) is visible on the lower timeframe within the first 1–3 minutes of price entering the zone.</li>
+        <li><b>Risk defined:</b> SL at 100 ticks from entry (or below/above the delta level); TP at 150 ticks (or 50% of the triggering candle's range).</li>
+        <li><b>No forced setups:</b> this setup came to me. I did not hunt for it.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="footer-note">
+    <strong>Gold Model by Darko Tepic, 2× DeepCharts Cup champion.</strong>
+    85% winrate over 200+ live executions with orderflow confirmation. 65% at 1:1.5 R:R without it.
+    Study the zone refinement rules carefully. That's the part that isn't obvious.
+    Volume threshold and delta timing are the hard rules. Reading the zone bias is the part that comes with screen time.
+  </footer>
+</main>
+
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:16 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Gold Model · Darko Tepic | Trading.Stilfabrik":"黄金模特·达科·特皮克 |贸易.Stilfabrik","Community · DeepCharts Cup · 2× Champion · Darko Tepic":"社区 · DeepCharts Cup · 双冠 · Darko Tepic","30-minute candles with 6500+ volume show where institutional flow moved price. When price comes back to those wicks, a big delta print in the first few minutes is the trigger. The whole thing is: read the zone right, wait for the delta, take the trade.":"成交量超过 6500 的 30 分钟蜡烛显示了机构资金流对价格的影响。当价格回到这些影线时，前几分钟内的大三角洲打印将成为触发因素。整个事情就是：正确阅读该区域，等待 Delta，进行交易。","Open checklist":"打开清单","Zone rules":"区域规则","Performance snapshot · 200+ executions":"性能快照 · 200+ 执行","Winrate w/ OF":"胜率（含 OF）","With orderflow confirmation":"通过订单流确认","Winrate solo":"单人胜率","Without orderflow filter":"无顺序流过滤器","R:R (fixed)":"R:R（固定）","100 tick SL · 150 tick TP":"100 个基点止损 · 150 个基点止盈","DeepCharts":"深度图表","Tournament champion":"锦标赛冠军","By Darko Tepic.":"作者：达科·特皮克。","London &amp; NY sessions only. Conservative fixed-risk shown. Dynamic mode targets 50% of the candle's range at 1:1.":"仅限伦敦和纽约会议。显示保守的固定风险。动态模式的目标是 1:1 蜡烛图范围的 50%。","200+ Executions":"200 多次处决","Live-traded across multiple market conditions. Not a backtest, not a simulation.":"在多种市场条件下进行实时交易。不是回测，不是模拟。","85% Winrate":"85% 胜率","With orderflow confirmation applied.":"应用订单流确认。","without it. The delta filter does the work.":"没有它。 Delta 滤波器完成这项工作。","2× DeepCharts Cup":"2× DeepCharts 杯","Darko Tepic won the DeepCharts tournament":"Darko Tepic 赢得 DeepCharts 锦标赛","twice":"两次","trading this exact model in a live competition format.":"以现场比赛的形式交易这个精确的模型。","1:1.5 R:R":"1:1.5 右:右","Conservative fixed sizing. Dynamic mode achieves":"保守的固定尺寸。动态模式实现","by targeting 50% of the triggering candle's range.":"通过瞄准触发蜡烛范围的 50%。","01 · Setup":"01 · 设置","02 · Zone rules":"02·区域规则","03 · Zone examples":"03·区域示例","04 · Execution":"04·执行","05 · Delta example":"05·台达实例","06 · Risk &amp; sizing":"06 · 风险与规模","07 · Filters":"07·过滤器","08 · Checklist":"08 · 清单","How the map":"地图怎么看","prints":"印刷","Zone identification":"区域识别","Every zone starts with a closed 30-minute candle. Only candles with":"每个区域都以一根 30 分钟的封闭蜡烛开始。只有蜡烛","6500+ volume":"6500+成交量","qualify. High volume means institutions were active. The wick extremes on those candles are where that activity happened, and where price tends to come back to.":"符合资格。高交易量意味着机构活跃。这些蜡烛的灯芯极端是该活动发生的地方，也是价格趋于回归的地方。","Volume":"体积","threshold":"临界点","6500+ volume on the 30-minute candle is the hard rule. Below that, the wick does not have enough institutional weight behind it. Skip the candle, no matter how clean the wick looks.":"30 分钟蜡烛成交量超过 6500 点是硬性规定。低于此值，灯芯背后就没有足够的机构力量。无论烛芯看起来多么干净，都不要使用蜡烛。","Wick":"灯芯","anatomy":"解剖学","The wick is where the market reached for a price and got rejected. High volume at a wick extreme means a large delta moved there. That is the contested level. When price returns, the same institutional hand often defends it again.":"烛芯是市场达到某个价格但被拒绝的地方。灯芯极端处的高交易量意味着大量三角洲移动到那里。这就是有争议的水平。当价格回归时，同一只机构之手通常会再次捍卫它。","Zone":"区","refinement":"细化","The tricky part":"棘手的部分","Candle color is not the signal. The wick and the next candle's response determine the bias. These rules override the obvious read, and they are the part that takes practice.":"蜡烛颜色不是信号。灯芯和下一根蜡烛的反应决定了偏差。这些规则超越了显而易见的阅读内容，并且它们是需要练习的部分。","Candle pattern":"蜡烛图案","Zone direction":"区域方向","Zone location":"区域位置","Logic":"逻辑","Bullish candle, normal":"看涨蜡烛，正常","Long":"长的","Bottom wick low":"底部灯芯低","Buyers absorbed sellers in the bottom wick. Price returning there finds the same buyers.":"买家在底部吸纳卖家。返回那里的价格会找到相同的买家。","Bearish candle with large lower wick":"下烛芯较大的看跌蜡烛","Even with a red body, the long lower wick is a rejection of lower prices. Buyers stepped in at the lows. The zone is at the bottom wick extreme. Ignore the body color.":"即使实体呈红色，较长的下影线也是对较低价格的拒绝。买家在低点介入。该区域位于底部灯芯极端。忽略车身颜色。","Large bear candle followed immediately by large bull candle":"大熊蜡烛紧随其后的是大牛蜡烛","Bull candle range / low":"牛市蜡烛范围/低点","Ignore the red candle entirely. The immediate absorption on the bullish follow-through defines the zone.":"完全忽略红色蜡烛。看涨后续走势的立即吸收定义了该区域。","Bearish candle, standard":"看跌蜡烛，标准","Short":"短的","Top wick high":"顶灯芯高","Sellers absorbed buyers at the top wick. Zone sits at that upper extreme.":"卖家在顶部吸纳了买家。区域位于该上限。","Bullish candle with large upper wick":"带有大上影线的看涨蜡烛","Mirror logic. A long upper wick on a green candle is a bearish sign: sellers stepped in at the highs and rejected higher prices.":"镜像逻辑。绿色蜡烛上的长上影线是看跌信号：卖家在高点介入并拒绝更高的价格。","Key principle":"关键原理","Don't rely on candle color alone. A bearish candle with a dominant lower wick prints red but the signal is bullish, because buyers came in at the lows. The wick tells you who controlled the session. Always ask:":"不要仅仅依赖蜡烛的颜色。具有主导下影线的看跌蜡烛显示为红色，但信号是看涨的，因为买家在低点入场。灯芯告诉您谁控制了会话。总是问：","where did the volume concentrate, and who won the fight at the extreme?":"音量集中在哪里，谁在极限战斗中获胜？","examples":"例子","Real setups, Darko's charts":"真实设置，达科图表","The boxes on these charts are the marked zones: wick ranges from qualifying 30-minute candles. The coloured volume bars at the bottom are the high-volume candles that created each zone.":"这些图表上的方框是标记区域：烛芯范围来自合格的 30 分钟蜡烛。底部的彩色成交量条是创建每个区域的高成交量蜡烛。","Zone example 1":"区域示例 1","Two active zones.":"两个活跃区域。","Left: a high-volume 30m candle prints two boxes, the wick range at 5002.7–5011.4 and a tighter body zone at 5038.7–5043.8. Right: when price comes back the next day at ~5011.9–5027.0, the lower wick zone holds as support. The coloured volume bar at the bottom confirms the qualifying candle.":"左图：一根高成交量的 30m 蜡烛打印出两个盒子，烛芯范围为 5002.7-5011.4，更紧的实体区域为 5038.7-5043.8。右图：当价格第二天回到 5011.9-5027.0 左右时，下影线区域作为支撑。底部的彩色成交量条确认了合格的蜡烛。","Zone example 2":"区域示例 2","Zones on both sides.":"两侧都有区域。","The large zone at 5125.3–5135.1 (left) is a bearish zone from a high-volume bearish candle. Price approaches it from below and reverses. On the right, two fresh bearish zones print after a sharp rally with two qualifying candles: a lower one at 5134.9–5137.6 and an upper one at 5151.2–5154.2. The small zone at 5084.9–5091.1 on the bottom left held as support earlier, before the rally started.":"5125.3–5135.1（左）的大区域是大成交量看跌蜡烛的看跌区域。价格从下方接近并反转。右侧，在大幅上涨后出现两个新的看跌区域，其中有两根合格蜡烛：较低的一根位于 5134.9-5137.6，较高的一根位于 5151.2-5154.2。在反弹开始之前，左下角 5084.9-5091.1 的小区域作为支撑。","Zone example 3: wider view":"区域示例 3：更广阔的视野","Multiple zones across a wider timeframe.":"跨更广泛时间范围的多个区域。","Bottom wick zone at 4931.0–4947.3 (far left, large purple volume bar) from an extremely high-volume candle that creates a wide zone. A tighter zone at 4993.1–5003.1 sits above it. Centre: a small body zone at 5055.1–5068.0 and a wider zone at 5007.2–5017.8 from a cluster of qualifying candles during the rally and the pullback. The purple volume spike on the far left is the highest-volume candle on the chart, so that zone pulls price the hardest.":"底部灯芯区域位于 4931.0–4947.3（最左侧，大的紫色成交量条），来自一根成交量极高的蜡烛，形成了一个宽阔的区域。其上方有一个更紧缩的区域 4993.1-5003.1。中心：反弹和回调期间一系列合格蜡烛中的一个小实体区域（5055.1-5068.0）和一个更宽的区域（5007.2-5017.8）。最左边的紫色成交量峰值是图表上成交量最高的蜡烛，因此该区域拉动价格的力度最大。","Execution":"执行","flow":"流动","Step-by-step":"一步一步","Zone identification happens on the closed 30-minute candle. The trigger is the delta confirmation that appears":"区域识别发生在 30 分钟收盘蜡烛上。触发器是出现的 Delta 确认","after":"后","price enters the wick zone, usually in the first few minutes of the revisit.":"价格进入灯芯区域，通常是在重新审视的前几分钟。","Scan 30m chart":"扫描30m图表","Filter for closed 30-minute candles with":"过滤封闭 30 分钟的蜡烛","≥ 6500 volume":"≥6500音量",". Note the wick extremes on qualifying candles, those are your candidate zones. Apply the zone refinement rules before marking them.":"。请注意合格蜡烛的灯芯极端值，这些是您的候选区域。在标记之前应用区域细化规则。","Only mark the relevant wick extreme, not the full body. The wick is the zone, not a wide supply/demand box.":"只标记相关灯芯的极端，而不是整个灯体。灯芯是一个区域，而不是一个广泛的供需箱。","Wait for revisit":"等待重访","Do nothing until price returns to the marked wick zone on a later candle. The revisit can happen in the same session or on a future day. The zone stays live until it gets tested.":"在价格返回到稍后蜡烛上标记的灯芯区域之前不采取任何措施。重访可以在同一会话中或在未来的一天进行。该区域在经过测试之前一直保持活动状态。","London and NY sessions only. No Asian session trades.":"仅限伦敦和纽约会议。没有亚洲时段交易。","Watch the delta":"观看三角洲","Once price enters the zone, drop to a lower timeframe (1m or 3m) and watch the footprint. A":"一旦价格进入该区域，就下降到较低的时间范围（1m 或 3m）并观察足迹。一个","major delta level":"主要三角洲水平","has to print within the first few minutes of price reaching the zone. That's either absorption (passive orders soaking up the aggressor) or aggression (aggressive buying or selling).":"必须在价格到达该区域后的前几分钟内打印。这要么是吸收（被动订单吸收侵略者），要么是侵略（侵略性买入或卖出）。","No delta signal, no trade. Do not force it.":"没有德尔塔信号，就没有交易。不要强迫它。","Enter the trade":"进入交易","Execute on the delta signal. Your entry is the delta level price, not the wick extreme. The wick zone is what brings price back. The delta level is what fires the trade.":"在 delta 信号上执行。您的入场价格是 Delta 水平价格，而不是灯芯极端价格。灯芯区域是使价格回升的因素。 Delta 水平是刺激交易的因素。","Manage the trade":"管理贸易","Fixed risk:":"固定风险：","100-tick SL":"100 点止损","from entry,":"从入境开始，","150-tick TP":"150 点 TP","(1:1.5 R:R). Alternatively, measure the triggering 30m candle's full range and target 50% of that move at 1:1 R:R.":"（1：1.5 右：右）。或者，测量触发的 30m 蜡烛的整个范围，并将该移动的 50% 设定为 1:1 R:R。","Delta":"三角洲","confirmation":"确认","What to look for":"寻找什么","This is the orderflow layer that separates the 85% from the 65%. Price enters the zone, then the footprint shows where the institutional hand defends it.":"这是区分 85% 和 65% 的订单流层。价格进入该区域，然后足迹显示机构手在哪里捍卫它。","Delta confirmation example":"Delta确认示例","Two trades, same zone.":"两个交易，同一区域。","Left (gold box): price enters the 4993–5002 zone. The footprint inside the highlighted area shows large delta absorption. Aggressive selling is being soaked up by passive bids, and the delta flips or holds strongly positive. The white line (cumulative delta) confirms the absorption and price reverses out of the zone. Right: a second visit to a fresh zone. Again the footprint prints a clear delta signal at the entry bar before the trade fires. The coloured horizontal lines on the footprint are the active delta levels Darko watches.":"左（金框）：价格进入 4993-5002 区域。突出显示区域内的足迹显示出较大的吸收增量。积极的抛售被被动的买盘所吸收，Delta 值翻转或保持强劲的正值。白线（累积增量）确认吸收并且价格反转出该区域。右：第二次参观新鲜区。在交易触发之前，足迹再次在入场柱处打印出清晰的 Delta 信号。足迹上的彩色水平线是达科手表的活跃德尔塔水平。","Absorption":"吸收","Price hits the zone, aggressive sellers come in, but the bids absorb every offer. Delta stays positive (for longs) or flips positive quickly. The level is being defended. The footprint shows large passive buying at the bid against the selling aggressor.":"价格触及该区域，激进的卖家进入，但出价吸收了所有报价。 Delta 保持正值（多头）或迅速转为正值。该级别正在被捍卫。足迹显示出针对卖出侵略者的大量被动买盘。","Aggression":"侵略","Large buy market orders fire at the zone. The footprint shows aggressive buying (ask-side) right where you'd expect sellers to dominate. Either absorption or aggression is fine. The size just has to clearly stand out against the surrounding bars.":"大量买入市场订单在该区域火力猛烈。足迹显示出积极的购买（询问方），就在您期望卖方占据主导地位的地方。吸收或攻击都可以。尺寸必须与周围的条形相比明显突出。","Risk &amp;":"风险 ＆","sizing":"浆纱","Two modes":"两种模式","Fixed":"固定的","ticks":"蜱虫","Stop loss":"止损","100 ticks":"100 个刻度","Take profit":"获利了结","150 ticks":"150 个刻度","R:R ratio":"R:R 比率","Use case":"使用案例","Conservative default. Same across all setups.":"保守默认。所有设置都相同。","Dynamic":"动态的","measure":"措施","Below / above delta level":"低于/高于 Delta 水平","50% of candle range":"蜡烛范围的 50%","Trigger":"触发","Measure the 30m candle range; target half that move.":"测量30m烛光范围；目标移动的一半。","Note":"笔记","Fixed ticks is what Darko published so the rules are easy to copy. In practice he measured the triggering candle's range and ran 1:1 R:R. Both work. Pick one and stick with it. Switching back and forth mid-session messes up the stats.":"固定价格变动是达科发布的，因此规则很容易复制。在实践中，他测量了触发蜡烛的范围并运行了 1:1 R:R。两者都有效。选择一个并坚持下去。在会话中来回切换会扰乱统计数据。","Session &amp;":"会议 ＆","filters":"过滤器","What kills the trade":"是什么扼杀了贸易","Session":"会议","filter":"筛选","London and NY only. Asian session is too thin. Delta levels there carry less weight and zones hold less reliably. No Asian setups, no matter how clean the zone looks.":"仅限伦敦和纽约。亚洲时段太稀少。那里的德尔塔水平承载的权重较小，区域的保持可靠性也较低。无论该区域看起来多么干净，都没有亚洲设置。","timing":"定时","The delta confirmation has to show up in the":"Delta 确认必须显示在","first few minutes":"最初几分钟","after price enters the zone. If price hangs around for multiple bars with no clear signal, the setup is dead. The institutions aren't there.":"价格进入该区域后。如果价格在多个柱上徘徊而没有明确的信号，那么该设置就失效了。这些机构不在那里。","gate":"门","6500+ volume on the zone-forming candle is the hard rule. Below that, there is no model. The wick is just noise without the volume behind it.":"区域形成蜡烛的成交量超过 6500 点是硬性规则。在此之下，没有模型。灯芯只是噪音，没有其背后的音量。","Skip the trade if":"如果出现以下情况则跳过交易","Zone-forming candle had &lt; 6500 volume · Delta signal did not show up in the first 1–3 minutes of the revisit · Price is in Asian session · No visible wick on the qualifying candle · You are forcing a setup that \"almost\" meets the rules.":"区域形成蜡烛的交易量< 6500 · Delta 信号在重访的前 1-3 分钟内没有出现 · 价格处于亚洲交易时段 · 合格蜡烛上没有可见的影线 · 您正在强制设置“几乎”符合规则。","checklist":"清单","Pre-trade gate":"交易前门","Gold Model · Pre-trade checklist":"黄金模型 · 交易前清单","Run every item before entering. A single red answer means no trade.":"进入前运行每个项目。单个红色答案意味着没有交易。","Session active:":"会话活动：","current time is in":"当前时间是","London":"伦敦","or":"或者","session hours.":"会议时间。","Qualifying candle found:":"找到符合条件的蜡烛：","a closed 30-minute candle has":"闭合的 30 分钟蜡烛有","and a visible wick.":"和可见的灯芯。","Zone located:":"区域位于：","the zone is at the correct wick extreme, with the zone refinement rules applied. Not just reading candle color.":"应用区域细化规则后，该区域位于正确的灯芯极端。不仅仅是阅读蜡烛颜色。","Bearish candle check:":"看跌蜡烛检查：","if the zone-forming candle is bearish with a dominant lower wick, the zone is bullish, not bearish.":"如果形成区域的蜡烛是看跌的，并且具有主导的下影线，则该区域是看涨的，而不是看跌的。","Bear-then-bull check:":"先熊后牛检查：","if a large bear candle was immediately followed by a large bull candle, the red candle is ignored. The bull candle range defines the zone.":"如果大熊蜡烛紧随其后是大牛蜡烛，则忽略红蜡烛。牛市烛线范围定义了该区域。","Price in zone:":"区内价格：","current price has returned to the marked wick zone on the 30-minute chart.":"当前价格已回到 30 分钟图表上标记的灯芯区域。","Delta signal:":"德尔塔信号：","(absorption or aggression) is visible on the lower timeframe within the first 1–3 minutes of price entering the zone.":"（吸收或侵略）在价格进入该区域的前 1-3 分钟内的较低时间范围内可见。","Risk defined:":"风险定义：","SL at 100 ticks from entry (or below/above the delta level); TP at 150 ticks (or 50% of the triggering candle's range).":"止损为入场后 100 个基点（或低于/高于 Delta 水平）；目标价为 150 个基点（或触发蜡烛范围的 50%）。","No forced setups:":"无强制设置：","this setup came to me. I did not hunt for it.":"这个设置是我想到的。我没有寻找它。","Gold Model by Darko Tepic, 2× DeepCharts Cup champion.":"黄金模型，作者：Darko Tepic，2 届 DeepCharts Cup 冠军。","85% winrate over 200+ live executions with orderflow confirmation. 65% at 1:1.5 R:R without it. Study the zone refinement rules carefully. That's the part that isn't obvious. Volume threshold and delta timing are the hard rules. Reading the zone bias is the part that comes with screen time.":"通过订单流确认，超过 200 次实时执行的胜率为 85%。没有它时，R:R 为 1:1.5 时为 65%。仔细研究区域细化规则。这是不明显的部分。交易量阈值和增量时间是硬性规则。读取区域偏差是屏幕时间附带的部分。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

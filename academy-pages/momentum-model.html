@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/momentum-model/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momentum Model | Trading.Stilfabrik</title>
+  <meta name="description" content="Momentum model playbook. Value area extreme break, retest, expansion away from value, tape speed confluence, and size-filtered aggressive participation." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#060606; --surface:#111; --surface-2:#171717; --border:#2a2a2a; --border-2:#3a3a3a;
+      --text:#e8e5de; --text-2:#b8b8b8; --muted:#737373; --accent:#a00000; --teal:#6fd7d7;
+      --accent-dim:rgba(160,0,0,.14); --accent-border:rgba(160,0,0,.42); --radius:12px; --max:1180px;
+      --font-sans:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace; --font-serif:'Playfair Display',serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0} html{color-scheme:dark;scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    .suite-nav{position:sticky;top:0;z-index:1000;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(6,6,6,.92);backdrop-filter:blur(10px)}
+    .suite-nav-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.suite-nav-links,.suite-nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .suite-nav-link,.suite-nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);color:var(--text-2);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+    .suite-nav-link:hover,.suite-nav-btn:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)}
+    .hero{border-bottom:1px solid var(--border);background:radial-gradient(circle at 88% 0%, rgba(111,215,215,.14), transparent 32%),radial-gradient(circle at 18% 0%, rgba(160,0,0,.17), transparent 36%),linear-gradient(180deg,#111 0%,#060606 78%)}
+    .hero-inner{max-width:var(--max);margin:0 auto;padding:52px 24px 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:end}
+    .kicker{display:inline-flex;gap:8px;padding:4px 8px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);color:var(--text-2);font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+    h1{font-family:var(--font-serif);font-size:clamp(40px,7vw,74px);line-height:.96;letter-spacing:-.03em;margin-bottom:14px} h1 em{color:var(--accent);font-style:italic}
+    .hero-copy p{max-width:720px;color:var(--text-2);font-size:15px}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-dim);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text-2)}
+    .hero-panel{background:rgba(17,17,17,.82);border:1px solid var(--border);border-radius:var(--radius);padding:22px}.hero-panel-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .quote{font-family:var(--font-serif);font-size:25px;line-height:1.35}.quote em{color:var(--teal);font-style:italic}.hero-note{padding-top:14px;margin-top:14px;border-top:1px solid var(--border);color:var(--text-2);font-size:13px}
+    .shell{max-width:var(--max);margin:0 auto;padding:24px 24px 72px}.anchor-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}.anchor-nav a{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+    .anchor-nav a:hover{border-color:var(--accent-border);background:var(--accent-dim);color:var(--text)} .section{margin-bottom:48px}.section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .section-head h2{font-family:var(--font-serif);font-size:27px}.section-label{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:3px 7px;border:1px solid var(--accent-border);border-radius:4px;background:var(--accent-dim)} .section-desc{color:var(--muted);font-size:12px;margin-left:auto}
+    .grid-2,.grid-3{display:grid;gap:16px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card,.playbook,.image-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}.card::before,.playbook::before,.image-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 72%);opacity:.75}
+    .card h3,.playbook h3{font-family:var(--font-serif);font-size:22px;margin-bottom:10px}.card p,.card li,.playbook p,.playbook li{color:var(--text-2);font-size:14px}.card ul,.playbook ul{list-style:none;margin-top:10px}.card li,.playbook li{padding-left:16px;position:relative;margin-top:8px}.card li::before,.playbook li::before{content:'•';position:absolute;left:0;color:var(--accent)}
+    .playbook-grid{display:grid;gap:14px}.playbook-row{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--border)}.playbook-row:first-child{border-top:0;padding-top:0}
+    .playbook-key{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}.playbook-val{color:var(--text-2);font-size:14px}
+    .callout{margin-top:14px;padding:16px 18px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}.callout-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .image-card img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--border)} .image-caption{margin-top:12px;color:var(--text-2);font-size:13px}
+    .check-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}.check-group h3{font-family:var(--font-serif);font-size:20px;margin-bottom:12px}.check-group ul{list-style:none}.check-group li{padding:9px 0 9px 22px;position:relative;color:var(--text-2);border-top:1px solid rgba(255,255,255,.04);font-size:14px}.check-group li:first-child{border-top:0;padding-top:0}.check-group li::before{content:'☐';position:absolute;left:0;color:var(--accent)}
+    .footer-note{margin-top:32px;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,rgba(160,0,0,.06),rgba(17,17,17,1));color:var(--text-2);font-size:14px} strong{color:var(--text)}
+    @media (max-width:960px){.hero-inner,.grid-2,.grid-3{grid-template-columns:1fr}.section-desc{margin-left:0}.playbook-row{grid-template-columns:1fr;gap:6px}} @media (max-width:640px){.hero-inner{padding:42px 18px 34px}.shell{padding:20px 18px 56px}.suite-nav{padding:6px 10px}}
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .hero{background:linear-gradient(180deg,#fff 0%,#f7f4ef 78%)}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-link,html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.10);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Scalping Model · Expansion Auction · Retest Continuation</div>
+        <h1>Momentum <em>Model</em></h1>
+        <p>
+          This is the expansion playbook for when the auction stops balancing and starts searching for new fair value. The structure is simple: break a value area extreme, retest the line, then expand away. The edge lives in the micromechanics, the location, the size-filtered aggression, and the tape speed that confirms real sponsorship instead of fake breakout theater.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#playbook">Open playbook</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Core idea</div>
+        <div class="quote">Momentum works when the market <em>leaves accepted value, proves acceptance outside it, and then keeps searching for new fair value</em> instead of crawling back home ashamed.</div>
+        <div class="hero-note">Use the session profile for one to two clean setups per day, or use a fixed profile on a swing point for more advanced, more frequent opportunities.</div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#conditions">Conditions</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#mechanics">Mechanics</a>
+    </nav>
+
+    <section class="section" id="preview">
+      <div class="section-head">
+        <h2>Setup preview</h2>
+        <span class="section-label">00</span>
+        <span class="section-desc">Current sample, more replay snapshots will come later</span>
+      </div>
+      <div class="image-card">
+        <img src="assets/example-1.jpg" alt="Momentum model preview showing a break, retest, and expansion away from value." />
+        <div class="image-caption">
+          Quick preview of the momentum model in action. Use it as the visual reference before drilling into conditions, playbook logic, and execution theory.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="conditions">
+      <div class="section-head">
+        <h2>Momentum conditions</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Know when expansion has actual sponsorship</span>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Break from value</h3>
+          <p>The move begins with a break of a value area extreme. The market is leaving accepted business and attempting to reprice, not just wiggling around the edge for drama.</p>
+          <ul>
+            <li>Value edge breaks with intent, not a sleepy poke.</li>
+            <li>Price should not instantly collapse back inside.</li>
+            <li>Retest is a quality check, not a requirement for hero mode.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Micromechanics and location</h3>
+          <p>The setup is not just about the candle pattern. It is about who is trading, where they are trading, and whether the order flow is actually supporting expansion.</p>
+          <ul>
+            <li>Need clean location at VAH or VAL break.</li>
+            <li>Need aggressive participants filtered for size.</li>
+            <li>Need tape speed confluence, not just one loud print.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Profile choice</h3>
+          <p>Session profile gives fewer but cleaner setups. Fixed profile on a swing point is more advanced and can offer more setups, but it also punishes sloppy context reading.</p>
+          <ul>
+            <li>Session profile for one to two A-grade trades.</li>
+            <li>Fixed profile on a swing point for advanced repetition.</li>
+            <li>Do not mix profile logic casually.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="playbook">
+      <div class="section-head">
+        <h2>Momentum model playbook</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">Template filled for the expansion setup</span>
+      </div>
+      <article class="playbook">
+        <div class="playbook-grid">
+          <div class="playbook-row"><div class="playbook-key">Purpose</div><div class="playbook-val">Capture expansion away from accepted value after the market breaks a value area extreme, retests it, and continues in the direction of the break while searching for new fair value.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Market State</div><div class="playbook-val">Directional, expanding, repricing auction. This is not a balanced day idea. It belongs to sessions where value is being left behind and continuation is being sponsored by real aggressive participation.</div></div>
+          <div class="playbook-row"><div class="playbook-key">When this setup is allowed</div><div class="playbook-val">Allowed when price breaks a value area extreme with pace and size, then retests without losing acceptance. Best when the retest is fast, the tape remains urgent, and the market shows intent to continue away from value rather than rotate back into it.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Location</div><div class="playbook-val">At the broken value area line — typically VAH for longs, VAL for shorts — after the initial break. Advanced variation: a fixed profile anchored to a swing point, trading the same break-retest-expansion off that reference. Must be a structural edge where the market is leaving prior value; chasing late into open space is donating to the model, not trading it.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Trigger</div><div class="playbook-val">Value area extreme breaks, price retests the line, the retest holds, aggressive participants hit again with size, tape speed confirms renewed urgency in the direction of the break. Confirmation: size-filtered aggressive participants active, retest does not reclaim old value, tape accelerates with follow-through. Delta, pace, location all point the same way.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Invalidation</div><div class="playbook-val">Price loses the retested line and accepts back into the old value area. Retest holds only briefly, tape speed dies, or opposing flow absorbs and reclaims the value area line — the auction is faking strength and rotating home.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Target Logic</div><div class="playbook-val">Next fair-value destination, not random round numbers — the next HVN, a profile projection, an unfinished thin-zone traversal, or the next structural liquidity pocket. The auction should expand cleanly enough that returning to the old line feels expensive and structurally wrong for the continuation thesis.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Management</div><div class="playbook-val">Pay yourself on the first meaningful expansion leg if the move was already extended from the retest; keep a core piece while the market is still building away from value. Trail under higher lows on longs, above lower highs on shorts, using the retest structure and subsequent acceptance shelves. Exit fully when pace collapses and the market revisits prior acceptance too easily.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Failure Mode</div><div class="playbook-val">Buying the breakout because it looks exciting, skipping the retest and sponsorship check. Mistaking one burst of aggression for sustained continuation when no real acceptance forms outside value. Traps late chasers who enter after the extension and panic on the retest.</div></div>
+          <div class="playbook-row"><div class="playbook-key">Replay Examples</div><div class="playbook-val">Good: decisive break, organized retest, renewed aggressive participation, clean drive into new fair-value territory. Bad: same break, weak retest hold, fading tape speed, quick acceptance back inside old value. The retest behavior is the whole job.</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="mechanics">
+      <div class="section-head">
+        <h2>Execution theory</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">Micromechanics, size, and tape speed</span>
+      </div>
+      <div class="grid-2">
+        <article class="check-group">
+          <h3>What I want to see</h3>
+          <ul>
+            <li>Break of VAH or VAL with real pace</li>
+            <li>Retest holds without returning to value acceptance</li>
+            <li>Aggressive market participants filtered for size</li>
+            <li>Confluence in tape speed, not isolated noise</li>
+            <li>Clear path toward the next fair-value destination</li>
+          </ul>
+        </article>
+        <article class="check-group">
+          <h3>Reasons to pass</h3>
+          <ul>
+            <li>Breakout already extended too far from the line</li>
+            <li>Retest immediately loses the broken edge</li>
+            <li>Tape speed fades instead of re-accelerating</li>
+            <li>No size confirmation behind the move</li>
+            <li>Old value keeps pulling price back in</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout">
+        <div class="callout-label">Execution theory</div>
+        The model lives at the intersection of location and sponsorship. A break alone is not enough. You want aggressive participants, filtered for meaningful size, plus confluence in tape speed that says the auction is actually being pushed toward a new fair-value zone.
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>Bottom line:</strong> this model is a sponsored expansion trade, not a random breakout click. Break, retest, size, speed, and acceptance outside value all need to agree.
+    </div>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:14 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Momentum Model | Trading.Stilfabrik":"动量模型|贸易.Stilfabrik","This is the expansion playbook for when the auction stops balancing and starts searching for new fair value. The structure is simple: break a value area extreme, retest the line, then expand away. The edge lives in the micromechanics, the location, the size-filtered aggression, and the tape speed that confirms real sponsorship instead of fake breakout theater.":"这是当拍卖停止平衡并开始寻找新的公允价值时的扩展策略。结构很简单：打破一个值区域的极值，重新测试该线，然后扩展。优势在于微机械、地点、尺寸过滤的侵略性以及确认真正赞助而不是虚假突破剧院的磁带速度。","Open playbook":"打开交易剧本","Core idea":"核心思路","Momentum works when the market":"当市场动能发挥作用时","leaves accepted value, proves acceptance outside it, and then keeps searching for new fair value":"离开接受的价值，在其之外证明接受，然后不断寻找新的公允价值","instead of crawling back home ashamed.":"而不是羞愧地爬回家。","Use the session profile for one to two clean setups per day, or use a fixed profile on a swing point for more advanced, more frequent opportunities.":"每天使用训练配置文件进行一到两次干净的设置，或者在摆动点上使用固定配置文件以获得更高级、更频繁的机会。","Conditions":"条件","Playbook":"剧本","Mechanics":"力学","Setup preview":"设置预览","Current sample, more replay snapshots will come later":"当前示例，稍后将提供更多重播快照","Quick preview of the momentum model in action. Use it as the visual reference before drilling into conditions, playbook logic, and execution theory.":"快速预览正在运行的动量模型。在深入研究条件、剧本逻辑和执行理论之前，将其用作视觉参考。","Momentum conditions":"动量条件","Know when expansion has actual sponsorship":"了解扩张何时获得实际赞助","Break from value":"脱离价值","The move begins with a break of a value area extreme. The market is leaving accepted business and attempting to reprice, not just wiggling around the edge for drama.":"此举始于突破价值区域极值。市场正在离开已接受的业务并试图重新定价，而不仅仅是在戏剧性的边缘徘徊。","Value edge breaks with intent, not a sleepy poke.":"价值优势是有意打破的，而不是昏昏欲睡的戳戳。","Price should not instantly collapse back inside.":"价格不应该立即崩溃回到内部。","Retest is a quality check, not a requirement for hero mode.":"重新测试是一种质量检查，而不是英雄模式的要求。","Micromechanics and location":"微观力学和位置","The setup is not just about the candle pattern. It is about who is trading, where they are trading, and whether the order flow is actually supporting expansion.":"设置不仅仅是蜡烛形态。它关系到谁在交易、他们在哪里交易以及订单流是否真正支持扩张。","Need clean location at VAH or VAL break.":"VAH 或 VAL 中断处需要干净的位置。","Need aggressive participants filtered for size.":"需要根据规模筛选积极的参与者。","Need tape speed confluence, not just one loud print.":"需要磁带速度融合，而不仅仅是一声响亮的打印。","Profile choice":"型材选择","Session profile gives fewer but cleaner setups. Fixed profile on a swing point is more advanced and can offer more setups, but it also punishes sloppy context reading.":"会话配置文件提供更少但更清晰的设置。摆动点上的固定轮廓更先进，可以提供更多设置，但它也会惩罚草率的上下文阅读。","Session profile for one to two A-grade trades.":"一到两次 A 级交易的会话概况。","Fixed profile on a swing point for advanced repetition.":"摆动点上的固定轮廓可实现高级重复。","Do not mix profile logic casually.":"不要随意混合配置文件逻辑。","Momentum model playbook":"动量模型手册","Template filled for the expansion setup":"为扩展设置填充模板","Purpose":"目的","Capture expansion away from accepted value after the market breaks a value area extreme, retests it, and continues in the direction of the break while searching for new fair value.":"在市场突破价值区域极值后，捕捉远离可接受价值的扩张，重新测试它，并继续沿着突破方向前进，同时寻找新的公允价值。","Market State":"市场状态","Directional, expanding, repricing auction. This is not a balanced day idea. It belongs to sessions where value is being left behind and continuation is being sponsored by real aggressive participation.":"定向、扩大、重新定价拍卖。这不是一个平衡的一天的想法。它属于价值被抛在后面并由真正积极参与赞助的会议。","When this setup is allowed":"当允许此设置时","Allowed when price breaks a value area extreme with pace and size, then retests without losing acceptance. Best when the retest is fast, the tape remains urgent, and the market shows intent to continue away from value rather than rotate back into it.":"当价格突破速度和规模的极端价值区域时允许，然后重新测试而不失去接受度。最好的情况是重新测试速度很快，大盘仍然紧迫，并且市场表现出继续远离价值而不是回归价值的意图。","Location":"位置","At the broken value area line — typically VAH for longs, VAL for shorts — after the initial break. Advanced variation: a fixed profile anchored to a swing point, trading the same break-retest-expansion off that reference. Must be a structural edge where the market is leaving prior value; chasing late into open space is donating to the model, not trading it.":"在突破后的价值区域线（通常是多头 VAH，空头 VAL）。高级变化：锚定到摆动点的固定配置文件，在该参考上进行相同的中断-重新测试-扩展。必须是市场留下先前价值的结构性优势；追赶开放空间是对模型的贡献，而不是交易它。","Trigger":"触发","Value area extreme breaks, price retests the line, the retest holds, aggressive participants hit again with size, tape speed confirms renewed urgency in the direction of the break. Confirmation: size-filtered aggressive participants active, retest does not reclaim old value, tape accelerates with follow-through. Delta, pace, location all point the same way.":"价值区域极端突破，价格重新测试该线，重新测试保持，激进的参与者再次以规模打击，磁带速度证实了突破方向的新紧迫性。确认：规模过滤的激进参与者活跃，重新测试不会回收旧值，磁带随着后续行动而加速。三角洲、速度、位置都指向同一个方向。","Invalidation":"失效","Price loses the retested line and accepts back into the old value area. Retest holds only briefly, tape speed dies, or opposing flow absorbs and reclaims the value area line — the auction is faking strength and rotating home.":"价格失去重新测试的线并接受回到旧的价值区域。重新测试仅短暂举行，磁带速度消失，或反向流动吸收并收回价值区域线 - 拍卖假装强劲并旋转回家。","Target Logic":"目标逻辑","Next fair-value destination, not random round numbers — the next HVN, a profile projection, an unfinished thin-zone traversal, or the next structural liquidity pocket. The auction should expand cleanly enough that returning to the old line feels expensive and structurally wrong for the continuation thesis.":"下一个公允价值目的地，而不是随机的整数——下一个 HVN、轮廓预测、未完成的薄区遍历或下一个结构性流动性口袋。拍卖应该足够干净地扩展，以至于回到旧的路线感觉昂贵并且对于延续论文来说在结构上是错误的。","Management":"管理","Pay yourself on the first meaningful expansion leg if the move was already extended from the retest; keep a core piece while the market is still building away from value. Trail under higher lows on longs, above lower highs on shorts, using the retest structure and subsequent acceptance shelves. Exit fully when pace collapses and the market revisits prior acceptance too easily.":"如果重新测试后搬迁已经延长，则在第一个有意义的扩展阶段向自己支付费用；当市场仍在远离价值时保留核心部分。利用重新测试结构和随后的接受架，多头的走势低于较高的低点，空头的走势高于较低的高点。当步伐崩溃并且市场太容易重新审视之前的接受度时，完全退出。","Failure Mode":"失败模式","Buying the breakout because it looks exciting, skipping the retest and sponsorship check. Mistaking one burst of aggression for sustained continuation when no real acceptance forms outside value. Traps late chasers who enter after the extension and panic on the retest.":"购买突破是因为它看起来令人兴奋，跳过重新测试和赞助检查。当没有真正的接受形成外部价值时，将爆发性的攻击误认为是持续的延续。诱捕在延期后进入并在重新测试时恐慌的迟到追赶者。","Replay Examples":"重播示例","Good: decisive break, organized retest, renewed aggressive participation, clean drive into new fair-value territory. Bad: same break, weak retest hold, fading tape speed, quick acceptance back inside old value. The retest behavior is the whole job.":"好：果断突破，有组织​​的重新测试，重新积极参与，干净利落地进入新的公允价值领域。不好：同样的中断，弱的重新测试保持，褪色的磁带速度，快速接受回到旧值。重新测试行为就是整个工作。","Execution theory":"执行理论","Micromechanics, size, and tape speed":"微观机械、尺寸和磁带速度","What I want to see":"我想看什么","Break of VAH or VAL with real pace":"以实际配速中断 VAH 或 VAL","Retest holds without returning to value acceptance":"重新测试保持而不返回值接受","Aggressive market participants filtered for size":"激进的市场参与者根据规模进行筛选","Confluence in tape speed, not isolated noise":"磁带速度的汇合，而非孤立的噪音","Clear path toward the next fair-value destination":"通往下一个公允价值目的地的清晰道路","Reasons to pass":"通过的理由","Breakout already extended too far from the line":"突破已经延伸到离底线太远的地方","Retest immediately loses the broken edge":"重新测试立即失去断边","Tape speed fades instead of re-accelerating":"磁带速度逐渐减弱而不是重新加速","No size confirmation behind the move":"此举背后没有尺寸确认","Old value keeps pulling price back in":"旧价值不断拉动价格回升","The model lives at the intersection of location and sponsorship. A break alone is not enough. You want aggressive participants, filtered for meaningful size, plus confluence in tape speed that says the auction is actually being pushed toward a new fair-value zone.":"该模型处于位置和赞助的交叉点。仅仅休息是不够的。你需要积极的参与者，过滤有意义的规模，加上磁带速度的融合，这表明拍卖实际上正在被推向一个新的公允价值区域。","Bottom line:":"底线：","this model is a sponsored expansion trade, not a random breakout click. Break, retest, size, speed, and acceptance outside value all need to agree.":"该模型是赞助扩张交易，而不是随机突破点击。断裂、重新测试、尺寸、速度和接受外部值都需要达成一致。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

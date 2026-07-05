@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/cot/">
+  <meta charset="UTF-8" />
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COT Weekly Brief</title>
+  <link rel="stylesheet" href="./styles.css?v=12" />
+</head>
+<body>
+  <div id="suiteFeedbackOverlay" class="suite-feedback-overlay hidden" role="dialog" aria-modal="true" aria-label="Feedback">
+    <div class="suite-feedback-card">
+      <div class="suite-feedback-head">
+        <div>
+          <div class="suite-feedback-kicker">Trading Suite / Feedback</div>
+          <div class="suite-feedback-title">COT dashboard feedback</div>
+        </div>
+        <button id="suiteFeedbackClose" class="suite-nav-btn" type="button">Close</button>
+      </div>
+      <form id="suiteFeedbackForm" class="suite-feedback-form" autocomplete="off">
+        <select id="suiteFeedbackKind" class="suite-feedback-input">
+          <option value="feedback">Feedback</option>
+          <option value="bug">Bug</option>
+          <option value="idea">Idea</option>
+        </select>
+        <input id="suiteFeedbackContact" class="suite-feedback-input" type="text" maxlength="120" placeholder="email / Discord / X (optional)" />
+        <input id="suiteFeedbackWebsite" class="suite-feedback-input suite-feedback-honeypot" type="text" tabindex="-1" autocomplete="off" />
+        <textarea id="suiteFeedbackMessage" class="suite-feedback-input suite-feedback-textarea" rows="5" maxlength="2000" placeholder="What should change, what broke, or what would make this more useful?"></textarea>
+        <div class="suite-feedback-actions">
+          <button class="suite-nav-btn suite-nav-btn-primary" type="submit">Send</button>
+          <div id="suiteFeedbackStatus" class="suite-feedback-status">No feedback sent yet.</div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- STICKY HEADER + TAB BAR                        -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="sticky-header">
+    <header class="header">
+      <div class="header-left">
+        <div class="header-brand">COT Weekly Brief</div>
+        <div class="header-sub">by QuantYang</div>
+      </div>
+      <div class="header-right">
+        <div class="header-meta">
+          <span class="meta-label">Report</span>
+          <span class="meta-value" id="report-date">--</span>
+        </div>
+        <div class="header-meta">
+          <span class="meta-label">Updated</span>
+          <span class="meta-value" id="generated-at">--</span>
+        </div>
+        <button id="refresh-btn" class="refresh-btn">↻ Refresh</button>
+      </div>
+    </header>
+
+    <!-- Tab bar — filled by JS -->
+    <nav class="tab-bar" id="tab-bar"></nav>
+  </div>
+
+  <main class="main">
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 1. THE VERDICT                                 -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card verdict-card" id="verdict-card">
+      <div class="card-label">This Week's Read</div>
+      <div class="verdict-row">
+        <div class="verdict-arrow" id="verdict-arrow">--</div>
+        <div class="verdict-text">
+          <h1 id="verdict-headline">Loading…</h1>
+          <p id="verdict-summary" class="verdict-summary">--</p>
+        </div>
+      </div>
+      <div class="verdict-caveat" id="verdict-caveat">
+        COT data is released Fridays (for the prior Tuesday). It tells you the <strong>wind direction</strong> — not where to enter. You still need your own chart work.
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 2. THE KEY NUMBERS                             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="stats-row">
+      <div class="stat-card" id="stat-price">
+        <div class="stat-label">Current Price</div>
+        <div class="stat-value" id="stat-price-val">--</div>
+        <div class="stat-context" id="stat-price-ctx">--</div>
+      </div>
+      <div class="stat-card" id="stat-net">
+        <div class="stat-label" id="stat-net-label">Institutional Net Position</div>
+        <div class="stat-value" id="stat-net-val">--</div>
+        <div class="stat-context" id="stat-net-ctx">--</div>
+      </div>
+      <div class="stat-card" id="stat-change">
+        <div class="stat-label">What Changed This Week</div>
+        <div class="stat-value" id="stat-change-val">--</div>
+        <div class="stat-context" id="stat-change-ctx">--</div>
+      </div>
+      <div class="stat-card" id="stat-momentum">
+        <div class="stat-label">Move Strength</div>
+        <div class="stat-value" id="stat-momentum-val">--</div>
+        <div class="stat-context" id="stat-momentum-ctx">--</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 3. FLOW BREAKDOWN                              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card">
+      <div class="card-label">What Actually Happened</div>
+      <div class="flow-grid">
+        <div class="flow-item">
+          <div class="flow-icon" id="flow-long-icon">📈</div>
+          <div class="flow-detail">
+            <div class="flow-name">Longs</div>
+            <div class="flow-val" id="flow-long-val">--</div>
+            <div class="flow-explain" id="flow-long-explain">--</div>
+          </div>
+        </div>
+        <div class="flow-vs">vs</div>
+        <div class="flow-item">
+          <div class="flow-icon" id="flow-short-icon">📉</div>
+          <div class="flow-detail">
+            <div class="flow-name">Shorts</div>
+            <div class="flow-val" id="flow-short-val">--</div>
+            <div class="flow-explain" id="flow-short-explain">--</div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-sentence" id="flow-sentence">--</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 3b. WHO'S BEHIND THE MOVE (participant types)  -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card" id="participants-section">
+      <div class="card-label">Who's Behind the Move?</div>
+      <p class="card-intro" id="participants-intro">--</p>
+      <div class="participant-grid" id="participant-grid">
+        <!-- filled by JS -->
+      </div>
+      <div class="participant-note" id="participants-note">--</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 3c. SMART MONEY VS RETAIL                      -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card svr-card" id="svr-section" style="display:none">
+      <div class="card-label">Smart Money vs Retail</div>
+      <p class="card-intro" id="svr-intro">When institutions and retail are on opposite sides, the institutional read has historically been the better guide. Not always — but often enough to pay attention.</p>
+      <div class="svr-status-row" id="svr-status-row">
+        <div class="svr-side" id="svr-inst">
+          <div class="svr-side-label" id="svr-inst-label">Institutions</div>
+          <div class="svr-side-net" id="svr-inst-net">--</div>
+          <div class="svr-side-change" id="svr-inst-change">--</div>
+        </div>
+        <div class="svr-vs">
+          <div class="svr-icon" id="svr-icon">🤝</div>
+          <div class="svr-divergence-label" id="svr-divergence-label">--</div>
+        </div>
+        <div class="svr-side" id="svr-retail">
+          <div class="svr-side-label">Retail</div>
+          <div class="svr-side-net" id="svr-retail-net">--</div>
+          <div class="svr-side-change" id="svr-retail-change">--</div>
+        </div>
+      </div>
+      <div class="svr-headline" id="svr-headline">--</div>
+      <div class="svr-summary" id="svr-summary">--</div>
+      <div class="svr-meta" id="svr-meta"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 3d. LEGACY COT REPORT                          -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card legacy-card" id="legacy-section" style="display:none">
+      <div class="card-label">
+        <span class="legacy-badge">📜 LEGACY</span>
+        Legacy COT Report
+      </div>
+      <p class="card-intro">The classic three-category breakdown from the original CFTC Commitments of Traders report. Non-Commercial (speculators), Commercial (hedgers), and Non-Reportable (small traders).</p>
+      <div class="legacy-header" id="legacy-header">
+        <span class="legacy-meta" id="legacy-oi"></span>
+        <span class="legacy-meta" id="legacy-oi-change"></span>
+        <span class="legacy-meta" id="legacy-report-date"></span>
+      </div>
+      <div class="legacy-grid" id="legacy-grid"></div>
+      <div class="legacy-chart-row">
+        <div class="legacy-chart-container" id="legacy-chart"></div>
+      </div>
+      <button class="legacy-toggle" id="legacy-toggle" aria-expanded="false">
+        <span class="legacy-toggle-text">Show legacy details</span>
+        <span class="legacy-toggle-icon">▼</span>
+      </button>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 4. CROWDING METER                              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card">
+      <div class="card-label">How Crowded Is This Trade?</div>
+      <p class="card-intro">If everyone's already long, there's less fuel to push higher. If everyone's already short, a squeeze can rip the other way. This meter shows where we are.</p>
+      <div class="crowd-meter">
+        <div class="crowd-track">
+          <div class="crowd-marker" id="crowd-marker" style="left:50%"></div>
+          <div class="crowd-zone crowd-zone-bear">Max Bear</div>
+          <div class="crowd-zone crowd-zone-neutral">Neutral</div>
+          <div class="crowd-zone crowd-zone-bull">Max Bull</div>
+        </div>
+        <div class="crowd-labels">
+          <span>0</span>
+          <span>25</span>
+          <span>50</span>
+          <span>75</span>
+          <span>100</span>
+        </div>
+      </div>
+      <div class="crowd-reading" id="crowd-reading">--</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 4b. PRICE SINCE REPORT                         -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card" id="price-since-section">
+      <div class="card-label">Has Price Confirmed the Signal?</div>
+      <p class="card-intro">The COT report captures positions as of Tuesday close and is released Friday. Here's what price has done since then — did it follow the money?</p>
+      <div class="psr-stats" id="psr-stats">
+        <!-- filled by JS -->
+      </div>
+      <div class="psr-bar-wrap" id="psr-bar-wrap" style="display:none">
+        <div class="psr-bar-track">
+          <div class="psr-bar-fill" id="psr-bar-fill"></div>
+          <div class="psr-bar-zero"></div>
+        </div>
+        <div class="psr-bar-labels">
+          <span id="psr-bar-left">--</span>
+          <span id="psr-bar-right">--</span>
+        </div>
+      </div>
+      <div class="psr-interpretation" id="psr-interpretation">--</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 5. PEER CONFIRMATION                           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card">
+      <div class="card-label" id="peers-section-label">Do Other Markets Agree?</div>
+      <p class="card-intro" id="peers-intro">--</p>
+      <div class="peers-grid" id="peers-grid">
+        <!-- filled by JS -->
+      </div>
+      <div class="peers-verdict" id="peers-verdict">--</div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 6. YOUR WEEKLY PLAYBOOK (NQ only)              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card playbook-card" id="playbook-section">
+      <div class="card-label">Your Weekly Playbook</div>
+      <p class="card-intro" id="playbook-intro">What the COT data says and how to play it this week.</p>
+      <div class="regime-badge" id="regime-badge">--</div>
+      <div class="playbook-rules" id="playbook-rules">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 7. THE BIG PICTURE CHART                       -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card chart-card">
+      <div class="card-label">The Big Picture</div>
+      <p class="card-intro" id="main-chart-intro">Futures price (top) vs big-money net positioning (bottom). When they diverge, something interesting is brewing.</p>
+      <div id="main-chart"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 8. WEEKLY IMPULSE                              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card">
+      <div class="card-label">Weekly Positioning Changes</div>
+      <p class="card-intro">Each bar = one week's change in net position. Green = big money got more bullish. Red = more bearish. Watch for streaks.</p>
+      <div class="chart-wrap"><canvas id="delta-chart"></canvas></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 9. MARKET SNAPSHOT                             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card">
+      <div class="card-label">Market Snapshot</div>
+      <p class="card-intro">Quick glance across all tracked instruments. Click any tile to jump to its full brief.</p>
+      <div id="snapshot-grid"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 9b. MACRO WIND (secondary context)             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="card wind-card" id="wind-card">
+      <div class="card-label">Macro Backdrop</div>
+      <p class="card-intro">Background context only — rates and equity breadth framing the week. COT positioning is the primary read; this is secondary.</p>
+      <div class="wind-row">
+        <div class="wind-icon" id="wind-icon">⚪</div>
+        <div class="wind-text">
+          <h2 id="wind-headline">Loading…</h2>
+          <p id="wind-summary" class="wind-summary">--</p>
+        </div>
+      </div>
+      <div class="wind-components" id="wind-components">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 10. HOW TO READ THIS (collapsible)             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <details class="card explainer-card">
+      <summary class="explainer-toggle">📚 How to read this report (click to expand)</summary>
+      <div class="explainer-body">
+        <div class="explainer-section">
+          <h3>What is the COT Report?</h3>
+          <p>Every week, the CFTC publishes the Commitments of Traders report. It shows how different participant groups are positioned in futures markets. This dashboard uses the <strong>disaggregated Financial COT</strong> ("Traders in Financial Futures") for indices, currencies, and rates, and the <strong>Disaggregated COT</strong> for commodities — both provide a more precise breakdown than the legacy report.</p>
+          <p>For financial instruments, the primary signal comes from <strong>Leveraged Funds</strong> (hedge funds and commodity trading advisors). For commodities, it's <strong>Managed Money</strong> (registered CPOs and CTAs). These are more precise than the old "Non-Commercial" bucket, which lumped together very different types of traders. The legacy data is still shown as a reference in the raw stats.</p>
+        </div>
+        <div class="explainer-section">
+          <h3>Your 5-Step Monday Routine</h3>
+          <ol>
+            <li><strong>Check the verdict</strong> — Are they adding longs or shorts? That's your weekly wind direction.</li>
+            <li><strong>Check the crowding</strong> — Is everyone already on the same side? Extremes mean reversal risk. Middle ground means more room to run.</li>
+            <li><strong>Check the peers</strong> — Do the other instruments in the same group confirm? Agreement = cleaner signal. Divergence = trade smaller.</li>
+            <li><strong>Look at the chart</strong> — See the big picture of price vs positioning over 2 years.</li>
+            <li><strong>Check macro context last</strong> — Use it as background framing, not as the primary signal. COT positioning comes first here.</li>
+          </ol>
+        </div>
+        <div class="explainer-section">
+          <h3>Key Concepts</h3>
+          <dl>
+            <dt>Net Position (Leveraged Funds / Managed Money)</dt>
+            <dd>Longs minus shorts for the primary speculative category. Positive = specs net long (bullish bias). Negative = net short (bearish bias). Unlike the old Non-Commercial bucket, this isolates actual directional speculators from passive institutional flows.</dd>
+            <dt>Weekly Change</dt>
+            <dd>How much the net position shifted this week. This is the <em>impulse</em> — the fresh money coming in or going out. The level can stay extreme for months; the delta tells you what's happening <em>right now</em>.</dd>
+            <dt>Participant Types</dt>
+            <dd><strong>Leveraged Funds</strong>: Hedge funds and CTAs — directional, trend-following. The primary signal.<br/>
+                <strong>Asset Manager</strong>: Pensions, endowments — structural positions, slow to change.<br/>
+                <strong>Dealer/Intermediary</strong>: Large banks — typically the other side of the leveraged-fund trade.<br/>
+                When Leveraged Funds and Asset Managers agree, the signal is cleaner.</dd>
+            <dt>Crowding (Percentile)</dt>
+            <dd>Where the current net position sits relative to history. 90th = very crowded long (reversal risk). 10th = very crowded short (squeeze risk). 50th = balanced.</dd>
+            <dt>Price Since Report</dt>
+            <dd>Did price actually follow the signal since the last report? If funds were bullish and price went up — confirmed. If price went the opposite way — either price will reverse, or the funds are about to unwind.</dd>
+            <dt>Gas Score</dt>
+            <dd>How energetic this week's move was, 0–100. High gas = big conviction move. Low gas = quiet week, little to read into.</dd>
+            <dt>Peer Confirmation</dt>
+            <dd>Do instruments in the same market group agree? For indices: do ES, YM, RTY agree with NQ? For currencies: do other majors agree? More agreement = cleaner signal.</dd>
+          </dl>
+        </div>
+        <div class="explainer-section">
+          <h3>What This Is NOT</h3>
+          <ul>
+            <li>This is NOT an entry signal. COT data is a week old by the time you see it.</li>
+            <li>This is NOT order flow. It's weekly positioning snapshots, not real-time tape.</li>
+            <li>This is NOT a guarantee. Smart money can be wrong. Often is, at turns.</li>
+          </ul>
+          <p>Think of it like checking the weather before leaving the house. It doesn't tell you exactly when it'll rain — but if the forecast says "thunderstorms," maybe don't wear flip-flops.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- 11. UNDER THE HOOD (collapsible)               -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <details class="card nerd-card">
+      <summary class="explainer-toggle">🤓 Under the hood — full stats</summary>
+      <div class="nerd-body">
+        <div class="nerd-grid" id="nerd-grid">
+          <!-- filled by JS -->
+        </div>
+        <div class="card-label" style="margin-top:24px">Index Cross-Confirmation Matrix</div>
+        <p class="card-intro">How well each index pair's COT positioning lines up. Green = they agree. Red = they're telling different stories.</p>
+        <div id="matrix-table" class="matrix-table"></div>
+        <div class="card-label" style="margin-top:24px">Volume Profile × COT Relationship</div>
+        <p class="card-intro">How well positioning changes correlate with price accepting above/below value areas across different timeframes.</p>
+        <div id="vp-detail" class="vp-detail"></div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p>COT data: <a href="https://www.tradingster.com" target="_blank" rel="noopener">Tradingster</a> (Financial COT &amp; Disaggregated COT, with legacy fallback) · Prices: <a href="https://finance.yahoo.com" target="_blank" rel="noopener">Yahoo Finance</a>. Not financial advice. <span id="footer-date">--</span></p>
+  </footer>
+
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script defer src="./app.js?v=13"></script>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"COT Weekly Brief":"COT 每周简报","Trading Suite / Feedback":"交易套件/反馈","COT dashboard feedback":"COT 仪表板反馈","Close":"关闭","Feedback":"反馈","Bug":"漏洞","Idea":"主意","Send":"发送","No feedback sent yet.":"尚未发送反馈。","by QuantYang":"作者：QuantYang","Report":"报告","Updated":"已更新","↻ Refresh":"↻ 刷新","This Week's Read":"本周阅读","Loading…":"加载中…","COT data is released Fridays (for the prior Tuesday). It tells you the":"COT 数据于周五发布（前周二）。它告诉你","wind direction":"风向","— not where to enter. You still need your own chart work.":"— 不是从哪里进入。您仍然需要自己的图表工作。","Current Price":"当前价格","Institutional Net Position":"机构净头寸","What Changed This Week":"本周发生了什么变化","Move Strength":"移动强度","What Actually Happened":"到底发生了什么","Longs":"长头","vs":"与","Shorts":"短裤","Who's Behind the Move?":"谁是此举的幕后黑手？","Smart Money vs Retail":"精明理财与零售","When institutions and retail are on opposite sides, the institutional read has historically been the better guide. Not always — but often enough to pay attention.":"当机构和散户处于对立面时，机构解读历来是更好的指南。并不总是如此——但经常足以引起注意。","Institutions":"机构","Retail":"零售","📜 LEGACY":"📜 遗产","Legacy COT Report":"旧版 COT 报告","The classic three-category breakdown from the original CFTC Commitments of Traders report. Non-Commercial (speculators), Commercial (hedgers), and Non-Reportable (small traders).":"原始 CFTC 交易者承诺报告中的经典三类细分。非商业（投机者）、商业（对冲者）和非报告（小交易者）。","Show legacy details":"显示旧版详细信息","How Crowded Is This Trade?":"这项交易有多拥挤？","If everyone's already long, there's less fuel to push higher. If everyone's already short, a squeeze can rip the other way. This meter shows where we are.":"如果每个人都已经做多了，那么推动更高的动力就会减少。如果每个人都在做空，那么挤压可能会带来相反的结果。该仪表显示我们所在的位置。","Max Bear":"麦克斯熊","Neutral":"中性的","Max Bull":"马克斯·布尔","Has Price Confirmed the Signal?":"价格确认了信号吗？","The COT report captures positions as of Tuesday close and is released Friday. Here's what price has done since then — did it follow the money?":"COT 报告记录了截至周二收盘的头寸，并于周五发布。这是自那时以来价格的走势——它跟随资金的变化吗？","Do Other Markets Agree?":"其他市场同意吗？","Your Weekly Playbook":"你的每周行动手册","What the COT data says and how to play it this week.":"COT 数据说明了什么以及本周如何发挥它。","The Big Picture":"大局观","Futures price (top) vs big-money net positioning (bottom). When they diverge, something interesting is brewing.":"期货价格（上）与大资金净头寸（下）。当它们出现分歧时，一些有趣的事情正在酝酿之中。","Weekly Positioning Changes":"每周定位变化","Each bar = one week's change in net position. Green = big money got more bullish. Red = more bearish. Watch for streaks.":"每条柱 = 一周的净头寸变化。绿色=大资金变得更加看涨。红色=更加看跌。留意条纹。","Market Snapshot":"市场概况","Quick glance across all tracked instruments. Click any tile to jump to its full brief.":"快速浏览所有跟踪的仪器。单击任何图块即可跳转至其完整简介。","Macro Backdrop":"宏观背景","Background context only — rates and equity breadth framing the week. COT positioning is the primary read; this is secondary.":"仅背景信息——本周的利率和股票广度。 COT定位为主读；这是次要的。","📚 How to read this report (click to expand)":"📚 如何阅读本报告（点击展开）","What is the COT Report?":"什么是 COT 报告？","Every week, the CFTC publishes the Commitments of Traders report. It shows how different participant groups are positioned in futures markets. This dashboard uses the":"美国商品期货交易委员会每周都会发布交易者承诺报告。它显示了不同的参与者群体在期货市场中的定位。该仪表板使用","disaggregated Financial COT":"分类金融COT","(\"Traders in Financial Futures\") for indices, currencies, and rates, and the":"（“金融期货交易者”）的指数、货币和利率，以及","Disaggregated COT":"分类COT","for commodities — both provide a more precise breakdown than the legacy report.":"对于商品——两者都提供了比传统报告更精确的细分。","For financial instruments, the primary signal comes from":"对于金融工具来说，主要信号来自","Leveraged Funds":"杠杆基金","(hedge funds and commodity trading advisors). For commodities, it's":"（对冲基金和商品交易顾问）。对于大宗商品来说，","Managed Money":"管理资金","(registered CPOs and CTAs). These are more precise than the old \"Non-Commercial\" bucket, which lumped together very different types of traders. The legacy data is still shown as a reference in the raw stats.":"（注册 CPO 和 CTA）。这些比旧的“非商业”桶更精确，后者将非常不同类型的交易者集中在一起。遗留数据仍然显示为原始统计数据中的参考。","Your 5-Step Monday Routine":"周一例程 5 步","Check the verdict":"检查判决结果","— Are they adding longs or shorts? That's your weekly wind direction.":"— 他们是在增加多头还是空头？这是您每周的风向。","Check the crowding":"检查拥挤情况","— Is everyone already on the same side? Extremes mean reversal risk. Middle ground means more room to run.":"——大家都已经站在同一边了吗？极端意味着逆转风险。中间地带意味着更多的运行空间。","Check the peers":"检查同行","— Do the other instruments in the same group confirm? Agreement = cleaner signal. Divergence = trade smaller.":"— 同组中的其他仪器是否证实了这一点？一致=更清晰的信号。背离 = 交易规模较小。","Look at the chart":"看图表","— See the big picture of price vs positioning over 2 years.":"— 查看 2 年内价格与定位的总体情况。","Check macro context last":"最后检查宏上下文","— Use it as background framing, not as the primary signal. COT positioning comes first here.":"— 将其用作背景框架，而不是主要信号。这里 COT 定位是第一位的。","Key Concepts":"关键概念","Net Position (Leveraged Funds / Managed Money)":"净头寸（杠杆基金/管理资金）","Longs minus shorts for the primary speculative category. Positive = specs net long (bullish bias). Negative = net short (bearish bias). Unlike the old Non-Commercial bucket, this isolates actual directional speculators from passive institutional flows.":"多头减去空头为主要投机类别。正数 = 规格净多头（看涨偏见）。负=净空头（看跌偏见）。与旧的非商业桶不同，这将实际的定向投机者与被动的机构流动隔离开来。","Weekly Change":"每周变化","How much the net position shifted this week. This is the":"本周净头寸变化了多少。这是","impulse":"冲动","— the fresh money coming in or going out. The level can stay extreme for months; the delta tells you what's happening":"——新资金流入或流出。该水平可能会持续数月之久；三角洲告诉你发生了什么","right now":"现在","Participant Types":"参与者类型",": Hedge funds and CTAs — directional, trend-following. The primary signal.":"：对冲基金和 CTA — 方向性、趋势跟踪。主要信号。","Asset Manager":"资产管理人",": Pensions, endowments — structural positions, slow to change.":"：养老金、捐赠基金——结构性地位，变化缓慢。","Dealer/Intermediary":"经销商/中介",": Large banks — typically the other side of the leveraged-fund trade.":"：大型银行——通常是杠杆基金交易的另一方。","When Leveraged Funds and Asset Managers agree, the signal is cleaner.":"当杠杆基金和资产管理公司达成一致时，信号就更清晰。","Crowding (Percentile)":"拥挤（百分位）","Where the current net position sits relative to history. 90th = very crowded long (reversal risk). 10th = very crowded short (squeeze risk). 50th = balanced.":"当前净头寸相对于历史的位置。 90 日 = 非常拥挤的多头（反转风险）。 10 号 = 非常拥挤的空头（挤压风险）。 50th=平衡。","Price Since Report":"自报告以来的价格","Did price actually follow the signal since the last report? If funds were bullish and price went up — confirmed. If price went the opposite way — either price will reverse, or the funds are about to unwind.":"自上次报告以来，价格是否真的遵循了信号？如果资金看涨且价格上涨——已确认。如果价格走势相反——要么价格会反转，要么资金即将平仓。","Gas Score":"气体分数","How energetic this week's move was, 0–100. High gas = big conviction move. Low gas = quiet week, little to read into.":"本周的走势有多活跃，0-100。高气=大信念行动。低气=安静的一周，没什么可读的。","Peer Confirmation":"同行确认","Do instruments in the same market group agree? For indices: do ES, YM, RTY agree with NQ? For currencies: do other majors agree? More agreement = cleaner signal.":"同一市场组中的工具是否一致？对于指数：ES、YM、RTY 与 NQ 一致吗？对于货币：其他专业同意吗？更多一致=更清晰的信号。","What This Is NOT":"这不是什么","This is NOT an entry signal. COT data is a week old by the time you see it.":"这不是入场信号。当您看到 COT 数据时，它已经一周了。","This is NOT order flow. It's weekly positioning snapshots, not real-time tape.":"这不是订单流。这是每周定位快照，而不是实时磁带。","This is NOT a guarantee. Smart money can be wrong. Often is, at turns.":"这不是保证。聪明的钱可能是错的。经常是，轮流。","Think of it like checking the weather before leaving the house. It doesn't tell you exactly when it'll rain — but if the forecast says \"thunderstorms,\" maybe don't wear flip-flops.":"可以将其想象为出门前查看天气。它不会告诉你具体什么时候会下雨，但如果天气预报说“雷暴”，也许就不要穿人字拖了。","🤓 Under the hood — full stats":"🤓 幕后花絮 — 完整统计数据","Index Cross-Confirmation Matrix":"指数交叉确认矩阵","How well each index pair's COT positioning lines up. Green = they agree. Red = they're telling different stories.":"每个指数对的 COT 定位的排列情况如何。绿色=他们同意。红色 = 他们正在讲述不同的故事。","Volume Profile × COT Relationship":"成交量概况 × COT 关系","How well positioning changes correlate with price accepting above/below value areas across different timeframes.":"持仓变化与不同时间范围内接受高于/低于价值区域的价格的相关性如何。","COT data:":"COT数据：","Tradingster":"交易者","(Financial COT &amp; Disaggregated COT, with legacy fallback) · Prices:":"（金融 COT 和分类 COT，具有遗留后备） · 价格：","Yahoo Finance":"雅虎财经",". Not financial advice.":"。不是财务建议。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>

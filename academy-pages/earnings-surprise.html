@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="https://academy-stilfabrik.guruflix.biz/earnings-surprise/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earnings Surprise | Swing Trading | Trading.Stilfabrik</title>
+  <meta name="description" content="The Earnings Surprise swing model. Trade the alpha-execution footprint of institutional asset managers around earnings gaps using VWAP, congress holdings, and analyst estimates." />
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('bss-theme')||'dark');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: #2a2a2a;
+      --border-2: #383838;
+      --text: #e8e5de;
+      --text-2: #b8b8b8;
+      --muted: #6e6e6e;
+      --dim: #444444;
+      --accent: #a00000;
+      --accent-hover: #c00000;
+      --accent-dim: rgba(160, 0, 0, 0.14);
+      --accent-border: rgba(160, 0, 0, 0.45);
+      --green: #4ade80;
+      --green-dim: rgba(74, 222, 128, 0.12);
+      --gold: #d4b15a;
+      --gold-dim: rgba(212, 177, 90, 0.14);
+      --purple: #9b5de5;
+      --teal: #6fd7d7;
+      --red: #ff5f5f;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+
+    .suite-nav { position: sticky; top: 0; z-index: 1000; padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(6, 6, 6, 0.94); backdrop-filter: blur(14px); }
+    .suite-nav-inner { max-width: var(--max); margin: 0 auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+    .suite-nav-links, .suite-nav-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .suite-nav-link, .suite-nav-btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 12px;
+      border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03);
+      color:var(--text); font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    }
+    .suite-nav-link:hover, .suite-nav-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+
+    .hero {
+      position: relative; overflow: hidden; border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(160,0,0,0.22), transparent 42%),
+        radial-gradient(circle at 12% 35%, rgba(212,177,90,0.10), transparent 38%),
+        linear-gradient(180deg, rgba(17,17,17,1) 0%, rgba(6,6,6,1) 78%);
+    }
+    .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(to top, rgba(6,6,6,1), transparent); pointer-events: none; }
+    .hero-inner { max-width: var(--max); margin:0 auto; padding:72px 24px 64px; display:grid; grid-template-columns:1.25fr .75fr; gap:28px; align-items:end; position: relative; z-index: 1; }
+    .kicker {
+      display:inline-flex; align-items:center; gap:8px; margin-bottom:18px; padding:5px 10px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text-2);
+      font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+    }
+    h1 { font-family:var(--font-serif); font-size:clamp(40px,7vw,80px); font-weight:600; line-height:.96; letter-spacing:-.03em; margin-bottom:14px; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-sub { font-family:var(--font-serif); font-size:clamp(18px,2vw,26px); color:var(--text-2); margin-bottom:18px; font-style:italic; }
+    .hero-copy p { max-width:720px; color:var(--text-2); font-size:15px; }
+    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 16px; border-radius:999px;
+      border:1px solid var(--accent-border); background:var(--accent-dim); color:var(--text); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .btn:hover { background: rgba(160,0,0,.22); }
+    .btn.ghost { background:transparent; border-color:var(--border-2); color:var(--text-2); }
+
+    .hero-panel { background: rgba(17,17,17,.82); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    .hero-panel-label, .eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .hero-panel-label { margin-bottom:14px; }
+    .principle-quote { font-family:var(--font-serif); font-size:23px; line-height:1.35; color: var(--text); margin-bottom:16px; }
+    .principle-quote em { color: var(--accent); font-style: italic; }
+    .permission-note { font-size:13px; color:var(--text-2); padding-top:14px; border-top:1px solid var(--border); }
+
+    .shell { max-width: var(--max); margin:0 auto; padding:36px 24px 72px; }
+    .anchor-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:34px; }
+    .anchor-nav a { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:8px 10px; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+    .anchor-nav a:hover { border-color: var(--accent-border); color: var(--text); background: var(--accent-dim); }
+
+    .section { margin-bottom:52px; scroll-margin-top: 80px; }
+    .section-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:22px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .section-head h2 { font-family:var(--font-serif); font-size:30px; font-weight:600; letter-spacing:-.01em; }
+    .section-label { font-family:var(--font-mono); font-size:9px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); padding:3px 7px; border:1px solid var(--accent-border); border-radius:4px; background:var(--accent-dim); }
+    .section-desc { color:var(--muted); font-size:12px; margin-left:auto; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; }
+
+    .lede { font-family:var(--font-serif); font-size:20px; line-height:1.55; color:var(--text-2); margin-bottom:24px; font-style:italic; max-width: 880px; }
+    .lede strong { color: var(--text); font-style: normal; }
+
+    .grid-2, .grid-3 { display:grid; gap:16px; }
+    .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; position:relative; overflow:hidden; }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--accent), transparent 72%); opacity:.7; }
+    .card-number { font-family:var(--font-serif); font-size:30px; color:var(--dim); line-height:1; margin-bottom:14px; }
+    .card h3 { font-family:var(--font-serif); font-size:22px; font-weight:600; margin-bottom:12px; }
+    .card p { color:var(--text-2); font-size:14px; margin-bottom:10px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul { list-style:none; margin-top:10px; }
+    .card li { padding-left:18px; position:relative; margin-top:9px; color:var(--text-2); font-size:14px; }
+    .card li::before { content:'›'; position:absolute; left:0; color:var(--accent); font-weight:700; }
+
+    .eli5 {
+      background: linear-gradient(135deg, rgba(212,177,90,.08), rgba(17,17,17,.4));
+      border:1px solid rgba(212,177,90,.32); border-radius: var(--radius);
+      padding: 22px 24px; margin: 18px 0; position: relative;
+    }
+    .eli5-label {
+      display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px;
+      background: rgba(212,177,90,.16); border:1px solid rgba(212,177,90,.4); color: var(--gold);
+      font-family:var(--font-mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:12px;
+    }
+    .eli5 p { color:var(--text); font-size:15px; line-height:1.7; margin-bottom:10px; }
+    .eli5 p:last-child { margin-bottom: 0; }
+    .eli5 strong { color: var(--gold); }
+
+    .rule-box { padding:18px 20px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); margin-top:16px; }
+    .rule-label { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+    .rule-box.danger { background: linear-gradient(180deg, rgba(160,0,0,.10), var(--surface-2)); border-color: var(--accent-border); }
+    .rule-box.ok { background: linear-gradient(180deg, rgba(74,222,128,.05), var(--surface-2)); border-color: rgba(74,222,128,.32); }
+    .rule-box.ok .rule-label { color: var(--green); }
+
+    .step-list { display:grid; gap:14px; margin-top:8px; }
+    .step {
+      display:grid; grid-template-columns: 46px 1fr; gap:16px; align-items: start;
+      padding:18px; border:1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    }
+    .step-num {
+      font-family: var(--font-serif); font-size: 28px; color: var(--accent);
+      width: 46px; height: 46px; display:flex; align-items:center; justify-content:center;
+      border:1px solid var(--accent-border); border-radius: 50%; background: var(--accent-dim);
+    }
+    .step h4 { font-family: var(--font-serif); font-size: 19px; margin-bottom:6px; }
+    .step p { color: var(--text-2); font-size: 14px; margin-bottom: 8px; }
+    .step p:last-child { margin-bottom: 0; }
+    .step ul { list-style: none; margin-top: 6px; }
+    .step li { padding-left:18px; position:relative; margin-top: 6px; color: var(--text-2); font-size:13.5px; }
+    .step li::before { content:'•'; position:absolute; left:4px; color: var(--accent); }
+
+    .example-card {
+      background: linear-gradient(180deg, rgba(160,0,0,.06), var(--surface)); border:1px solid var(--accent-border); border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .example-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .example-card h3 { font-family: var(--font-serif); font-size: 24px; margin-bottom: 10px; }
+    .example-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 14px; }
+    .stat { padding: 12px 14px; background: var(--surface-2); border:1px solid var(--border); border-radius: var(--radius-sm); }
+    .stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: var(--text); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.gold { color: var(--gold); }
+    .example-card p { color: var(--text-2); font-size: 14px; margin-bottom: 10px; }
+    .example-card p:last-child { margin-bottom: 0; }
+    .example-card strong { color: var(--text); }
+
+    .timeline { display:grid; gap:0; margin-top: 8px; position: relative; }
+    .timeline::before { content:''; position: absolute; top: 0; bottom: 0; left: 18px; width: 1px; background: var(--border); }
+    .tl-row { display:grid; grid-template-columns: 36px 110px 1fr; gap: 14px; padding: 16px 0; align-items: start; position: relative; }
+    .tl-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); margin: 6px 0 0 11px; position: relative; z-index: 1; box-shadow: 0 0 0 1px var(--accent-border); }
+    .tl-day { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+    .tl-content h4 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 6px; }
+    .tl-content p { color: var(--text-2); font-size: 14px; }
+
+    .check-group { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; }
+    .check-group h3 { font-family:var(--font-serif); font-size:20px; margin-bottom:12px; }
+    .check-group ul { list-style:none; }
+    .check-group li { padding:10px 0 10px 24px; position:relative; color:var(--text-2); border-top:1px solid rgba(255,255,255,.04); font-size:14px; }
+    .check-group li:first-child { border-top:0; padding-top:0; }
+    .check-group li::before { content:'☐'; position:absolute; left:0; color:var(--accent); font-size: 14px; top: 10px; }
+    .check-group li:first-child::before { top: 0; }
+
+    .pill-row { display:flex; flex-wrap:wrap; gap: 8px; margin: 10px 0 0; }
+    .pill { font-family:var(--font-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); padding:5px 10px; border:1px solid var(--border); border-radius:999px; background: var(--surface-2); }
+    .pill.accent { color:var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .pill.gold { color: var(--gold); border-color: rgba(212,177,90,.32); background: rgba(212,177,90,.08); }
+    .pill.green { color: var(--green); border-color: rgba(74,222,128,.32); background: var(--green-dim); }
+
+    .ascii-chart {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 16px 18px; margin: 12px 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
+      color: var(--text-2); white-space: pre; overflow-x: auto;
+    }
+    .example-image {
+      margin: 16px 0 0;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .example-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: #050505;
+    }
+    .example-cap {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      color: var(--text-2);
+    }
+    .example-cap strong { color: var(--text); }
+    .ascii-chart .lbl { color: var(--accent); }
+    .ascii-chart .ok { color: var(--green); }
+    .ascii-chart .dim { color: var(--dim); }
+    .ascii-chart .gold { color: var(--gold); }
+
+    .glossary { display:grid; gap:0; margin-top:8px; }
+    .gl-row { display:grid; grid-template-columns: 200px 1fr; gap:18px; padding: 14px 0; border-top: 1px solid var(--border); }
+    .gl-row:first-child { border-top: 0; padding-top: 0; }
+    .gl-term { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--text); text-transform: uppercase; }
+    .gl-def { color: var(--text-2); font-size: 14px; }
+
+    .citation-card { background: linear-gradient(180deg, rgba(212,177,90,.05), var(--surface)); border:1px solid rgba(212,177,90,.3); border-radius: var(--radius); padding: 22px 24px; }
+    .citation-card .eyebrow { color: var(--gold); margin-bottom: 8px; }
+    .citation-card h3 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 10px; }
+    .citation-card p { color: var(--text-2); font-size: 14px; margin-bottom: 10px; }
+    .citation-card a { color: var(--gold); border-bottom: 1px dotted rgba(212,177,90,.5); }
+    .citation-card a:hover { color: var(--text); }
+
+    .footer-note { margin-top:36px; padding:20px 22px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(180deg, rgba(160,0,0,.06), rgba(17,17,17,1)); color:var(--text-2); font-size:14px; }
+    strong { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .hero-inner, .grid-2, .grid-3, .example-stats { grid-template-columns:1fr; }
+      .section-desc { margin-left:0; }
+      .gl-row { grid-template-columns: 1fr; gap: 4px; }
+      .example-stats { grid-template-columns: repeat(2, 1fr) !important; }
+      .tl-row { grid-template-columns: 36px 1fr; }
+      .tl-day { grid-column: 2; padding-top: 0; margin-bottom: 4px; }
+      .tl-content { grid-column: 2; }
+    }
+    @media (max-width: 640px) {
+      .hero-inner { padding:54px 18px 48px; }
+      .shell { padding:28px 18px 56px; }
+      .suite-nav { padding:10px 12px; }
+      .step { grid-template-columns: 1fr; }
+    }
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="light"]{--bg:#F7F4EF;--surface:#FFF;--surface-2:#F0EDE8;--surface-3:#E6E3DE;--border:#D6D2CA;--border-2:#C2BEB6;--text:#1C1A18;--text-2:#46433F;--muted:#6F6B62;--dim:#7C786F;--accent-dim:rgba(160,0,0,.08);--accent-border:rgba(160,0,0,.38);--green:#16a34a;--red:#dc2626}
+    html[data-theme="light"] .suite-nav{background:rgba(247,244,239,.9);border-bottom-color:rgba(0,0,0,.08)}
+    html[data-theme="light"] .suite-nav-link,html[data-theme="light"] .suite-nav-btn{border-color:rgba(0,0,0,.12);background:rgba(0,0,0,.03)}
+    html[data-theme="light"] .check-group li{border-top-color:rgba(0,0,0,.07)}
+  
+    /* ── Premium polish — dark-luxe (appended last) ── */
+    .module-card, .card, .playbook, .image-card, .check-group, .pattern-card,
+    .actor, .stat-box, .img-card, .example-card, .tl-row, .gl-row,
+    .signal-row, .rule-box, .callout, .principle-box {
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .module-card:hover, .card:hover, .playbook:hover, .image-card:hover,
+    .check-group:hover, .pattern-card:hover, .actor:hover, .stat-box:hover,
+    .img-card:hover, .example-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -16px rgba(0,0,0,.65);
+    }
+    /* Kill default visited purple inside model bodies */
+    main a:visited, main a:active, .footer-note a:visited { color: inherit; }
+    .footer-note a, .footer-note a:visited { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
+    .footer-note a:hover { text-decoration-color: var(--accent); }
+    /* Subtle inner highlight on card surfaces */
+    .card, .playbook, .image-card, .check-group, .pattern-card, .actor, .img-card, .example-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    /* Section heads: a touch more space + tighter typography */
+    .section-head h2 { letter-spacing: -0.015em; }
+    .module-tabs { border-bottom:1px solid var(--border); background:rgba(6,6,6,.94); position:sticky; top:0; z-index:1100; backdrop-filter:blur(14px); }
+    .module-tabs-shell { max-width:var(--max); margin:0 auto; padding:12px 24px 0; display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap; }
+    .module-tabs-label { font-family:var(--font-mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding-bottom:12px; }
+    .module-tabs-label em { color:var(--accent); font-style:normal; }
+    .module-tabs-list { display:flex; gap:4px; flex-wrap:wrap; margin-left:auto; }
+    .module-tab { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 16px; border-radius:8px 8px 0 0; border:1px solid var(--border-2); border-bottom-color:transparent; background:rgba(255,255,255,.025); color:var(--text-2); font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; position:relative; top:1px; }
+    .module-tab.active { color:var(--text); border-color:var(--accent-border); border-bottom-color:var(--bg); background:linear-gradient(180deg,rgba(160,0,0,.22),rgba(160,0,0,.04)); }
+    .module-tab .tab-num { color:var(--accent-hover); font-size:8.5px; }
+    @media(max-width:700px){.module-tabs-shell{padding:10px 18px 0}.module-tabs-label{padding-bottom:6px}.module-tabs-list{margin-left:0;width:100%}.module-tab{flex:1;justify-content:center}}
+
+  </style>
+<link rel="stylesheet" href="/assets/app.css?v=4495a1b3"></head>
+<body>
+
+  <nav class="module-tabs" aria-label="Swing Models">
+    <div class="module-tabs-shell">
+      <span class="module-tabs-label">Swing <em>Models</em></span>
+      <div class="module-tabs-list">
+        <a class="module-tab active" href="/earnings-surprise/"><span class="tab-num">01</span><span>Earnings Surprise</span></a>
+        <a class="module-tab" href="/earnings-surprise/cot-model/"><span class="tab-num">02</span><span>COT Model</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="kicker">Swing Trading · Stock Picking Model · Fundamental Catalyst</div>
+        <h1>Earnings <em>Surprise</em></h1>
+        <div class="hero-sub">The alpha-execution footprint of asset managers, exposed by an earnings gap.</div>
+        <p>
+          When a company beats earnings estimates by a meaningful margin, valuation models on hundreds of institutional desks reprice in seconds. Asset managers cannot fill nine-figure orders in seconds, so they accumulate at VWAP for days. This model trades that forced accumulation inside the gap.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#mechanic">Read the mechanic</a>
+          <a class="btn ghost" href="#playbook">Open the playbook</a>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="hero-panel-label">Core idea</div>
+        <div class="principle-quote">
+          The earnings gap is the <em>footprint</em> of institutional revaluation and forced execution.
+        </div>
+        <div class="permission-note">
+          Trade with the algo, not against it. Accumulate where they accumulate, at VWAP, inside the gap, with the stop below it.
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="anchor-nav" aria-label="Section navigation">
+      <a href="#what">What it is</a>
+      <a href="#mechanic">The mechanic</a>
+      <a href="#example">DRS example</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#variants">Stops &amp; variants</a>
+      <a href="#advanced">Advanced setups</a>
+      <a href="#confirmations">Edge stack</a>
+      <a href="#research">Research</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+
+    <section class="section" id="what">
+      <div class="section-head">
+        <h2>What this model is</h2>
+        <span class="section-label">01</span>
+        <span class="section-desc">Definition · Context · Why it works</span>
+      </div>
+      <p class="lede">
+        Earnings Surprise is a <strong>swing stock-picking model</strong> built on the alpha-execution method used by institutional asset managers. We do not predict earnings. We trade the predictable <strong>execution behaviour</strong> that an earnings surprise forces upon every fund that has to rebalance into a new valuation.
+      </p>
+
+      <div class="eli5">
+        <div class="eli5-label">★ Plain-English version</div>
+        <p>
+          If an asset manager needs to buy <strong>100 million dollars</strong> worth of a stock, they cannot just hit <em>buy</em> all at once. That would move price sharply against them. So the order gets split into many smaller pieces and executed through the day, usually against the <strong>average price of the day</strong> (VWAP). Under normal conditions that process can take weeks.
+        </p>
+        <p>
+          After a strong earnings beat, those same models may reprice the stock immediately. A fund that was underweight now has to rebalance fast. The algo still works at VWAP, but the urgency is much higher, so the buying gets concentrated into a handful of sessions. That persistent buying pressure is the <em>drift</em> after the gap.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-top: 18px;">
+        <article class="card">
+          <div class="card-number">A.</div>
+          <h3>VWAP as a proxy for institutional execution</h3>
+          <p>
+            VWAP (Volume Weighted Average Price) is the benchmark most execution algorithms try to match. If a fund's average fill is better than VWAP, execution quality is good. If it is worse, execution quality is poor. So algos execute in tranches that tend to pull price along VWAP.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-number">B.</div>
+          <h3>A gap is a forced revaluation</h3>
+          <p>
+            An earnings beat changes the inputs to every valuation model: DCF terminal value, multiple expansion, comp ratios. Funds whose target weight jumps from 0.4% to 0.9% of the portfolio must buy now. That collective demand prints as a gap-up at the open.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-number">C.</div>
+          <h3>The drift is the rebalance</h3>
+          <p>
+            The first day's gap does not finish the job. Most large funds spread their accumulation across roughly the first <strong>7 trading days</strong>, executing tranches at and around VWAP. That is the visible drift we trade.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="mechanic">
+      <div class="section-head">
+        <h2>The mechanic, step by step</h2>
+        <span class="section-label">02</span>
+        <span class="section-desc">Catalyst to revaluation to execution to drift</span>
+      </div>
+
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>The catalyst: a real earnings surprise</h4>
+            <p>
+              A reported EPS that meaningfully beats consensus (commonly a beat of <strong>+10% or more</strong>, with strongest setups at <strong>+20%</strong> and above). Below ~10% the gap is usually noise and the drift is unreliable.
+            </p>
+            <div class="pill-row">
+              <span class="pill accent">EPS beat &gt; 10%</span>
+              <span class="pill">Revenue confirmation a plus</span>
+              <span class="pill">Guide raised even better</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>The instant revaluation</h4>
+            <p>
+              In after-hours and the next pre-market, sell-side and buy-side models recompute fair value. Sector rotation desks update target weights. ETFs whose constituents shifted recalibrate. The order book at the open is asymmetric, with far more institutional demand than supply.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>The opening gap</h4>
+            <p>
+              Because none of those orders can be filled at the prior close price, the auction prints a <strong>gap-up</strong>. The gap is the cost of forcing the market to reprice in one print.
+            </p>
+            <div class="rule-box danger">
+              <div class="rule-label">⚠ Hard rule</div>
+              <strong>Gap down on earnings: we do not take the trade.</strong> A gap down is a forced de-allocation, not an accumulation. The model only works long-side, on a clear gap up.
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h4>The drift: institutional accumulation at VWAP</h4>
+            <p>
+              For roughly the first seven trading sessions after the gap, asset managers feed their remaining size into the market in VWAP tranches. Price grinds higher in low-noise, high-conviction sessions. This is the window where you collect.
+            </p>
+            <ul>
+              <li>Accumulation happens <strong>inside the gap</strong>. Buys cluster on dips back toward the gap zone.</li>
+              <li>End-of-day pushes are common as algos finalise the day's tranche.</li>
+              <li>Volatility is suppressed relative to non-event tape because the algo dampens noise.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div>
+            <h4>The re-accumulation gap (secondary setup)</h4>
+            <p>
+              If, mid-drift, the stock prints another smaller gap-up, that is the <strong>reaccumulation area in the alpha execution system</strong>. It is the institution's second push, leaving the same footprint. You can re-enter exactly the same way you entered the first one.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="eli5">
+        <div class="eli5-label">★ Plain-English version</div>
+        <p>
+          The order size is large, but the market can only absorb so much stock at a time without moving too far too fast. That is why the rebalance usually plays out across several sessions instead of one auction.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="example">
+      <div class="section-head">
+        <h2>Worked example: DRS (Leonardo DRS)</h2>
+        <span class="section-label">03</span>
+        <span class="section-desc">Nov 2024 · Defense sector · +23% surprise</span>
+      </div>
+
+      <div class="example-card">
+        <div class="example-title">Earnings release · Nov 2024</div>
+        <h3>How a 23% surprise prints a textbook drift</h3>
+        <div class="example-stats">
+          <div class="stat">
+            <div class="stat-label">Pre-earnings price</div>
+            <div class="stat-value">$28.38</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Estimate EPS</div>
+            <div class="stat-value">$0.195</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Reported EPS</div>
+            <div class="stat-value green">$0.240</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Surprise</div>
+            <div class="stat-value gold">+23.08%</div>
+          </div>
+        </div>
+        <p>
+          A 23% positive surprise in a hot sector (defense, with NATO reorder cycles in full motion) is exactly the input the model wants. Every defense-overweight fund had a model output that said <em>increase position</em>. None of them could fill the new size at $28. The open gapped up, and the algo accumulation drove the drift over the following week.
+        </p>
+        <p>
+          The trade is not about predicting the gap. By the time you see the print, you already know what matters. <strong>The trade is to accumulate during the day inside the gap (filled at $28.58), set the stop below it ($27.48), and let the institutional flow carry the position toward a 1:3.8 R:R target ($32.76) over the 10-day hold.</strong>
+        </p>
+      </div>
+
+      <div class="example-image">
+        <img src="assets/leonardo-drs-example.png" alt="Leonardo DRS earnings surprise example chart" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="section" id="playbook">
+      <div class="section-head">
+        <h2>The day-by-day playbook</h2>
+        <span class="section-label">04</span>
+        <span class="section-desc">From pre-release to managed position</span>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">D-7 to D-1</div>
+          <div class="tl-content">
+            <h4>Build the watchlist</h4>
+            <p>Run earnings calendar filters. Pull analyst estimates, including paid consensus data and AI-based estimate prediction. Note hot-sector candidates and any names with congress / insider buying. Flag the top 5–10.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">D0 · Release</div>
+          <div class="tl-content">
+            <h4>Read the print, do not chase the wick</h4>
+            <p>After-hours print. Confirm the surprise magnitude (&gt; 10%, ideally &gt; 20%). Verify revenue and guide. If gap-up confirms in pre-market, the trade is alive.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">D1 · Open</div>
+          <div class="tl-content">
+            <h4>Wait for the gap, then accumulate inside it</h4>
+            <p>Do not buy the opening print. Wait for the first intraday dip back toward the gap. Layer in within the gap. By the close you should be risk-free relative to your plan: stop sits below the chosen reference (gap-bottom, last swing, or trigger candle low).</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">D2–D7 · Drift</div>
+          <div class="tl-content">
+            <h4>Hold the drift, manage to 1:3</h4>
+            <p>This is institutional accumulation. Expect orderly grind with end-of-day strength. Do not move stops aggressively. The drift needs room. Target a clean <strong>1:3 R:R</strong> as the base case.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">D5–D15 · Reaccumulation</div>
+          <div class="tl-content">
+            <h4>Look for the second gap (optional add)</h4>
+            <p>If a second smaller gap-up appears mid-drift, treat it as a reaccumulation print. Same entry mechanic: layer inside the new gap, stop below it.</p>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div class="tl-day">Exit</div>
+          <div class="tl-content">
+            <h4>Exit at 1:3, or sooner if drift fails</h4>
+            <p>Two clean exits: the 1:3 target hits, or the gap is filled and the structure breaks. Drifts that fade fast, under 3 days, are weak. Book it and move on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="variants">
+      <div class="section-head">
+        <h2>Stop-loss variants</h2>
+        <span class="section-label">05</span>
+        <span class="section-desc">Conservative · Standard · Aggressive</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <h3>Conservative: last swing low</h3>
+          <p>Stop below the most recent visible swing low pre-gap. Widest stop, widest tolerance, lowest stop-out rate. Use when conviction is high but volatility is unfriendly.</p>
+          <div class="rule-box ok"><div class="rule-label">Best for</div>Hot sector, high surprise %, longer hold conviction.</div>
+        </article>
+        <article class="card">
+          <h3>Standard: below the gap</h3>
+          <p>Stop just below the bottom of the earnings gap. If the gap fills, the thesis is dead. Get out. This is the canonical version of the model.</p>
+          <div class="rule-box"><div class="rule-label">Default</div>Use this unless you have a specific reason not to.</div>
+        </article>
+        <article class="card">
+          <h3>Aggressive: below trigger candle</h3>
+          <p>Stop below the low of the entry candle on the day of accumulation. Tightest stop, biggest size, lowest forgiveness. Use only when intraday structure is clean.</p>
+          <div class="rule-box danger"><div class="rule-label">Risk appetite</div>Highest stop-out rate. Only when you accept a high false-stop count.</div>
+        </article>
+      </div>
+
+      <div class="eli5">
+        <div class="eli5-label">★ Plain-English version</div>
+        <p>
+          If the gap fills, the market has rejected the new valuation. The institutional fingerprint is gone. There is no algo to ride. Therefore there is no reason to be in the trade. Putting the stop below the gap is the same as saying <em>my edge is alive only as long as the gap is alive</em>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="advanced">
+      <div class="section-head">
+        <h2>Advanced setups</h2>
+        <span class="section-label">06</span>
+        <span class="section-desc">Reaccumulation · Anticipation · Sector bias</span>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>Reaccumulation: the second gap</h3>
+          <p>
+            Institutions often run their accumulation in two waves: first the post-earnings drift, then a second push once price proves itself. The second push frequently prints a smaller gap-up. That is the <strong>reaccumulation area in the alpha execution system</strong>.
+          </p>
+          <ul>
+            <li>Same entry mechanic as the primary gap.</li>
+            <li>Smaller move, but very high hit rate.</li>
+            <li>Stop below the new (second) gap.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Anticipation: front-running the gap</h3>
+          <p>
+            Aggressive variant. Use analyst-estimate platforms and AI prediction models that publish probability-of-beat percentages. When a hot-sector name has a strong probability-of-beat well above peers, you can take a small starter position before the print.
+          </p>
+          <ul>
+            <li>This is a <strong>fractional</strong> starter, never the full size.</li>
+            <li>If the surprise prints, scale into the gap as normal.</li>
+            <li>If the surprise misses, the starter is sized to be tolerable.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Hot-sector amplification</h3>
+          <p>
+            The model is calibrated for tape, but its <strong>edge multiplies in hot sectors</strong>. Macro narratives concentrate flow:
+          </p>
+          <ul>
+            <li><strong>Covid era</strong> → medical, vaccines, telehealth.</li>
+            <li><strong>Ukraine / Russia conflict</strong> → defense, energy, ag.</li>
+            <li><strong>AI cycle</strong> → semis, infra, accelerators.</li>
+            <li><strong>Energy cycle</strong> → producers, midstream, services.</li>
+          </ul>
+          <p>Pre-existing sector flow already lifts these stocks daily. An earnings surprise on top is rocket fuel.</p>
+        </article>
+        <article class="card">
+          <h3>Failed drift: what it looks like</h3>
+          <p>The drift can fail. Recognising failure early protects most of the R.</p>
+          <ul>
+            <li>Day 1 closes below the open of the gap day.</li>
+            <li>End-of-day flows are sellers, not buyers.</li>
+            <li>Sector peers do not corroborate. Your stock drifts alone.</li>
+            <li>Volume on the drift days collapses below average. No algo.</li>
+          </ul>
+          <p>If two or more of these appear, the institutional bid is missing. Exit early, keep the seat.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="confirmations">
+      <div class="section-head">
+        <h2>The edge stack: three confirmations</h2>
+        <span class="section-label">07</span>
+        <span class="section-desc">Estimates · Release · Fundamentals · Congress</span>
+      </div>
+
+      <p class="lede">
+        Each layer alone is a thin edge. Stacked together, they create a stronger confirmation: the alpha-execution model, validated by independent signals that point to the same name.
+      </p>
+
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Analyst estimates &amp; AI predictions</h4>
+            <p>
+              Paid consensus data plus AI estimate models give you a <strong>probability-of-beat percentage</strong>. Names with notably elevated beat-probability versus peers are your watchlist. This is your pre-screen, not your signal.
+            </p>
+            <div class="pill-row">
+              <span class="pill">Paid consensus</span>
+              <span class="pill">AI estimate model</span>
+              <span class="pill accent">Beat probability percentile</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Actual release + alpha-execution gap</h4>
+            <p>
+              The signal. Confirmed surprise &gt; 10% (ideally &gt; 20%), confirmed gap-up at the open. This is the point where the model becomes tradeable. Without the gap there is no setup.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Fundamentals + sector tailwind</h4>
+            <p>
+              Strongest setups have a real story behind them: improving margins, raised guide, sector tailwind. The fundamental layer answers <em>why is this surprise sustainable</em>. A surprise driven by one-time gains is weaker than one driven by structural demand.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h4>Congressional / insider holdings (double confirmation)</h4>
+            <p>
+              Where congress members have been buying the name in the months before the print, you have a parallel signal that smart money expected this. Use it as a <strong>tie-breaker</strong> across equally attractive candidates, not as a standalone reason to enter.
+            </p>
+            <p>
+              Critically: we do not buy when congress buys (their timing is luck). We buy <strong>where the institutional algo buys</strong>, at VWAP, inside the gap. Congress is one layer of the confirmation stack, not the entry trigger.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="research">
+      <div class="section-head">
+        <h2>The academic case</h2>
+        <span class="section-label">08</span>
+        <span class="section-desc">Post-Earnings Announcement Drift (PEAD)</span>
+      </div>
+
+      <div class="citation-card">
+        <div class="eyebrow">Foundational paper</div>
+        <h3>Post-Earnings Announcement Drift, the most studied anomaly in finance</h3>
+        <p>
+          The drift we are trading is the <strong>Post-Earnings Announcement Drift</strong> (PEAD), first formalised by Bernard &amp; Thomas (1989, 1990) and extensively replicated since. The empirical finding is durable: stocks with the largest positive earnings surprises tend to continue outperforming for weeks after the announcement, while the largest negative surprises continue underperforming.
+        </p>
+        <p>
+          The classical interpretation is investor underreaction. The execution-side interpretation we use here is more practical: the drift is the <strong>visible footprint of size that cannot be filled instantaneously</strong>. The market does not "underreact". It physically cannot reprice fully in a single auction because the orders are too large.
+        </p>
+        <p>
+          Reference paper (HHS / SSE archive): <a href="https://arc.hhs.se/download.aspx?MediumId=1671" rel="noopener noreferrer" target="_blank">arc.hhs.se/download.aspx?MediumId=1671</a>. Cross-reference Bernard &amp; Thomas (1989, 1990), Chordia &amp; Shivakumar (2006) on liquidity constraints, and more recent work on institutional VWAP execution.
+        </p>
+      </div>
+
+      <div class="eli5" style="margin-top:18px;">
+        <div class="eli5-label">★ Plain-English version</div>
+        <p>
+          Researchers have known since the 1980s that the biggest earnings beats are followed by <strong>weeks of further outperformance</strong>. One explanation is underreaction. Another is market structure. Large asset managers cannot push a 100-million-dollar order through a market in one auction. The drift is the time it takes to finish the rebalance. The anomaly is structural, not behavioural, which is why it persists.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <h2>Trade checklist</h2>
+        <span class="section-label">Workflow</span>
+        <span class="section-desc">Know the sequence before you click</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="check-group">
+          <h3>Setup &amp; pre-screen</h3>
+          <ul>
+            <li>Earnings calendar pulled, this week and next.</li>
+            <li>Analyst-estimate / AI beat-probability ranked.</li>
+            <li>Hot-sector watchlist tagged.</li>
+            <li>Congress / insider buy flag noted (tie-breaker).</li>
+            <li>Fundamentals story articulated in one line.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Signal</h3>
+          <ul>
+            <li>Reported surprise &gt; 10% (target &gt; 20%).</li>
+            <li>Gap-up confirmed at the regular session open.</li>
+            <li>No gap-down reversal in the first hour.</li>
+            <li>Volume above 20-day average for the session.</li>
+            <li>Revenue corroborates the EPS print.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Execution</h3>
+          <ul>
+            <li>Accumulate inside the gap on the first intraday dip.</li>
+            <li>Stop variant chosen (gap, swing, or trigger candle).</li>
+            <li>Position sized so 1R = personal risk unit.</li>
+            <li>Target 1:3 R:R as the base case.</li>
+            <li>End-of-day check: structure intact, drift alive.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Drift management</h3>
+          <ul>
+            <li>D2–D7 drift visible, volume steady, EOD strength.</li>
+            <li>No two consecutive closes below the gap mid-point.</li>
+            <li>Sector peers corroborate direction.</li>
+            <li>Second gap (if any) tagged as reaccumulation add.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Exit</h3>
+          <ul>
+            <li>1:3 target met: close primary.</li>
+            <li>Or: gap fully filled, close, thesis dead.</li>
+            <li>Or: drift fails (2+ failure tells), close, salvage R.</li>
+            <li>Trade journaled with surprise %, sector, stop variant.</li>
+          </ul>
+        </div>
+        <div class="check-group">
+          <h3>Hard "do not" rules</h3>
+          <ul>
+            <li>Do not trade gap-downs with this model, ever.</li>
+            <li>Do not buy the opening print without a pullback.</li>
+            <li>Do not move the stop wider mid-trade.</li>
+            <li>Do not chase a drift already in day 6+ without a second gap.</li>
+            <li>Do not anticipate above starter size.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="more-examples">
+      <div class="section-head">
+        <h2>More worked examples</h2>
+        <span class="section-label">Examples</span>
+        <span class="section-desc">The same pattern on two recent prints</span>
+      </div>
+
+      <div class="example-image">
+        <img src="/earnings-surprise/assets/amd-earnings-example.png" alt="AMD daily chart — May 2026 earnings beat, gap-up off the accumulation zone and multi-day drift higher" loading="lazy" />
+        <div class="example-cap"><strong>AMD</strong> &middot; 5 May 2026 &middot; EPS +6.24% surprise, revenue +3.57%. A smaller, sub-threshold beat that still gapped from the prior range, with accumulation inside it, then drift toward the highs.</div>
+      </div>
+
+      <div class="example-image">
+        <img src="/earnings-surprise/assets/bloom-energy-earnings-example.png" alt="Bloom Energy daily chart — April 2026 earnings beat, accumulation zone and expansion higher" loading="lazy" />
+        <div class="example-cap"><strong>Bloom Energy (BE)</strong> &middot; 28 Apr 2026 &middot; EPS +255% surprise, revenue +39%. A large beat repriced over several sessions, not in one candle.</div>
+      </div>
+    </section>
+
+    <section class="section" id="glossary">
+      <div class="section-head">
+        <h2>Glossary</h2>
+        <span class="section-label">Ref</span>
+        <span class="section-desc">Key terms used in this model</span>
+      </div>
+
+      <div class="glossary">
+        <div class="gl-row">
+          <div class="gl-term">Alpha execution</div>
+          <div class="gl-def">The set of techniques institutional traders use to fill very large orders while minimising market impact and tracking error vs a benchmark such as VWAP.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">VWAP</div>
+          <div class="gl-def">Volume Weighted Average Price. The benchmark price institutional algorithms target across a day. Most execution algos are designed to track or beat it.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Earnings surprise</div>
+          <div class="gl-def">Reported earnings minus consensus estimate, expressed as a percentage of the estimate. Above ~10% is meaningful; above ~20% is strong.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">PEAD</div>
+          <div class="gl-def">Post-Earnings Announcement Drift. The empirically observed tendency of stocks with large positive surprises to continue outperforming for weeks after the print.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Reaccumulation</div>
+          <div class="gl-def">A second institutional buying push, typically printing as a smaller secondary gap-up within ~15 trading days of the primary gap. A high-probability re-entry zone.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Hot sector</div>
+          <div class="gl-def">A sector with a dominant macro narrative driving persistent flow (e.g. defense during conflict, semis during AI cycle). Amplifies the base edge.</div>
+        </div>
+        <div class="gl-row">
+          <div class="gl-term">Drift failure</div>
+          <div class="gl-def">When the expected post-gap institutional accumulation does not appear. Recognised by weak EOD flow, no peer corroboration, and rapid gap-fill.</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>One line:</strong> trade the forced institutional accumulation, not the news. Accumulate inside the gap, stop below it, ride the 5–7-day drift toward 1:3. Pair with <a href="/cot-divergence-swing/">COT Divergence Swing</a> for a complete fundamental + positioning swing book.
+      </div>
+    </section>
+  </main>
+<script>(function(){var t=localStorage.getItem('bss-theme')||'dark';document.documentElement.setAttribute('data-theme',t);window.addEventListener('message',function(e){if(e.data&&e.data.type==='bss-theme'){document.documentElement.setAttribute('data-theme',e.data.theme);localStorage.setItem('bss-theme',e.data.theme);}});})();</script>
+<!-- wm:anon --><footer class="site-meta" data-trace="4495a1b3f892e2ce" style="--wm-k:0.2679081978208831;position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none;text-align:center;font-size:9px;color:#7a7167;padding:2px 8px;line-height:1.3;letter-spacing:.04em;font-family:Inter,system-ui,sans-serif;opacity:.5;">v3.2.1 &middot; 2026-07-05 02:13:16 NY &middot; ref 4495a1b3<!-- wm:​‌​​​‌​​‌​​‌​‌​‌‌​‌​​​​‌‌​‌‌​​‌‌‌‌‌‌‌​​​‌​​‌​​‌​‌‌‌​​​‌​‌‌​​‌‌‌​ --></footer>
+<script>
+window.__BSS_LOCAL_MIRROR__ = true;
+</script>
+
+
+
+
+<script id="bss-page-translation">
+(function () {
+  const zh = {"Earnings Surprise | Swing Trading | Trading.Stilfabrik":"盈利惊喜|波段交易|贸易.Stilfabrik","Swing":"摇摆","Models":"型号","Earnings Surprise":"盈利惊喜","COT Model":"COT模型","Swing Trading · Stock Picking Model · Fundamental Catalyst":"波段交易·选股模型·基本面催化剂","Earnings":"收益","Surprise":"惊喜","The alpha-execution footprint of asset managers, exposed by an earnings gap.":"资产管理公司的阿尔法执行足迹因盈利差距而暴露。","When a company beats earnings estimates by a meaningful margin, valuation models on hundreds of institutional desks reprice in seconds. Asset managers cannot fill nine-figure orders in seconds, so they accumulate at VWAP for days. This model trades that forced accumulation inside the gap.":"当一家公司的盈利预期大幅超出预期时，数百家机构的估值模型会在几秒钟内重新定价。资产管理公司无法在几秒钟内完成九位数的订单，因此他们需要在 VWAP 上积累数天的时间。该模型的交易是在缺口内强制积累。","Read the mechanic":"阅读机械师","Open the playbook":"打开剧本","Core idea":"核心思路","The earnings gap is the":"收入差距是","footprint":"脚印","of institutional revaluation and forced execution.":"制度重估和强制执行。","Trade with the algo, not against it. Accumulate where they accumulate, at VWAP, inside the gap, with the stop below it.":"与算法进行交易，而不是对抗它。在它们聚集的地方（VWAP）聚集，在缺口内，止损在其下方。","What it is":"它是什么","The mechanic":"机械师","DRS example":"DRS 示例","Playbook":"剧本","Stops &amp; variants":"停靠站和变体","Advanced setups":"高级设置","Edge stack":"边缘堆叠","Research":"研究","Checklist":"清单","Glossary":"词汇表","What this model is":"这个型号是什么","Definition · Context · Why it works":"定义·背景·为什么有效","Earnings Surprise is a":"盈利惊喜是","swing stock-picking model":"波动选股模型","built on the alpha-execution method used by institutional asset managers. We do not predict earnings. We trade the predictable":"建立在机构资产管理公司使用的阿尔法执行方法的基础上。我们不预测收益。我们交易可预测的","execution behaviour":"执行行为","that an earnings surprise forces upon every fund that has to rebalance into a new valuation.":"收益意外迫使每只基金必须重新平衡至新的估值。","★ Plain-English version":"★ 简明英文版","If an asset manager needs to buy":"如果资产管理人需要购买","100 million dollars":"1亿美元","worth of a stock, they cannot just hit":"股票的价值，他们不能只是击中","buy":"买","all at once. That would move price sharply against them. So the order gets split into many smaller pieces and executed through the day, usually against the":"一下子。这将使价格大幅波动，对他们不利。因此，订单被分成许多较小的部分并在一天中执行，通常是针对","average price of the day":"当日平均价格","(VWAP). Under normal conditions that process can take weeks.":"（大众汽车价格）。在正常情况下，该过程可能需要数周时间。","After a strong earnings beat, those same models may reprice the stock immediately. A fund that was underweight now has to rebalance fast. The algo still works at VWAP, but the urgency is much higher, so the buying gets concentrated into a handful of sessions. That persistent buying pressure is the":"在强劲的盈利表现之后，这些相同的模型可能会立即重新定价股票。一只曾经减持的基金现在必须快速重新平衡。该算法在 VWAP 中仍然有效，但紧迫性要高得多，因此购买会集中在少数几个交易时段中。持续的购买压力是","drift":"漂移","after the gap.":"间隙之后。","VWAP as a proxy for institutional execution":"VWAP 作为机构执行的代理","VWAP (Volume Weighted Average Price) is the benchmark most execution algorithms try to match. If a fund's average fill is better than VWAP, execution quality is good. If it is worse, execution quality is poor. So algos execute in tranches that tend to pull price along VWAP.":"VWAP（成交量加权平均价格）是大多数执行算法试图匹配的基准。如果基金的平均填充率优于 VWAP，则执行质量良好。如果更差，则执行质量较差。因此，算法分批执行，往往会沿着 VWAP 拉动价格。","A gap is a forced revaluation":"缺口是被迫重估","An earnings beat changes the inputs to every valuation model: DCF terminal value, multiple expansion, comp ratios. Funds whose target weight jumps from 0.4% to 0.9% of the portfolio must buy now. That collective demand prints as a gap-up at the open.":"盈利增长会改变每个估值模型的输入：贴现现金流终值、倍数扩张、补偿比率。目标权重从投资组合的 0.4% 跃升至 0.9% 的基金必须立即购买。这种集体需求在开盘时表现为跳空缺口。","The drift is the rebalance":"漂移就是重新平衡","The first day's gap does not finish the job. Most large funds spread their accumulation across roughly the first":"第一天的间隙并没有完成工作。大多数大型基金将其积累大致分布在第一个阶段","7 trading days":"7个交易日",", executing tranches at and around VWAP. That is the visible drift we trade.":"，在 VWAP 附近执行分档。这就是我们交易的可见漂移。","The mechanic, step by step":"机械师，一步一步","Catalyst to revaluation to execution to drift":"重估、执行、漂移的催化剂","The catalyst: a real earnings surprise":"催化剂：真正的盈利惊喜","A reported EPS that meaningfully beats consensus (commonly a beat of":"报告的每股收益大大超过了共识（通常是","+10% or more":"+10% 或更多",", with strongest setups at":"，最强设置为","and above). Below ~10% the gap is usually noise and the drift is unreliable.":"及以上）。低于约 10% 的间隙通常是噪声，并且漂移不可靠。","EPS beat &gt; 10%":"EPS 击败 > 10%","Revenue confirmation a plus":"收入确认加分","Guide raised even better":"指导意见提出得更好","The instant revaluation":"即时重估","In after-hours and the next pre-market, sell-side and buy-side models recompute fair value. Sector rotation desks update target weights. ETFs whose constituents shifted recalibrate. The order book at the open is asymmetric, with far more institutional demand than supply.":"在盘后和下一个盘前，卖方和买方模型重新计算公允价值。部门轮换台更新目标权重。成分发生变化的 ETF 会重新调整。公开订单簿是不对称的，机构需求远多于供给。","The opening gap":"开口缺口","Because none of those orders can be filled at the prior close price, the auction prints a":"由于这些订单都无法以之前的收盘价成交，因此拍卖会打印","gap-up":"跳空缺口",". The gap is the cost of forcing the market to reprice in one print.":"。这个差距就是迫使市场在一份印刷品中重新定价的成本。","⚠ Hard rule":"⚠ 硬性规定","Gap down on earnings: we do not take the trade.":"收益差距缩小：我们不进行交易。","A gap down is a forced de-allocation, not an accumulation. The model only works long-side, on a clear gap up.":"缺口下跌是强制解除配置，而不是积累。该模型仅适用于长边，且存在明显的向上跳空。","The drift: institutional accumulation at VWAP":"趋势：VWAP 的机构积累","For roughly the first seven trading sessions after the gap, asset managers feed their remaining size into the market in VWAP tranches. Price grinds higher in low-noise, high-conviction sessions. This is the window where you collect.":"大约在缺口后的前七个交易日中，资产管理公司将其剩余规模以 VWAP 的形式投入市场。价格在低噪音、高度确信的时段中逐渐走高。这是您收集的窗口。","Accumulation happens":"积累发生","inside the gap":"间隙内",". Buys cluster on dips back toward the gap zone.":"。买盘在逢低时聚集回到缺口区域。","End-of-day pushes are common as algos finalise the day's tranche.":"当算法最终确定当天的部分时，日终推送很常见。","Volatility is suppressed relative to non-event tape because the algo dampens noise.":"相对于非事件磁带，波动性受到抑制，因为该算法抑制了噪音。","The re-accumulation gap (secondary setup)":"再累积间隙（二次设置）","If, mid-drift, the stock prints another smaller gap-up, that is the":"如果在漂移过程中，股票出现另一个较小的跳空缺口，那就是","reaccumulation area in the alpha execution system":"alpha执行系统中的重累加区域",". It is the institution's second push, leaving the same footprint. You can re-enter exactly the same way you entered the first one.":"。这是该机构的第二次推动，留下了同样的足迹。您可以按照与第一次输入完全相同的方式重新输入。","The order size is large, but the market can only absorb so much stock at a time without moving too far too fast. That is why the rebalance usually plays out across several sessions instead of one auction.":"订单规模很大，但市场一次只能吸收这么多库存，而不会移动得太快太远。这就是为什么重新平衡通常会在多个会话中进行，而不是在一次拍卖中进行。","Worked example: DRS (Leonardo DRS)":"工作示例：DRS (Leonardo DRS)","Nov 2024 · Defense sector · +23% surprise":"2024 年 11 月 · 国防部门 · 意外增加 23%","Earnings release · Nov 2024":"收益发布 · 2024 年 11 月","How a 23% surprise prints a textbook drift":"23%的惊喜是如何印出教科书式的偏差的","Pre-earnings price":"盈利前价格","Estimate EPS":"预估每股收益","Reported EPS":"报告每股收益","A 23% positive surprise in a hot sector (defense, with NATO reorder cycles in full motion) is exactly the input the model wants. Every defense-overweight fund had a model output that said":"热门领域（国防，北约重新订购周期全面启动）的 23% 的积极惊喜正是模型想要的输入。每个防御增持基金都有一个模型输出，表明","increase position":"增加仓位",". None of them could fill the new size at $28. The open gapped up, and the algo accumulation drove the drift over the following week.":"。他们都无法满足 28 美元的新尺寸。开盘跳空高开，算法积累推动了接下来一周的走势。","The trade is not about predicting the gap. By the time you see the print, you already know what matters.":"交易并不是为了预测缺口。当您看到印刷品时，您已经知道什么是重要的。","The trade is to accumulate during the day inside the gap (filled at $28.58), set the stop below it ($27.48), and let the institutional flow carry the position toward a 1:3.8 R:R target ($32.76) over the 10-day hold.":"交易将在当天的缺口内（填补于 28.58 美元）进行积累，将止损设置在其下方（27.48 美元），并让机构资金流将头寸带向 1:3.8 R:R 目标（32.76 美元），并保持 10 天持有量。","The day-by-day playbook":"日常剧本","From pre-release to managed position":"从预发布到托管位置","D-7 to D-1":"D-7 至 D-1","Build the watchlist":"建立观察列表","Run earnings calendar filters. Pull analyst estimates, including paid consensus data and AI-based estimate prediction. Note hot-sector candidates and any names with congress / insider buying. Flag the top 5–10.":"运行收益日历过滤器。拉取分析师预估，包括付费共识数据和基于人工智能的预估预测。注意热门行业的候选人和任何有国会/内部购买的名字。标记前 5-10 名。","D0 · Release":"D0·发布","Read the print, do not chase the wick":"阅读印刷品，不要追逐灯芯","After-hours print. Confirm the surprise magnitude (&gt; 10%, ideally &gt; 20%). Verify revenue and guide. If gap-up confirms in pre-market, the trade is alive.":"下班后打印。确认意外程度（> 10%，理想情况下> 20%）。核实收入和指导。如果跳空缺口在盘前得到确认，则交易仍在进行。","D1 · Open":"D1·开","Wait for the gap, then accumulate inside it":"等待缺口，然后在里面积累","Do not buy the opening print. Wait for the first intraday dip back toward the gap. Layer in within the gap. By the close you should be risk-free relative to your plan: stop sits below the chosen reference (gap-bottom, last swing, or trigger candle low).":"不要购买开场印刷品。等待第一个盘中下跌回到缺口。在间隙内分层。到收盘时，相对于您的计划，您应该没有风险：止损位于所选参考下方（缺口底部、最后波动或触发蜡烛低点）。","D2–D7 · Drift":"D2–D7 · 漂移","Hold the drift, manage to 1:3":"稳住漂移，争取1:3","This is institutional accumulation. Expect orderly grind with end-of-day strength. Do not move stops aggressively. The drift needs room. Target a clean":"这就是制度积累。期待日终力量的有序磨练。不要激进地移动止损。漂移需要空间。目标干净","1:3 R:R":"1:3 右:右","as the base case.":"作为基本情况。","D5–D15 · Reaccumulation":"D5–D15 · 重新积累","Look for the second gap (optional add)":"寻找第二个间隙（可选添加）","If a second smaller gap-up appears mid-drift, treat it as a reaccumulation print. Same entry mechanic: layer inside the new gap, stop below it.":"如果在漂移过程中出现第二个较小的间隙，请将其视为重新累积打印。相同的入场机制：在新的缺口内分层，在其下方停止。","Exit":"出口","Exit at 1:3, or sooner if drift fails":"在 1:3 退出，如果漂移失败则更早退出","Two clean exits: the 1:3 target hits, or the gap is filled and the structure breaks. Drifts that fade fast, under 3 days, are weak. Book it and move on.":"两次干净的退出：1:3的目标击中，或者间隙被填充并且结构破裂。快速消退（不到 3 天）的漂移较弱。预订并继续。","Stop-loss variants":"止损变体","Conservative · Standard · Aggressive":"保守 · 标准 · 进取","Conservative: last swing low":"保守：最后波动低点","Stop below the most recent visible swing low pre-gap. Widest stop, widest tolerance, lowest stop-out rate. Use when conviction is high but volatility is unfriendly.":"止损于最近可见的波动低点前期缺口下方。最宽的止损、最宽的容忍度、最低的止损率。当信念较高但波动性不友好时使用。","Best for":"最适合","Hot sector, high surprise %, longer hold conviction.":"热门板块，高惊喜%，长期持有信念。","Standard: below the gap":"标准：低于间隙","Stop just below the bottom of the earnings gap. If the gap fills, the thesis is dead. Get out. This is the canonical version of the model.":"停在收入差距底部下方。如果这个空白被填补了，那么这篇论文就死了。出去。这是该模型的规范版本。","Default":"默认","Use this unless you have a specific reason not to.":"除非您有特定原因不这样做，否则请使用此选项。","Aggressive: below trigger candle":"激进：低于触发蜡烛","Stop below the low of the entry candle on the day of accumulation. Tightest stop, biggest size, lowest forgiveness. Use only when intraday structure is clean.":"止损于吸筹当天入场蜡烛低点下方。最紧的停止、最大的尺寸、最低的容错率。仅当日内结构干净时使用。","Risk appetite":"风险偏好","Highest stop-out rate. Only when you accept a high false-stop count.":"最高止损率。仅当您接受较高的假停计数时。","If the gap fills, the market has rejected the new valuation. The institutional fingerprint is gone. There is no algo to ride. Therefore there is no reason to be in the trade. Putting the stop below the gap is the same as saying":"如果缺口被填补，市场就会拒绝新的估值。机构指纹消失了。没有可供骑行的算法。因此，没有理由参与该行业。将止损置于缺口下方与说相同","my edge is alive only as long as the gap is alive":"只要差距还存在，我的优势就存在","Reaccumulation · Anticipation · Sector bias":"重新积累·预期·行业偏见","Reaccumulation: the second gap":"重新积累：第二个缺口","Institutions often run their accumulation in two waves: first the post-earnings drift, then a second push once price proves itself. The second push frequently prints a smaller gap-up. That is the":"机构通常会分两波进行增持：首先是盈利后的波动，然后是价格证明其自身的第二次推动。第二次推送经常会打印出较小的缺口。那就是","Same entry mechanic as the primary gap.":"与主要缺口相同的进入机制。","Smaller move, but very high hit rate.":"动作虽小，但命中率却很高。","Stop below the new (second) gap.":"停在新的（第二个）缺口下方。","Anticipation: front-running the gap":"预期：领先差距","Aggressive variant. Use analyst-estimate platforms and AI prediction models that publish probability-of-beat percentages. When a hot-sector name has a strong probability-of-beat well above peers, you can take a small starter position before the print.":"攻击性变体。使用发布击败概率百分比的分析师估计平台和人工智能预测模型。当热门行业名称的击败概率远远高于同行时，您可以在打印之前占据一个小的首发位置。","This is a":"这是一个","fractional":"分数","starter, never the full size.":"首发，从来没有全尺寸。","If the surprise prints, scale into the gap as normal.":"如果打印出惊喜，请像平常一样缩小间隙。","If the surprise misses, the starter is sized to be tolerable.":"如果意外没有发生，开胃菜的大小也可以接受。","Hot-sector amplification":"热点领域放大","The model is calibrated for tape, but its":"该模型针对磁带进行了校准，但其","edge multiplies in hot sectors":"热门行业优势倍增",". Macro narratives concentrate flow:":"。宏观叙事集中流动：","Covid era":"新冠时代","→ medical, vaccines, telehealth.":"→ 医疗、疫苗、远程医疗。","Ukraine / Russia conflict":"乌克兰/俄罗斯冲突","→ defense, energy, ag.":"→ 防御、能量、ag。","AI cycle":"人工智能循环","→ semis, infra, accelerators.":"→ 半决赛、基础设施、加速器。","Energy cycle":"能源循环","→ producers, midstream, services.":"→ 生产商、中游、服务业。","Pre-existing sector flow already lifts these stocks daily. An earnings surprise on top is rocket fuel.":"现有的行业流量已经每天都在提振这些股票。最令人意外的收益是火箭燃料。","Failed drift: what it looks like":"失败的漂移：看起来是什么样子","The drift can fail. Recognising failure early protects most of the R.":"漂移可能会失败。及早认识到失败可以保护大部分 R。","Day 1 closes below the open of the gap day.":"第一天的收盘价低于缺口日的开盘价。","End-of-day flows are sellers, not buyers.":"日终流量是卖家，而不是买家。","Sector peers do not corroborate. Your stock drifts alone.":"业内同行并未证实这一点。你的股票独自漂移。","Volume on the drift days collapses below average. No algo.":"漂移日的交易量低于平均水平。没有算法。","If two or more of these appear, the institutional bid is missing. Exit early, keep the seat.":"如果出现其中两个或多个，则机构出价缺失。提早退出，保留座位。","The edge stack: three confirmations":"边缘堆栈：三个确认","Estimates · Release · Fundamentals · Congress":"预估·发布·基本面·大会","Each layer alone is a thin edge. Stacked together, they create a stronger confirmation: the alpha-execution model, validated by independent signals that point to the same name.":"每一层都是一个薄边缘。它们叠加在一起，创建了更强有力的确认：阿尔法执行模型，通过指向相同名称的独立信号进行验证。","Analyst estimates &amp; AI predictions":"分析师估计和人工智能预测","Paid consensus data plus AI estimate models give you a":"付费共识数据+AI预估模型，为您提供","probability-of-beat percentage":"搏动概率百分比",". Names with notably elevated beat-probability versus peers are your watchlist. This is your pre-screen, not your signal.":"。与同行相比，击败概率显着提高的名字是您的观察名单。这是您的预筛选，而不是您的信号。","Paid consensus":"付费共识","AI estimate model":"AI预估模型","Beat probability percentile":"击败概率百分位","Actual release + alpha-execution gap":"实际发布+ alpha 执行差距","The signal. Confirmed surprise &gt; 10% (ideally &gt; 20%), confirmed gap-up at the open. This is the point where the model becomes tradeable. Without the gap there is no setup.":"信号。确认惊喜 > 10%（理想情况 > 20%），确认开盘跳空缺口。这是模型变得可交易的点。没有间隙就没有设置。","Fundamentals + sector tailwind":"基本面+行业顺风","Strongest setups have a real story behind them: improving margins, raised guide, sector tailwind. The fundamental layer answers":"最强大的设置背后都有一个真实的故事：提高利润率、提高指导值、行业顺风车。基础层答案","why is this surprise sustainable":"为什么这种惊喜能够持续下去",". A surprise driven by one-time gains is weaker than one driven by structural demand.":"。由一次性收益驱动的意外要弱于由结构性需求驱动的意外。","Congressional / insider holdings (double confirmation)":"国会/内部人士持股（双重确认）","Where congress members have been buying the name in the months before the print, you have a parallel signal that smart money expected this. Use it as a":"如果国会议员在印刷前的几个月里一直在购买这个名字，那么你就会得到一个平行的信号，即聪明的资金预计会出现这种情况。将其用作","tie-breaker":"决胜局","across equally attractive candidates, not as a standalone reason to enter.":"寻找同样有吸引力的候选人，而不是作为进入的独立理由。","Critically: we do not buy when congress buys (their timing is luck). We buy":"至关重要的是：当国会购买时我们不会购买（他们的时机是运气）。我们买","where the institutional algo buys":"机构算法在哪里购买",", at VWAP, inside the gap. Congress is one layer of the confirmation stack, not the entry trigger.":"，在 VWAP 上，在缺口内。国会是确认堆栈的一层，而不是入场触发器。","The academic case":"学术案例","Post-Earnings Announcement Drift (PEAD)":"财报发布后漂移 (PEAD)","Foundational paper":"基础论文","Post-Earnings Announcement Drift, the most studied anomaly in finance":"财报后漂移，金融界研究最多的异常现象","The drift we are trading is the":"我们交易的漂移是","Post-Earnings Announcement Drift":"财报公布后的漂移","(PEAD), first formalised by Bernard &amp; Thomas (1989, 1990) and extensively replicated since. The empirical finding is durable: stocks with the largest positive earnings surprises tend to continue outperforming for weeks after the announcement, while the largest negative surprises continue underperforming.":"(PEAD)，首先由 Bernard 和 Thomas (1989, 1990) 正式化，此后被广泛复制。实证发现是持久的：盈利最大惊喜的股票往往会在公告发布后数周内继续跑赢大市，而盈利最大的负面意外股票则继续表现不佳。","The classical interpretation is investor underreaction. The execution-side interpretation we use here is more practical: the drift is the":"经典的解释是投资者反应不足。我们在这里使用的执行端解释更实用：漂移是","visible footprint of size that cannot be filled instantaneously":"无法立即填充的可见足迹",". The market does not \"underreact\". It physically cannot reprice fully in a single auction because the orders are too large.":"。市场并没有“反应不足”。由于订单太大，它实际上无法在单次拍卖中完全重新定价。","Reference paper (HHS / SSE archive):":"参考文件（HHS / SSE 档案）：",". Cross-reference Bernard &amp; Thomas (1989, 1990), Chordia &amp; Shivakumar (2006) on liquidity constraints, and more recent work on institutional VWAP execution.":"。交叉参考 Bernard & Thomas (1989, 1990)、Chordia & Shivakumar (2006) 关于流动性限制的内容，以及机构 VWAP 执行的最新工作。","Researchers have known since the 1980s that the biggest earnings beats are followed by":"研究人员自 20 世纪 80 年代以来就知道，最大的盈利增长之后是","weeks of further outperformance":"连续数周表现进一步优异",". One explanation is underreaction. Another is market structure. Large asset managers cannot push a 100-million-dollar order through a market in one auction. The drift is the time it takes to finish the rebalance. The anomaly is structural, not behavioural, which is why it persists.":"。一种解释是反应不足。另一个是市场结构。大型资产管理公司无法在一次拍卖中将 1 亿美元的订单推向市场。漂移是完成重新平衡所需的时间。这种异常是结构性的，而不是行为性的，这就是它持续存在的原因。","Trade checklist":"交易检查表","Workflow":"工作流程","Know the sequence before you click":"点击之前先了解顺序","Setup &amp; pre-screen":"设置和预屏","Earnings calendar pulled, this week and next.":"本周和下周，收益日历被拉长。","Analyst-estimate / AI beat-probability ranked.":"分析师估计 / AI 击败概率排名。","Hot-sector watchlist tagged.":"已标记热门行业观察列表。","Congress / insider buy flag noted (tie-breaker).":"国会/内部人士购买标志已注明（决胜局）。","Fundamentals story articulated in one line.":"基本故事用一句话阐述。","Signal":"信号","Reported surprise &gt; 10% (target &gt; 20%).":"报告惊喜 > 10%（目标 > 20%）。","Gap-up confirmed at the regular session open.":"跳空缺口在常规会议开盘时得到确认。","No gap-down reversal in the first hour.":"第一个小时内没有出现缺口向下反转。","Volume above 20-day average for the session.":"该交易日成交量高于 20 天平均水平。","Revenue corroborates the EPS print.":"收入证实了 EPS 的打印。","Execution":"执行","Accumulate inside the gap on the first intraday dip.":"在第一次盘中下跌时在缺口内吸纳。","Stop variant chosen (gap, swing, or trigger candle).":"选择的停止变量（缺口、摆动或触发蜡烛）。","Position sized so 1R = personal risk unit.":"头寸大小为 1R = 个人风险单位。","Target 1:3 R:R as the base case.":"目标 1:3 R:R 作为基本情况。","End-of-day check: structure intact, drift alive.":"日终检查：结构完好，漂流还活着。","Drift management":"漂移管理","D2–D7 drift visible, volume steady, EOD strength.":"D2-D7 漂移明显，成交量稳定，EOD 强度。","No two consecutive closes below the gap mid-point.":"没有连续两次收盘价低于缺口中点。","Sector peers corroborate direction.":"行业同行证实了方向。","Second gap (if any) tagged as reaccumulation add.":"第二个间隙（如果有）标记为重新累积添加。","1:3 target met: close primary.":"达到 1:3 目标：关闭初选。","Or: gap fully filled, close, thesis dead.":"或者：差距完全填补，关闭，论文死亡。","Or: drift fails (2+ failure tells), close, salvage R.":"或者：漂移失败（2+失败告诉），关闭，打捞R。","Trade journaled with surprise %, sector, stop variant.":"交易记录有令人惊讶的百分比、行业、止损变量。","Hard \"do not\" rules":"严格的“不”规则","Do not trade gap-downs with this model, ever.":"永远不要用这种模型进行缺口交易。","Do not buy the opening print without a pullback.":"不要购买没有回调的开盘印刷品。","Do not move the stop wider mid-trade.":"不要在交易过程中扩大止损。","Do not chase a drift already in day 6+ without a second gap.":"不要在没有第二个间隙的情况下追逐第 6 天以上已经发生的漂移。","Do not anticipate above starter size.":"不要预期上述启动器尺寸。","More worked examples":"更多工作示例","Examples":"示例","The same pattern on two recent prints":"最近的两张印刷品上有相同的图案","&middot; 5 May 2026 &middot; EPS +6.24% surprise, revenue +3.57%. A smaller, sub-threshold beat that still gapped from the prior range, with accumulation inside it, then drift toward the highs.":"· 2026 年 5 月 5 日 · EPS 意外增长 6.24%，收入增长 3.57%。一个较小的亚阈值节拍，仍然与先前的范围有差距，其中有积累，然后向高点漂移。","Bloom Energy (BE)":"布鲁姆能源 (BE)","&middot; 28 Apr 2026 &middot; EPS +255% surprise, revenue +39%. A large beat repriced over several sessions, not in one candle.":"· 2026 年 4 月 28 日 · EPS 意外增长 255%，收入增长 39%。大幅波动会在几个交易日内重新定价，而不是在一根蜡烛中重新定价。","Ref":"参考号","Key terms used in this model":"该模型中使用的关键术语","Alpha execution":"阿尔法执行","The set of techniques institutional traders use to fill very large orders while minimising market impact and tracking error vs a benchmark such as VWAP.":"机构交易者用来填写非常大订单的一组技术，同时与 VWAP 等基准相比，最大限度地减少市场影响和跟踪误差。","Volume Weighted Average Price. The benchmark price institutional algorithms target across a day. Most execution algos are designed to track or beat it.":"成交量加权平均价格。机构算法的基准价格目标是全天。大多数执行算法都是为了跟踪或击败它而设计的。","Earnings surprise":"盈利惊喜","Reported earnings minus consensus estimate, expressed as a percentage of the estimate. Above ~10% is meaningful; above ~20% is strong.":"报告收益减去共识估计，以估计的百分比表示。高于~10%是有意义的；高于~20% 就很强大了。","Post-Earnings Announcement Drift. The empirically observed tendency of stocks with large positive surprises to continue outperforming for weeks after the print.":"财报公布后的漂移。根据经验观察，具有巨大积极惊喜的股票在印刷后几周内会继续跑赢大盘。","Reaccumulation":"重新积累","A second institutional buying push, typically printing as a smaller secondary gap-up within ~15 trading days of the primary gap. A high-probability re-entry zone.":"第二次机构买盘推动，通常在主要缺口的 15 个交易日内形成较小的二级缺口。高概率再入区。","Hot sector":"热门板块","A sector with a dominant macro narrative driving persistent flow (e.g. defense during conflict, semis during AI cycle). Amplifies the base edge.":"一个以宏观叙事为主导的行业，推动持续流动（例如冲突期间的防御、人工智能周期期间的半决赛）。放大底边。","Drift failure":"漂移故障","When the expected post-gap institutional accumulation does not appear. Recognised by weak EOD flow, no peer corroboration, and rapid gap-fill.":"当预期的缺口后机构吸筹没有出现时。其特点是 EOD 流程较弱、没有同行佐证以及快速填补空白。","One line:":"一行：","trade the forced institutional accumulation, not the news. Accumulate inside the gap, stop below it, ride the 5–7-day drift toward 1:3. Pair with":"交易强制机构积累，而不是新闻。在缺口内吸筹，在缺口下方止损，沿着 5-7 天的趋势走向 1:3。配对","COT Divergence Swing":"COT 背离波动","for a complete fundamental + positioning swing book.":"一本完整的基础+定位摇摆书。"};
+  const protectedTerms = [
+    ["平衡 模型", "Balance Model"],
+    ["平衡模型", "Balance Model"],
+    ["动量 模型", "Momentum Model"],
+    ["动量模型", "Momentum Model"],
+    ["黄金 模型", "Gold Model"],
+    ["黄金模型", "Gold Model"],
+    ["道具模型 #1", "Prop Model #1"],
+    ["道具模型#1", "Prop Model #1"],
+    ["道具模型 #2", "Prop Model #2"],
+    ["道具模型#2", "Prop Model #2"],
+    ["道具模型", "Prop Model"],
+    ["道具", "Prop"],
+    ["订单追踪", "OrderTrack"],
+    ["橡皮筋", "RubberBand"],
+    ["倒卖模型", "Scalping Model"],
+    ["倒卖模式", "Scalping Model"],
+    ["扩展策略", "expansion playbook"],
+    ["均值回归策略", "mean reversion playbook"],
+    ["价值区域", "value area"],
+    ["价值区", "value area"],
+    ["值区域", "value area"],
+    ["公允价值", "fair value"],
+    ["磁带速度", "tape speed"],
+    ["重新测试", "retest"],
+    ["回测", "backtest"],
+    ["足迹", "footprint"],
+    ["剖面", "profile"],
+    ["配置文件", "profile"],
+    ["轮廓", "profile"],
+    ["侵略性", "aggression"],
+    ["吸收", "absorption"],
+    ["三角洲", "Delta"],
+    ["差异", "divergence"],
+    ["背离", "divergence"],
+    ["锚定 VWAP", "anchored VWAP"],
+    ["开放剧本", "Open playbook"],
+    ["套房之家", "Suite Home"],
+    ["战略", "Strategy"]
+  ];
+  const exactProtected = new Set([
+    "Balance", "Momentum", "Gold", "Model", "Balance Model", "Momentum Model", "Gold Model",
+    "OrderTrack", "RubberBand", "Prop Model #1", "Prop Model #2", "VWAP", "PoC", "POC", "VAH", "VAL",
+    "Delta", "Gamma", "COT", "OCO", "LVN", "HVN", "DXY", "XAU/USD", "GC", "NQ", "ES", "YM", "RTY",
+    "Scalping Model · Balanced Auction · Responsive Rotation",
+    "Scalping Model · Expansion Auction · Retest Continuation",
+    "Educational Module · 40 Range / OCO / Value Area",
+    "Educational Module · Prop Model #2 · Delta Divergence / Absorption"
+  ]);
+  const originals = new WeakMap();
+
+  function restoreTerms(text) {
+    let next = text;
+    protectedTerms.forEach(([bad, good]) => {
+      next = next.split(bad).join(good);
+    });
+    next = next
+      .replace(/Props*模型/g, "Prop Model")
+      .replace(/([A-Za-z])模型/g, "$1 Model")
+      .replace(/Models*模型/g, "Model")
+      .replace(/\s+([,.;:!?])/g, "$1");
+    return next;
+  }
+
+  function translateNode(node, lang) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const original = originals.get(node);
+    if (lang !== "zh") {
+      node.nodeValue = original;
+      return;
+    }
+    const trimmed = original.replace(/\s+/g, " ").trim();
+    if (!trimmed) return;
+    const translated = zh[trimmed];
+    if (translated) {
+      node.nodeValue = original.replace(trimmed, exactProtected.has(trimmed) ? trimmed : restoreTerms(translated));
+      return;
+    }
+    let next = original;
+    Object.keys(zh).forEach(key => {
+      if (key.length > 3 && next.includes(key)) next = next.split(key).join(zh[key]);
+    });
+    node.nodeValue = restoreTerms(next);
+  }
+
+  function apply(lang) {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || ["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT"].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => translateNode(node, lang));
+  }
+
+  window.addEventListener("message", event => {
+    if (event.data && event.data.type === "bss-copy-lang") apply(event.data.lang);
+  });
+  apply(localStorage.getItem("bss-copy-lang") || "en");
+})();
+</script>
+</body>
+</html>
